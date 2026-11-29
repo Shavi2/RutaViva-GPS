@@ -87,15 +87,15 @@ const dark = matchMedia('(prefers-color-scheme: dark)');
 const map = L.map('map', { zoomControl: false }).setView(LS.get('view', [40.42, -3.70]), LS.get('zoom', 6));
 const STY = {
   normal: ['https://tile.openstreetmap.org/{z}/{x}/{y}.png', '© OpenStreetMap', 19],
-  oscuro: ['https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png', '© OpenStreetMap © CARTO', 20],
+  oscuro: ['https://tile.openstreetmap.org/{z}/{x}/{y}.png', '© OpenStreetMap', 19, 'darkTiles'],
   satelite: ['https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', '© Esri, Maxar', 19]
 };
 let tiles;
 function applyStyle() {
   const k = settings.style === 'auto' ? (dark.matches ? 'oscuro' : 'normal') : settings.style;
   if (tiles) map.removeLayer(tiles);
-  const [u, a, mz] = STY[k];
-  tiles = L.tileLayer(u, { attribution: a, maxZoom: mz, crossOrigin: 'anonymous', subdomains: 'abcd' }).addTo(map);
+  const [u, a, mz, cls] = STY[k];
+  tiles = L.tileLayer(u, { attribution: a, maxZoom: mz, crossOrigin: 'anonymous', className: cls || '' }).addTo(map);
 }
 applyStyle(); dark.addEventListener('change', applyStyle);
 map.on('moveend', () => { const c = map.getCenter(); LS.set('view', [c.lat, c.lng]); LS.set('zoom', map.getZoom()); });

@@ -1,8 +1,8 @@
 /* RutaViva service worker: guarda la app y los trozos de mapa ya vistos */
-const V = 'rv-app-4', T = 'rv-tiles-1', MAX = 4000;
+const V = 'rv-app-5', T = 'rv-tiles-2', MAX = 4000;
 const SHELL = ['./', './index.html', './app.js', './manifest.webmanifest', './icon-192.png', './icon-512.png',
   'https://unpkg.com/leaflet@1.9.4/dist/leaflet.css', 'https://unpkg.com/leaflet@1.9.4/dist/leaflet.js'];
-const TILE = /tile\.openstreetmap\.org|basemaps\.cartocdn\.com|arcgisonline\.com/;
+const TILE = /tile\.openstreetmap\.org|arcgisonline\.com/;
 self.addEventListener('install', e => { self.skipWaiting(); e.waitUntil(caches.open(V).then(c => Promise.all(SHELL.map(u => c.add(u).catch(() => {}))))); });
 self.addEventListener('activate', e => e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== V && k !== T).map(k => caches.delete(k)))).then(() => self.clients.claim())));
 let puts = 0;
