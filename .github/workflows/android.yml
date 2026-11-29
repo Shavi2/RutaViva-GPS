@@ -41,19 +41,13 @@ jobs:
         with:
           name: RutaViva-apk
           path: build/android/app/build/outputs/apk/debug/app-debug.apk
-      - name: Capturas de prueba (vertical y horizontal)
+      - name: Capturas de prueba (vertical, horizontal y 2D)
+        continue-on-error: true
         run: |
           (cd build/www && python3 -m http.server 8080 >/dev/null 2>&1 &)
-          sleep 2
-          for v in "412,860 demo3d vertical" "860,412 demoland horizontal" "412,860 demo2d plano"; do
-            set -- $v
-            timeout 60 google-chrome --headless=new --no-sandbox --use-angle=swiftshader --enable-unsafe-swiftshader --ignore-gpu-blocklist \
-              --window-size=$1 --timeout=25000 --enable-logging=stderr --v=0 \
-              --screenshot=$GITHUB_WORKSPACE/captura-$3.png "http://localhost:8080/index.html#$2" 2>> $GITHUB_WORKSPACE/consola-full.txt || true
-          done
-          grep -iE "RVIDLE|RVMAPERR|Uncaught|WebGL|error" $GITHUB_WORKSPACE/consola-full.txt | grep -v -iE "dbus|gpu_init|viz|ssl_client|fontconfig" | head -60 > $GITHUB_WORKSPACE/consola.txt || true
-          echo "--- fin ---" >> $GITHUB_WORKSPACE/consola.txt
-          ls -la $GITHUB_WORKSPACE/*.png || true
+          mkdir -p /tmp/pw && cd /tmp/pw && npm init -y >/dev/null && npm i playwright@1 >/dev/null && npx playwright install --with-deps chromium >/dev/null
+          cp $GITHUB_WORKSPACE/tools/captura.mjs /tmp/pw/ && cd /tmp/pw && node captura.mjs
+          cp /tmp/pw/captura-*.png /tmp/pw/consola.txt $GITHUB_WORKSPACE/
       - name: Renombrar APK
         run: cp build/android/app/build/outputs/apk/debug/app-debug.apk RutaViva-GPS.apk
       - name: Publicar Release con el APK
