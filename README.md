@@ -1,1 +1,41 @@
-# RutaViva-GPS
+# RutaViva GPS
+
+Un navegador GPS para el móvil, con mapas de OpenStreetMap, rutas para coche, bici y a pie, guía por voz en español, avisos en carretera y grabación de recorridos.
+
+## Qué se ha tomado de cada app
+
+| App | Lo que se ha copiado en RutaViva |
+|---|---|
+| Google Maps | Buscador de lugares, rutas alternativas con la diferencia de tiempo, modos coche / bici / a pie, vista satélite, compartir tu hora de llegada |
+| Waze | Avisos en carretera (policía, radar, accidente, obras, atasco, peligro) con alerta por voz al acercarte, velocímetro y aviso de límite de velocidad |
+| Apple Maps | Interfaz limpia, "guardar dónde aparqué" y volver al coche a pie |
+| Organic Maps / OsmAnd | Mapas OpenStreetMap, sin anuncios ni rastreo, modo oscuro, grabar el recorrido y exportarlo en GPX |
+| Magic Earth | Todo gratis, Casa / Trabajo / favoritos a un toque |
+
+**Voz:** indicaciones de giro en español (a 1 km, 300 m y en el momento), y avisos de semáforos, stop, ceda el paso, radares fijos, pasos a nivel, pasos de peatones y cambios de límite de velocidad. Se elige la voz, su velocidad y qué avisos quieres, en Menú → Voz.
+
+Extra: un botón **Simular** que recorre la ruta solo, para probar la navegación sin salir de casa.
+
+## Opción A: instalarla ya como app web (lo más rápido)
+
+1. Crea un repositorio en GitHub (por ejemplo `rutaviva`) y sube **todos** los archivos de esta carpeta, también la carpeta `.github`.
+2. En el repositorio: **Settings → Pages → Source: Deploy from a branch → main / (root) → Save**.
+3. Al minuto tendrás una dirección del tipo `https://TU-USUARIO.github.io/rutaviva/`.
+4. Ábrela en Chrome en el móvil → menú ⋮ → **Instalar aplicación** (o "Añadir a pantalla de inicio"). En iPhone: Safari → Compartir → "Añadir a pantalla de inicio".
+
+El GPS solo funciona en direcciones con `https://`, y GitHub Pages ya lo es.
+
+## Opción B: APK para Android
+
+Al subir los archivos a la rama `main`, GitHub compila el APK solo:
+
+1. Pestaña **Actions** del repositorio → "Compilar APK Android" → espera a que salga en verde (5–8 min).
+2. Abre esa ejecución → abajo, en **Artifacts**, descarga `RutaViva-apk` (es un .zip con `app-debug.apk` dentro).
+3. Pásalo al móvil, ábrelo y permite "instalar apps de origen desconocido". La primera vez acepta el permiso de ubicación.
+
+## Límites de esta versión
+
+- Necesita internet para el mapa, la búsqueda y las rutas. Las zonas ya vistas quedan guardadas y se ven sin conexión, pero no hay descarga de países enteros como en Organic Maps.
+- Los avisos de carretera se guardan en tu teléfono; para que los vean otros usuarios (como en Waze) hace falta un servidor.
+- Con la pantalla apagada la navegación se pausa; la app mantiene la pantalla encendida mientras navegas.
+- Usa los servidores gratuitos de OpenStreetMap, OSRM y Nominatim, pensados para uso personal. Para publicarla en Google Play con muchos usuarios, cambia a un proveedor de pago (MapTiler, Stadia Maps, GraphHopper…) o a servidores propios.
