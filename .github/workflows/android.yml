@@ -34,6 +34,8 @@ jobs:
           sed -i 's#<uses-permission android:name="android.permission.INTERNET" />#<uses-permission android:name="android.permission.INTERNET" />\n    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />\n    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />\n    <uses-feature android:name="android.hardware.location.gps" android:required="false" />#' $M
           grep -q ACCESS_FINE_LOCATION $M
           cd .. && npx cap sync android
+      - name: Firma fija (permite actualizar la app sin desinstalar)
+        run: mkdir -p ~/.android && cp firma/debug.keystore ~/.android/debug.keystore
       - name: Compilar
         working-directory: build/android
         run: chmod +x gradlew && ./gradlew assembleDebug
