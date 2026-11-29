@@ -40,7 +40,7 @@ const osmLink = p => `https://www.openstreetmap.org/?mlat=${p.lat.toFixed(5)}&ml
 /* ---------- avisos ---------- */
 let toastT;
 function toast(t, ms = 2600) { const e = $('#toast'); e.textContent = t; e.style.opacity = 1; clearTimeout(toastT); toastT = setTimeout(() => e.style.opacity = 0, ms); }
-const settings = Object.assign({ voice: true, style: 'auto', tolls: false, rate: 1, voiceName: '', limitVoice: true }, LS.get('settings', {}));
+const settings = Object.assign({ voice: true, style: 'auto', tolls: false, rate: 1, voiceName: '', limitVoice: true, d3: true }, LS.get('settings', {}));
 settings.signs = Object.assign({ signals: true, stop: true, camera: true, rail: true, crossing: false }, settings.signs || {});
 const saveSettings = () => LS.set('settings', settings);
 /* voz: cola para que las indicaciones no se pisen; urgente = corta lo que suena */
@@ -84,20 +84,40 @@ async function shareText(title, text, url) {
 
 /* ---------- mapa ---------- */
 const dark = matchMedia('(prefers-color-scheme: dark)');
-const map = L.map('map', { zoomControl: false }).setView(LS.get('view', [40.42, -3.70]), LS.get('zoom', 6));
-const STY = {
-  normal: ['https://tile.openstreetmap.org/{z}/{x}/{y}.png', '© OpenStreetMap', 19],
-  oscuro: ['https://tile.openstreetmap.org/{z}/{x}/{y}.png', '© OpenStreetMap', 19, 'darkTiles'],
-  satelite: ['https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', '© Esri, Maxar', 19]
-};
-let tiles;
-function applyStyle() {
-  const k = settings.style === 'auto' ? (dark.matches ? 'oscuro' : 'normal') : settings.style;
-  if (tiles) map.removeLayer(tiles);
-  const [u, a, mz, cls] = STY[k];
-  tiles = L.tileLayer(u, { attribution: a, maxZoom: mz, crossOrigin: 'anonymous', className: cls || '' }).addTo(map);
+/* mapa vectorial OpenFreeMap (sin clave) con edificios 3D; satélite de Esri */
+const OFM = 'https://tiles.openfreemap.org/styles/';
+const SAT = { version: 8, glyphs: 'https://tiles.openfreemap.org/fonts/{fontstack}/{range}.pbf',
+  sources: { sat: { type: 'raster', tiles: ['https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}'], tileSize: 256, maxzoom: 19, attribution: '© Esri, Maxar' } },
+  layers: [{ id: 'sat', type: 'raster', source: 'sat' }] };
+const styleKey = () => settings.style === 'auto' ? (dark.matches ? 'oscuro' : 'normal') : settings.style;
+const styleFor = k => k === 'satelite' ? SAT : OFM + (k === 'oscuro' ? 'dark' : 'liberty');
+const map = L.map('map', { style: styleFor(styleKey()), center: LS.get('view', [40.42, -3.70]), zoom: LS.get('zoom', 6) });
+let curStyle = styleKey();
+function applyStyle() { const k = styleKey(); if (k === curStyle) return; curStyle = k; map.m.setStyle(styleFor(k), { diff: false }); }
+dark.addEventListener('change', applyStyle);
+function apply3D() {
+  const m = map.m; if (!m.isStyleLoaded || !m.getStyle()) return;
+  const ext = m.getStyle().layers.filter(l => l.type === 'fill-extrusion');
+  ext.forEach(l => m.setLayoutProperty(l.id, 'visibility', settings.d3 ? 'visible' : 'none'));
+  if (settings.d3 && !ext.length && m.getSource('openmaptiles')) {
+    const dk = curStyle === 'oscuro';
+    try {
+      m.addLayer({ id: 'rv-3d', type: 'fill-extrusion', source: 'openmaptiles', 'source-layer': 'building', minzoom: 14,
+        filter: ['!=', ['get', 'hide_3d'], true],
+        paint: { 'fill-extrusion-color': dk ? '#3a475c' : '#dfe3e9', 'fill-extrusion-opacity': .9,
+          'fill-extrusion-height': ['interpolate', ['linear'], ['zoom'], 14, 0, 15.5, ['coalesce', ['get', 'render_height'], 8]],
+          'fill-extrusion-base': ['coalesce', ['get', 'render_min_height'], 0] } },
+        m.getStyle().layers.find(l => l.type === 'symbol')?.id);
+    } catch (e) { console.error(e); }
+  }
 }
-applyStyle(); dark.addEventListener('change', applyStyle);
+map.on('styleload', () => { apply3D(); drawArrow(); });
+function set3D(on) {
+  settings.d3 = on; saveSettings(); apply3D();
+  map.m.easeTo({ pitch: on ? (nav ? 55 : 45) : 0, duration: 600 });
+  if (on && map.getZoom() < 15.5 && !nav) map.m.easeTo({ zoom: 16, pitch: 45, duration: 800 });
+  $('#d3B').classList.toggle('on', on);
+}
 map.on('moveend', () => { const c = map.getCenter(); LS.set('view', [c.lat, c.lng]); LS.set('zoom', map.getZoom()); });
 
 const routeLayer = L.layerGroup().addTo(map), pinLayer = L.layerGroup().addTo(map), repLayer = L.layerGroup().addTo(map), favLayer = L.layerGroup().addTo(map), signLayer = L.layerGroup().addTo(map);
@@ -120,9 +140,8 @@ function onPos(p) {
     meMk = L.marker([me.lat, me.lng], { icon: L.divIcon({ className: '', html: '<div class="me">' + arrowSvg + '</div>', iconSize: [34, 34] }), zIndexOffset: 1000, interactive: false }).addTo(map);
     accC = L.circle([me.lat, me.lng], { radius: me.acc, color: '#1f6bff', weight: 1, fillOpacity: .08, interactive: false }).addTo(map);
   } else { meMk.setLatLng([me.lat, me.lng]); accC.setLatLng([me.lat, me.lng]).setRadius(me.acc); }
-  const sv = meMk.getElement() && meMk.getElement().querySelector('svg');
-  if (sv && me.heading != null) sv.style.transform = `rotate(${me.heading}deg)`;
-  if (firstFix) { firstFix = false; map.setView([me.lat, me.lng], 16); }
+  drawArrow();
+  if (firstFix) { firstFix = false; map.m.jumpTo({ center: [me.lng, me.lat], zoom: 16, pitch: settings.d3 ? 45 : 0 }); }
   else if (follow) followView(nav ? (nav.mode === 'car' ? 17 : 18) : map.getZoom());
   updateSpeed();
   if (rec.on) addTrackPoint();
@@ -131,16 +150,19 @@ function onPos(p) {
 }
 /* centra el mapa dejando tu flecha donde mejor se ve: más abajo en vertical, a la derecha del panel en horizontal */
 const isLand = () => innerWidth > innerHeight && innerHeight <= 560;
+function drawArrow() {
+  const sv = meMk && meMk.getElement() && meMk.getElement().querySelector('svg');
+  if (sv && me && me.heading != null) sv.style.transform = `rotate(${me.heading - map.m.getBearing()}deg)`;
+}
+map.on('rotate', drawArrow);
+/* sigue tu posición: en ruta el mapa gira hacia donde vas y deja la flecha más abajo (o a la derecha del panel en horizontal) */
 function followView(z) {
   if (!me) return;
-  const W = map.getSize().x, H = map.getSize().y;
-  let ox = 0, oy = 0;
-  if (nav) {
-    if (isLand()) { ox = (310 + (W - 310) / 2) - W / 2; oy = H * 0.15; }
-    else oy = H * 0.18;
-  }
-  const pt = map.project([me.lat, me.lng], z).subtract([ox, oy]);
-  map.setView(map.unproject(pt, z), z, { animate: true });
+  const H = map.m.getContainer().clientHeight;
+  const o = { center: [me.lng, me.lat], zoom: z, duration: 950, easing: t => t,
+    padding: nav ? (isLand() ? { left: 310, top: H * 0.3, right: 0, bottom: 0 } : { top: H * 0.42, bottom: 0, left: 0, right: 0 }) : { top: 0, bottom: 0, left: 0, right: 0 } };
+  if (nav) { o.pitch = settings.d3 ? 55 : 0; if (me.heading != null && (me.speed || 0) > 0.8) o.bearing = me.heading; }
+  map.m.easeTo(o);
 }
 function onPosErr(e) {
   if (e.code === 1) toast('Activa el permiso de ubicación para usar el GPS', 5000);
@@ -216,8 +238,9 @@ function savedRows() {
   return rows;
 }
 function renderRows(rows) {
-  resEl.innerHTML = rows.map((r, i) => `<button class="row" data-i="${i}"><span class="dot">${r.ico}</span><span style="flex:1"><b>${esc(r.name)}</b><small>${esc(r.sub)}</small></span><span class="d">${r.p ? esc(distTo(r.p)) : ''}</span></button>`).join('') || '<div class="row"><small>Sin resultados</small></div>';
+  resEl.innerHTML = rows.map((r, i) => `<div class="rw"><button class="row" data-i="${i}"><span class="dot">${r.ico}</span><span style="flex:1"><b>${esc(r.name)}</b><small>${esc(r.sub)}</small></span><span class="d">${r.p ? esc(distTo(r.p)) : ''}</span></button>${r.p ? `<button class="goB" data-g="${i}" aria-label="Ir ahora a ${esc(r.name)}"><svg class="i" viewBox="0 0 24 24"><path d="M3 11 21 3l-8 18-2-8z"/></svg></button>` : ''}</div>`).join('') || '<div class="row"><small>Sin resultados</small></div>';
   resEl.classList.remove('hide');
+  resEl.querySelectorAll('[data-g]').forEach(b => b.onclick = () => { const r = rows[+b.dataset.g]; closeResults(); addRecent(r.p); goNow(r.p); });
   resEl.querySelectorAll('.row[data-i]').forEach(b => b.onclick = () => {
     const r = rows[+b.dataset.i]; if (!r.p) { toast(r.sub); return; }
     closeResults(); showPlace(r.p);
@@ -262,7 +285,7 @@ const CATS = [
 function renderChips() {
   const pl = places(), quick = [['Casa', icoHome, pl.find(p => p.kind === 'home')], ['Trabajo', icoWork, pl.find(p => p.kind === 'work')], ['Mi coche', icoCar, pl.find(p => p.kind === 'parking')]].filter(x => x[2]);
   $('#chips').innerHTML = quick.map((q, i) => `<button class="chip glass" data-q="${i}">${q[1]}${q[0]}</button>`).join('') + CATS.map((c, i) => `<button class="chip glass" data-c="${i}">${c[2]}${c[0]}</button>`).join('');
-  $('#chips').querySelectorAll('[data-q]').forEach(b => b.onclick = () => { const q = quick[+b.dataset.q]; planRoute(q[2], q[0] === 'Mi coche' ? 'foot' : undefined); });
+  $('#chips').querySelectorAll('[data-q]').forEach(b => b.onclick = () => { const q = quick[+b.dataset.q]; goNow(q[2], q[0] === 'Mi coche' ? 'foot' : undefined); });
   $('#chips').querySelectorAll('[data-c]').forEach(b => b.onclick = () => nearby(CATS[+b.dataset.c]));
 }
 async function nearby([name, sel]) {
@@ -291,8 +314,8 @@ async function reverse(p) {
 
 /* ---------- hoja inferior ---------- */
 const sheet = $('#sheet'), sheetC = $('#sheetC');
-function openSheet(html) { sheetC.innerHTML = html; sheet.classList.remove('closed'); setTimeout(liftUi, 30); }
-function closeSheet() { sheet.classList.add('closed'); liftUi(); }
+function openSheet(html) { sheetC.innerHTML = html; sheet.classList.remove('closed'); document.body.classList.add('sheetOn'); setTimeout(liftUi, 30); }
+function closeSheet() { sheet.classList.add('closed'); document.body.classList.remove('sheetOn'); liftUi(); }
 function liftUi() {
   document.body.classList.toggle('navOn', !!nav);
   const h = nav ? (isLand() ? 0 : $('#navBot').offsetHeight) : (sheet.classList.contains('closed') ? 0 : sheet.offsetHeight);
@@ -317,13 +340,15 @@ function showPlace(p) {
   addRecent(p);
   openSheet(`<h2>${esc(p.name)}</h2><p class="sub">${esc(p.addr || '')}${me ? ' · ' + esc(distTo(p)) : ''}</p>
   <div class="acts">
-    <button class="btn pri" id="pGo"><svg class="i" viewBox="0 0 24 24"><path d="M3 11 21 3l-8 18-2-8z"/></svg>Cómo llegar</button>
+    <button class="btn pri big" id="pNow"><svg class="i" viewBox="0 0 24 24"><path d="M3 11 21 3l-8 18-2-8z"/></svg>Ir ahora</button>
+    <button class="btn" id="pGo"><svg class="i" viewBox="0 0 24 24"><path d="M4 18c4 0 4-12 8-12s4 12 8 12"/></svg>Rutas</button>
     <button class="btn" id="pFav">${icoStar}Guardar</button>
     <button class="btn" id="pHome">${icoHome}Casa</button>
     <button class="btn" id="pWork">${icoWork}Trabajo</button>
     <button class="btn" id="pShare">Compartir</button>
   </div>`);
   $('#pGo').onclick = () => planRoute(p);
+  $('#pNow').onclick = () => goNow(p);
   const save = kind => { let pl = places(); if (kind !== 'fav') pl = pl.filter(x => x.kind !== kind); pl.push({ ...p, kind, id: Date.now() }); LS.set('places', pl); drawFavs(); toast(kind === 'home' ? 'Guardado como Casa' : kind === 'work' ? 'Guardado como Trabajo' : 'Guardado en favoritos'); };
   $('#pFav').onclick = () => save('fav'); $('#pHome').onclick = () => save('home'); $('#pWork').onclick = () => save('work');
   $('#pShare').onclick = () => shareText(p.name, p.name + (p.addr ? ' — ' + p.addr : ''), osmLink(p));
@@ -355,8 +380,23 @@ async function getRoutes(from, to, mode) {
   if (r.code !== 'Ok' || !r.routes.length) throw new Error('sin ruta');
   return r.routes;
 }
+async function ensureMe() {
+  if (me) return true;
+  startWatch(); toast('Esperando tu ubicación GPS…');
+  const t0 = Date.now(); while (!me && Date.now() - t0 < 15000) await new Promise(r => setTimeout(r, 400));
+  if (!me) toast('No hay señal GPS'); return !!me;
+}
+/* Ir ahora: desde tu ubicación actual, con la ruta recomendada, sin pasos intermedios */
+async function goNow(dest, mode) {
+  if (nav) stopNav();
+  if (!await ensureMe()) return;
+  mode = mode || LS.get('mode', 'car');
+  openSheet(`<h2>Calculando ruta…</h2><p class="sub">Hacia ${esc(dest.name)}</p>`);
+  try { const rs = await getRoutes(me, dest, mode); startNav(rs[0], dest, mode, false); }
+  catch { openSheet(`<h2>No hay ruta</h2><p class="sub">No se encontró camino o no hay conexión.</p><button class="btn" id="bk">Volver</button>`); $('#bk').onclick = () => showPlace(dest); }
+}
 async function planRoute(dest, mode) {
-  if (!me) { startWatch(); toast('Esperando tu ubicación GPS…'); const t0 = Date.now(); while (!me && Date.now() - t0 < 15000) await new Promise(r => setTimeout(r, 400)); if (!me) { toast('No hay señal GPS'); return; } }
+  if (!await ensureMe()) return;
   mode = mode || LS.get('mode', 'car'); LS.set('mode', mode);
   plan = { dest, mode, routes: [], sel: 0 };
   openSheet(`<div class="seg">${Object.entries(MODES).map(([k, [n, ic]]) => `<button data-m="${k}" class="${k === mode ? 'on' : ''}">${ic}${n}</button>`).join('')}</div><p class="sub">Calculando ruta a ${esc(dest.name)}…</p>`);
@@ -380,7 +420,7 @@ function drawPlan() {
 }
 function renderPlan() {
   const main = drawPlan();
-  map.fitBounds(main.getBounds(), { paddingTopLeft: [30, 90], paddingBottomRight: [30, 320] });
+  map.fitBounds(main.getBounds(), isLand() ? { paddingTopLeft: [450, 40], paddingBottomRight: [40, 40], pitch: settings.d3 ? 30 : 0 } : { paddingTopLeft: [30, 110], paddingBottomRight: [30, sheet.offsetHeight + 30 || 340], pitch: settings.d3 ? 30 : 0 });
   const fast = Math.min(...plan.routes.map(r => r.duration));
   openSheet(`<div class="seg">${Object.entries(MODES).map(([k, [n, ic]]) => `<button data-m="${k}" class="${k === plan.mode ? 'on' : ''}">${ic}${n}</button>`).join('')}</div>
   ${plan.routes.map((r, i) => `<button class="rt ${i === plan.sel ? 'on' : ''}" data-r="${i}"><big>${fmtDur(r.duration)}</big><span style="flex:1"><b>${i === 0 ? 'Ruta recomendada' : 'Alternativa ' + i}</b> ${r.duration === fast ? '<span class="tag">Más rápida</span>' : ''}<br><small>${fmtDist(r.distance)} · llegada ${clock(new Date(Date.now() + r.duration * 1000))}${r.duration > fast + 30 ? ' · +' + fmtDur(r.duration - fast) : ''}</small></span></button>`).join('')}
@@ -464,6 +504,7 @@ function stopNav(msg) {
   nav = null; keepAwake(false);
   $('#navTop').classList.add('hide'); $('#navBot').classList.add('hide'); signLayer.clearLayers(); $('#top').classList.remove('hide');
   routeLayer.clearLayers(); pinLayer.clearLayers(); liftUi();
+  map.m.easeTo({ bearing: 0, pitch: settings.d3 ? 45 : 0, padding: { top: 0, bottom: 0, left: 0, right: 0 }, duration: 800 });
   if (msg) toast(msg);
 }
 $('#nEnd').onclick = () => stopNav('Navegación terminada');
@@ -703,12 +744,17 @@ function menu() {
 }
 $('#layB').onclick = () => {
   const opt = { auto: 'Automático (claro/oscuro)', normal: 'Callejero', oscuro: 'Oscuro', satelite: 'Satélite' };
-  openSheet(`<h2>Estilo del mapa</h2><div style="margin-top:10px">${Object.entries(opt).map(([k, n]) => `<button class="rt ${settings.style === k ? 'on' : ''}" data-s="${k}"><b>${n}</b></button>`).join('')}</div>`);
+  openSheet(`<h2>Estilo del mapa</h2><label class="chk">Edificios en 3D<input type="checkbox" id="s3d" ${settings.d3 ? 'checked' : ''}></label><div style="margin-top:12px">${Object.entries(opt).map(([k, n]) => `<button class="rt ${settings.style === k ? 'on' : ''}" data-s="${k}"><b>${n}</b></button>`).join('')}</div>`);
   sheetC.querySelectorAll('[data-s]').forEach(b => b.onclick = () => { settings.style = b.dataset.s; saveSettings(); applyStyle(); closeSheet(); });
+  $('#s3d').onchange = e => set3D(e.target.checked);
 };
 
 /* ---------- arranque ---------- */
 drawFavs(); drawReps(); liftUi();
+$('#d3B').classList.toggle('on', !!settings.d3);
+/* vista de demostración para las capturas automáticas: index.html#demo3d o #demoland */
+if (/^#demo/.test(location.hash)) { settings.d3 = true; firstFix = false; map.m.jumpTo({ center: [-3.7038, 40.4168], zoom: 16.6, pitch: 58, bearing: 28 }); $('#d3B').classList.add('on'); }
+$('#d3B').onclick = () => { set3D(!settings.d3); toast(settings.d3 ? 'Edificios en 3D activados' : 'Mapa en 2D'); };
 startWatch();
 if (rec.on) toast('Grabación de recorrido activa');
 if ('serviceWorker' in navigator && /^https?:/.test(location.protocol)) navigator.serviceWorker.register('sw.js').catch(() => {});

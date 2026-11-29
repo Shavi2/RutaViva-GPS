@@ -1,8 +1,8 @@
 /* RutaViva service worker: guarda la app y los trozos de mapa ya vistos */
-const V = 'rv-app-6', T = 'rv-tiles-2', MAX = 4000;
+const V = 'rv-app-7', T = 'rv-tiles-3', MAX = 4000;
 const SHELL = ['./', './index.html', './app.js', './manifest.webmanifest', './icon-192.png', './icon-512.png',
-  'https://unpkg.com/leaflet@1.9.4/dist/leaflet.css', 'https://unpkg.com/leaflet@1.9.4/dist/leaflet.js'];
-const TILE = /tile\.openstreetmap\.org|arcgisonline\.com/;
+  './mapshim.js', 'https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css', 'https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js'];
+const TILE = /tiles\.openfreemap\.org\/(planet|natural_earth|fonts|sprites)|arcgisonline\.com/;
 self.addEventListener('install', e => { self.skipWaiting(); e.waitUntil(caches.open(V).then(c => Promise.all(SHELL.map(u => c.add(u).catch(() => {}))))); });
 self.addEventListener('activate', e => e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== V && k !== T).map(k => caches.delete(k)))).then(() => self.clients.claim())));
 let puts = 0;
@@ -18,7 +18,7 @@ self.addEventListener('fetch', e => {
     }));
     return;
   }
-  if (u.startsWith(self.location.origin) || u.includes('unpkg.com/leaflet') || u.includes('fonts.g')) {
+  if (u.startsWith(self.location.origin) || u.includes('unpkg.com/maplibre-gl') || u.includes('tiles.openfreemap.org/styles') || u.includes('fonts.g')) {
     e.respondWith(caches.open(V).then(async c => {
       const hit = await c.match(r);
       const net = fetch(r).then(res => { if (res.ok) c.put(r, res.clone()); return res; }).catch(() => hit);

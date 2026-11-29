@@ -8,7 +8,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
-<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<link rel="stylesheet" href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light dark;
@@ -21,10 +21,15 @@
 html,body{height:100%;margin:0}
 body{background:var(--bg);color:var(--ink);font:16px/1.45 Inter,system-ui,sans-serif;overflow:hidden;-webkit-font-smoothing:antialiased}
 #map{position:fixed;inset:0;z-index:0}
-.leaflet-container{background:var(--bg2);font-family:inherit}
-.darkTiles{filter:invert(1) hue-rotate(180deg) brightness(.92) contrast(.88) saturate(.55)}
-.leaflet-control-attribution{font-size:10px;background:var(--glass)!important;color:var(--mute);border-radius:8px 0 0 0}
-.leaflet-control-attribution a{color:var(--mute)}
+.maplibregl-map{background:var(--bg2);font-family:inherit}
+.maplibregl-ctrl-bottom-right{bottom:calc(var(--bot) + 0px)}
+.maplibregl-ctrl-attrib{font-size:10px}
+body.navOn .maplibregl-ctrl-bottom-right,body.sheetOn .maplibregl-ctrl-bottom-right{display:none}
+.rw{display:flex;align-items:center;border-bottom:1px solid var(--line)}.rw:last-child{border:0}.rw .row{flex:1;border:0}
+.goB{flex:none;width:44px;height:44px;margin-right:10px;border-radius:14px;background:var(--blue);color:#fff;display:grid;place-items:center}
+.goB svg.i{width:20px;height:20px}
+.fab.on{background:var(--blue);color:#fff}
+.fab .t3{font-weight:800;font-size:15px}
 button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
 button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
 .hide{display:none!important}
@@ -122,9 +127,11 @@ select{font:inherit;font-size:15px;color:var(--ink);background:var(--bg2);border
 .rmk{width:34px;height:34px;border-radius:11px;display:grid;place-items:center;color:#fff;border:2px solid #fff;box-shadow:var(--sh)}
 .rmk svg{width:18px;height:18px}
 .pk{width:30px;height:30px;border-radius:10px;background:var(--blue);color:#fff;font-weight:800;font-size:14px;display:grid;place-items:center;border:2px solid #fff;box-shadow:var(--sh)}
-.leaflet-popup-content-wrapper{border-radius:16px}
-.leaflet-popup-content{font:15px/1.4 Inter,system-ui,sans-serif}
-.leaflet-popup-content button{color:var(--blue);font-weight:600;padding:6px 0;margin-right:12px}
+.maplibregl-popup-content{border-radius:16px;background:var(--bg);color:var(--ink);font:15px/1.4 Inter,system-ui,sans-serif;padding:12px 30px 12px 14px;box-shadow:var(--sh)}
+.maplibregl-popup-tip{border-top-color:var(--bg)!important;border-bottom-color:var(--bg)!important}
+.maplibregl-popup-close-button{font-size:20px;width:30px;height:30px;color:var(--mute)}
+.maplibregl-popup-content button{color:var(--blue);font-weight:600;padding:6px 0;margin-right:12px}
+.maplibregl-marker{will-change:transform}
 /* horizontal: el panel de ruta va en una columna a la izquierda y el mapa ocupa el resto */
 @media (orientation:landscape) and (max-height:560px){
   #navTop{left:calc(env(safe-area-inset-left,0px) + 10px);right:auto;top:calc(var(--top) + 8px);width:300px;margin:0}
@@ -137,6 +144,7 @@ select{font:inherit;font-size:15px;color:var(--ink);background:var(--bg2);border
   body.navOn #speed{left:auto;right:calc(env(safe-area-inset-right,0px) + 76px);bottom:calc(var(--bot) + 12px)!important}
   body.navOn #fabs{bottom:calc(var(--bot) + 12px)!important;right:calc(env(safe-area-inset-right,0px) + 12px)}
   body.navOn #fabs #layB{display:none}
+  .fab#d3B{display:none}
   body.navOn #recenter{left:calc(310px + (100vw - 310px)/2);bottom:calc(var(--bot) + 14px)!important}
   #top{max-width:420px;margin:0;right:auto;width:calc(100vw - 100px);left:calc(env(safe-area-inset-left,0px) + 12px)}
   #results{max-height:calc(100vh - 140px)}
@@ -161,6 +169,7 @@ select{font:inherit;font-size:15px;color:var(--ink);background:var(--bg2);border
 </div>
 
 <div id="fabs">
+  <button class="fab glass" id="d3B" aria-label="Edificios en 3D"><span class="t3">3D</span></button>
   <button class="fab glass" id="layB" aria-label="Capas del mapa"><svg class="i" viewBox="0 0 24 24"><path d="m12 3 9 5-9 5-9-5 9-5z"/><path d="m3 13 9 5 9-5"/></svg></button>
   <button class="fab rep" id="repB" aria-label="Avisar de algo en la carretera"><svg class="i" viewBox="0 0 24 24"><path d="M12 3 2 20h20L12 3z"/><path d="M12 10v4M12 17v.5"/></svg></button>
   <button class="fab glass" id="locB" aria-label="Mi ubicación"><svg class="i" viewBox="0 0 24 24"><path d="M3 11 21 3l-8 18-2-8z"/></svg></button>
@@ -193,7 +202,8 @@ select{font:inherit;font-size:15px;color:var(--ink);background:var(--bg2);border
 <div id="sheet" class="closed"><div class="grab"></div><div id="sheetC"></div></div>
 <div id="toast" style="opacity:0"></div>
 
-<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
+<script src="mapshim.js"></script>
 <script src="app.js"></script>
 </body>
 </html>
