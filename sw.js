@@ -1,5 +1,5 @@
 /* RutaViva service worker: guarda la app y los trozos de mapa ya vistos */
-const V = 'rv-app-5', T = 'rv-tiles-2', MAX = 4000;
+const V = 'rv-app-6', T = 'rv-tiles-2', MAX = 4000;
 const SHELL = ['./', './index.html', './app.js', './manifest.webmanifest', './icon-192.png', './icon-512.png',
   'https://unpkg.com/leaflet@1.9.4/dist/leaflet.css', 'https://unpkg.com/leaflet@1.9.4/dist/leaflet.js'];
 const TILE = /tile\.openstreetmap\.org|arcgisonline\.com/;

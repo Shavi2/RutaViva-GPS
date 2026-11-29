@@ -123,11 +123,24 @@ function onPos(p) {
   const sv = meMk.getElement() && meMk.getElement().querySelector('svg');
   if (sv && me.heading != null) sv.style.transform = `rotate(${me.heading}deg)`;
   if (firstFix) { firstFix = false; map.setView([me.lat, me.lng], 16); }
-  else if (follow) map.setView([me.lat, me.lng], nav ? (nav.mode === 'car' ? 17 : 18) : map.getZoom(), { animate: true });
+  else if (follow) followView(nav ? (nav.mode === 'car' ? 17 : 18) : map.getZoom());
   updateSpeed();
   if (rec.on) addTrackPoint();
   if (nav) navUpdate();
   checkReports();
+}
+/* centra el mapa dejando tu flecha donde mejor se ve: más abajo en vertical, a la derecha del panel en horizontal */
+const isLand = () => innerWidth > innerHeight && innerHeight <= 560;
+function followView(z) {
+  if (!me) return;
+  const W = map.getSize().x, H = map.getSize().y;
+  let ox = 0, oy = 0;
+  if (nav) {
+    if (isLand()) { ox = (310 + (W - 310) / 2) - W / 2; oy = H * 0.15; }
+    else oy = H * 0.18;
+  }
+  const pt = map.project([me.lat, me.lng], z).subtract([ox, oy]);
+  map.setView(map.unproject(pt, z), z, { animate: true });
 }
 function onPosErr(e) {
   if (e.code === 1) toast('Activa el permiso de ubicación para usar el GPS', 5000);
@@ -139,7 +152,7 @@ function startWatch() {
   watchId = navigator.geolocation.watchPosition(p => { if (!sim) onPos(p); }, onPosErr, { enableHighAccuracy: true, maximumAge: 1000, timeout: 20000 });
 }
 map.on('dragstart', () => { if (me) { follow = false; $('#recenter').classList.remove('hide'); } });
-function recenter() { follow = true; $('#recenter').classList.add('hide'); if (me) map.setView([me.lat, me.lng], nav ? 17 : Math.max(map.getZoom(), 16)); else startWatch(); }
+function recenter() { follow = true; $('#recenter').classList.add('hide'); if (me) followView(nav ? 17 : Math.max(map.getZoom(), 16)); else startWatch(); }
 $('#recenter').onclick = recenter;
 $('#locB').onclick = () => { startWatch(); recenter(); };
 
@@ -281,7 +294,8 @@ const sheet = $('#sheet'), sheetC = $('#sheetC');
 function openSheet(html) { sheetC.innerHTML = html; sheet.classList.remove('closed'); setTimeout(liftUi, 30); }
 function closeSheet() { sheet.classList.add('closed'); liftUi(); }
 function liftUi() {
-  const h = nav ? $('#navBot').offsetHeight : (sheet.classList.contains('closed') ? 0 : sheet.offsetHeight);
+  document.body.classList.toggle('navOn', !!nav);
+  const h = nav ? (isLand() ? 0 : $('#navBot').offsetHeight) : (sheet.classList.contains('closed') ? 0 : sheet.offsetHeight);
   const b = `calc(var(--bot) + ${Math.max(h, 0) + 24}px)`;
   $('#fabs').style.bottom = b; $('#speed').style.bottom = b; $('#recenter').style.bottom = `calc(var(--bot) + ${h + 36}px)`;
 }
@@ -698,5 +712,5 @@ drawFavs(); drawReps(); liftUi();
 startWatch();
 if (rec.on) toast('Grabación de recorrido activa');
 if ('serviceWorker' in navigator && /^https?:/.test(location.protocol)) navigator.serviceWorker.register('sw.js').catch(() => {});
-window.addEventListener('resize', liftUi);
+window.addEventListener('resize', () => { liftUi(); map.invalidateSize(); if (follow && me) followView(map.getZoom()); });
 }
