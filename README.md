@@ -29,9 +29,9 @@ El GPS solo funciona en direcciones con `https://`, y GitHub Pages ya lo es.
 
 Al subir los archivos a la rama `main`, GitHub compila el APK solo:
 
-1. Pestaña **Actions** del repositorio → "Compilar APK Android" → espera a que salga en verde (5–8 min).
-2. Abre esa ejecución → abajo, en **Artifacts**, descarga `RutaViva-apk` (es un .zip con `app-debug.apk` dentro).
-3. Pásalo al móvil, ábrelo y permite "instalar apps de origen desconocido". La primera vez acepta el permiso de ubicación.
+1. Espera a que termine la compilación (5–8 min, pestaña **Actions**).
+2. En la portada del repositorio, a la derecha, entra en **Releases** y descarga **RutaViva-GPS.apk** (desde el móvil también funciona).
+3. Ábrelo en el móvil, ábrelo y permite "instalar apps de origen desconocido". La primera vez acepta el permiso de ubicación.
 
 ## Límites de esta versión
 
