@@ -45,13 +45,13 @@ jobs:
         run: |
           (cd build/www && python3 -m http.server 8080 >/dev/null 2>&1 &)
           sleep 2
-          for v in "412,860 demo3d vertical" "860,412 demoland horizontal"; do
+          for v in "412,860 demo3d vertical" "860,412 demoland horizontal" "412,860 demo2d plano"; do
             set -- $v
             timeout 60 google-chrome --headless=new --no-sandbox --use-angle=swiftshader --enable-unsafe-swiftshader --ignore-gpu-blocklist \
               --window-size=$1 --timeout=25000 --enable-logging=stderr --v=0 \
               --screenshot=$GITHUB_WORKSPACE/captura-$3.png "http://localhost:8080/index.html#$2" 2>> $GITHUB_WORKSPACE/consola-full.txt || true
           done
-          grep -iE "CONSOLE|Uncaught|error" $GITHUB_WORKSPACE/consola-full.txt | grep -v -iE "dbus|gpu_init|viz|ssl_client|fontconfig" | head -60 > $GITHUB_WORKSPACE/consola.txt || true
+          grep -iE "RVIDLE|RVMAPERR|Uncaught|WebGL|error" $GITHUB_WORKSPACE/consola-full.txt | grep -v -iE "dbus|gpu_init|viz|ssl_client|fontconfig" | head -60 > $GITHUB_WORKSPACE/consola.txt || true
           echo "--- fin ---" >> $GITHUB_WORKSPACE/consola.txt
           ls -la $GITHUB_WORKSPACE/*.png || true
       - name: Renombrar APK
@@ -66,6 +66,7 @@ jobs:
             RutaViva-GPS.apk
             captura-vertical.png
             captura-horizontal.png
+            captura-plano.png
             consola.txt
           fail_on_unmatched_files: false
           make_latest: true

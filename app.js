@@ -753,6 +753,9 @@ $('#layB').onclick = () => {
 drawFavs(); drawReps(); liftUi();
 $('#d3B').classList.toggle('on', !!settings.d3);
 /* vista de demostración para las capturas automáticas: index.html#demo3d o #demoland */
+map.m.on('error', e => console.log('RVMAPERR ' + (e.error && e.error.message || e.error || '') + ' ' + (e.sourceId || '')));
+if (/^#demo/.test(location.hash)) { map.m.on('idle', () => console.log('RVIDLE layers=' + map.m.getStyle().layers.length + ' rendered=' + map.m.queryRenderedFeatures().length + ' pitch=' + map.m.getPitch())); }
+if (location.hash === '#demo2d') { settings.d3 = false; firstFix = false; map.m.jumpTo({ center: [-3.7038, 40.4168], zoom: 16.6 }); } else
 if (/^#demo/.test(location.hash)) { settings.d3 = true; firstFix = false; map.m.jumpTo({ center: [-3.7038, 40.4168], zoom: 16.6, pitch: 58, bearing: 28 }); $('#d3B').classList.add('on'); }
 $('#d3B').onclick = () => { set3D(!settings.d3); toast(settings.d3 ? 'Edificios en 3D activados' : 'Mapa en 2D'); };
 startWatch();
