@@ -89,7 +89,7 @@ test('desvío con la red caída: avisa "No se pudo recalcular" y la navegación 
 });
 
 test('botón de voz: silencia y reactiva; en silencio no se habla', async () => {
-  const app = await startNavCar(); await app.clearSpoken();
+  const app = await startNavCar(); await app.page.waitForTimeout(600); await app.clearSpoken();
   await app.page.click('#nVoice'); assert.match(await app.text('#toast'), /Voz silenciada/);
   await app.drive(resample(route, 20).slice(5, 25), { speed: 14, ms: 30 });
   assert.deepEqual(await app.spoken(), []);
@@ -116,7 +116,7 @@ test('arrastrar el mapa en ruta muestra Recentrar y deja de seguir; Recentrar vu
   const app = await startNavCar(); await app.drive(resample(route, 20).slice(0, 6), { speed: 14, ms: 100 });
   await app.page.mouse.move(200, 400); await app.page.mouse.down(); await app.page.mouse.move(120, 300, { steps: 6 }); await app.page.mouse.up();
   await app.page.waitForSelector('#recenter:not(.hide)', { timeout: 3000 });
-  const c1 = await app.page.evaluate(() => window.__map.getCenter());
+  await app.page.waitForTimeout(1500); const c1 = await app.page.evaluate(() => window.__map.getCenter());
   await app.geo({ ...route[10], speed: 14, heading: 30 }); await app.page.waitForTimeout(1500);
   const c2 = await app.page.evaluate(() => window.__map.getCenter()); assert.deepEqual(c1.lat.toFixed(4), c2.lat.toFixed(4), 'el mapa no debe moverse solo');
   await app.shot('03-nav-recentrar');

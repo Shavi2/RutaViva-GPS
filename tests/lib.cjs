@@ -39,6 +39,8 @@ function ensureUnpkg() {
   }
 }
 
+/** GET con curl (respeta el proxy del entorno); uso: solo en pruebas EN VIVO */
+const curlJson = u => JSON.parse(execFileSync('curl', ['-s', '-m', '30', '-A', 'RutaViva-QA/1.0', u], { encoding: 'utf8' }));
 const fixture = n => JSON.parse(fs.readFileSync(path.join(FIX, n), 'utf8'));
 const routeFx = {}; for (const m of ['car', 'bike', 'foot']) routeFx[m] = fixture(`osrm-${m}.json`);
 const coordsOf = (mode = 'car', i = 0) => routeFx[mode].routes[i].geometry.coordinates.map(([lng, lat]) => ({ lat, lng }));
@@ -96,6 +98,7 @@ const STUB_STYLE = col => ({ version: 8, glyphs: 'https://tiles.openfreemap.org/
 /**
  * Abre la app con red simulada.
  * opt: viewport, scheme('light'|'dark'), hash, real (no GPS falso, usa el de Playwright), geo {lat,lng,speed,heading},
+ *      realGeo (sin GPS falso: usa la geolocalización real de Chromium, p.ej. permiso denegado),
  *      net: { routeFail, searchFail, overpassFail, offline, limit, noSigns, routeDelay }, sw (permitir service worker), realTiles
  */
 async function openApp(browser, base, opt = {}) {
@@ -107,7 +110,7 @@ async function openApp(browser, base, opt = {}) {
   const log = { errors: [], warnings: [], failed: [], pageErrors: [], osrm: [], nominatim: [], overpass: [], other: [] };
   const counts = { routeCalls: 0 };
   const realTiles = opt.realTiles ?? REAL_TILES;
-  if (!opt.playwrightGeo) await ctx.addInitScript(INIT); else await ctx.addInitScript('window.__realGeo=1;' + INIT);
+  if (!opt.playwrightGeo && !opt.realGeo) await ctx.addInitScript(INIT); else await ctx.addInitScript('window.__realGeo=1;' + INIT);
   // simulación acelerada: el intervalo de 1 s del botón Simular pasa a 50 ms (x20)
   if (opt.fastSim) await ctx.addInitScript('{const si=window.setInterval.bind(window);window.setInterval=(f,ms,...a)=>si(f,ms===1000?50:ms,...a);}');
   if (opt.init) await ctx.addInitScript(opt.init);
@@ -203,4 +206,7 @@ async function searchAndPick(app, text = 'Atocha') {
   await app.page.waitForSelector('#pGo');
 }
 
-module.exports = { until, startServer, launch, openApp, searchAndPick, coordsOf, resample, hav, bearing, routeFx, fixture, SHOTS, ROOT, REAL_TILES };
+/** test de un bug conocido: falla mientras el bug exista. Con RV_KNOWN=1 se marca como "todo" y no rompe el resultado global */
+const bug = (name, opts, fn) => { const { test } = require('node:test'); if (typeof opts === 'function') { fn = opts; opts = {}; } return test('[BUG] ' + name, process.env.RV_KNOWN === '1' ? { ...opts, todo: 'bug conocido' } : opts, fn); };
+
+module.exports = { curlJson, bug, until, startServer, launch, openApp, searchAndPick, coordsOf, resample, hav, bearing, routeFx, fixture, SHOTS, ROOT, REAL_TILES };

@@ -1,0 +1,42 @@
+# Pruebas de RutaViva GPS
+
+Arnés automático con Playwright (Chromium) y `node --test`. No toca el código de la app: abre `index.html` desde un servidor estático mínimo, simula el GPS, espía la voz y sustituye los servidores públicos por respuestas **reales grabadas una vez** (OSRM coche/bici/pie, Nominatim) y datos sintéticos (Overpass), así que es repetible y no castiga a los servidores gratuitos.
+
+## Cómo ejecutarlo
+
+```bash
+cd rutaviva-gps
+node tests/run.cjs                                   # todo (unos 6-8 min)
+node --test --test-concurrency=1 tests/03-navegacion.test.cjs   # un solo fichero
+node --test --test-concurrency=1 --test-name-pattern="satélite" "tests/*.test.cjs"   # por nombre
+```
+
+Requisitos: Node 22 y el módulo `playwright` ya instalado (se carga con `require('playwright')`; no ejecutes `playwright install`). Usa `--test-concurrency=1`: cada fichero abre un Chromium con WebGL por software y en paralelo se vuelve lento e inestable.
+
+Variables de entorno:
+
+| Variable | Efecto |
+|---|---|
+| `RV_SHOTS=/ruta` | Carpeta de capturas (por defecto la carpeta `qa-rv` del scratchpad). |
+| `RV_REAL_TILES=1` | Usa teselas reales de OpenFreeMap en todos los tests (por defecto, estilo vacío rápido; los tests de demos, 3D y `07-capturas` ya usan mapa real). |
+| `RV_KNOWN=1` | Los tests `[BUG]` (fallos conocidos) pasan a "todo" y no ponen en rojo el resultado. Sin esto, fallan mientras el bug exista. |
+| `RV_LIVE=1` | Activa 2 comprobaciones EN VIVO contra routing.openstreetmap.de (1 petición cada una). |
+
+## Ficheros
+
+- `lib.cjs`: servidor estático, lanzamiento de Chromium, `openApp()` (GPS falso, espía de `speechSynthesis`, mocks de red, recogida de errores), `drive()` para "conducir" por una ruta, `bug()` para marcar fallos conocidos.
+- `record-fixtures.cjs`: vuelve a grabar `fixtures/` (8 peticiones en total, con 1,2 s entre ellas). Solo hace falta si cambian las URLs de la app. Overpass puede no responder; entonces se usan datos sintéticos.
+- `fixtures/`: respuestas reales de OSRM (Puerta del Sol -> Atocha) y Nominatim.
+- `01-carga` carga, tamaños (412x860, 860x412, 360x640), manifest, accesibilidad y demos `#demo3d/#demoland/#demo2d` (esperan `RVIDLE`).
+- `02-busqueda-ruta` buscador, rutas coche/bici/pie, alternativas, peajes, Iniciar, Ir ahora, Simular (acelerado x20).
+- `03-navegacion` conducción con GPS falso: instrucciones, voz, señales, velocidad/límite, desvío, giro de pantalla, compartir llegada.
+- `04-funciones` avisos de carretera, aparcamiento, grabar + GPX, Casa/Trabajo/favoritos, compartir, satélite/oscuro/3D, Menú -> Voz.
+- `05-resiliencia` GPS denegado, red caída, Overpass/teselas caídos, sin conexión + service worker.
+- `06-extra` pantalla activa, XSS, gramática de la voz, horizontal pequeño, táctil, datos corruptos, comprobaciones en vivo.
+- `07-capturas` capturas con mapa real.
+
+## Notas
+
+- El GPS es un `navigator.geolocation` falso inyectado (permite velocidad y rumbo). Solo los tests de `05-resiliencia` con `realGeo`/`playwrightGeo` usan la geolocalización real de Chromium.
+- Las voces se comprueban espiando `speechSynthesis.speak` (`app.spoken()`), no se oye nada.
+- Los tests marcados `[BUG]` describen el comportamiento correcto y hoy fallan: son la lista de errores abiertos. Cuando se arregle uno, pasará a verde.
