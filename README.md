@@ -56,3 +56,18 @@ Sin los secretos (por ejemplo, en un fork o en un pull request) la compilación 
 - Con la pantalla apagada la navegación se pausa; la app mantiene la pantalla encendida mientras navegas.
 - Las imágenes de satélite (Esri) no se guardan para verlas sin conexión: sus condiciones no lo permiten.
 - Usa los servidores gratuitos de OpenStreetMap, OSRM, Photon (sugerencias al escribir) y Nominatim (búsqueda completa con Enter, como mucho 1 petición por segundo), pensados para uso personal. Para publicarla en Google Play con muchos usuarios, cambia a un proveedor de pago (MapTiler, Stadia Maps, GraphHopper…) o a servidores propios.
+
+## Trabajar en la app con Claude Code
+
+El repositorio trae configurados los agentes de [oh-my-claudecode](https://github.com/Yeachan-Heo/oh-my-claudecode) y el comando `/office`. En la carpeta `.claude/`:
+- `settings.json` añade el plugin.
+- `skills/office/SKILL.md` define `/office`.
+
+La primera vez que abras el repositorio con Claude Code, acepta instalar el plugin cuando te lo pregunte.
+
+- `/office <tarea>` reparte la tarea entre cinco especialistas: arquitecto, desarrollador, diseñadora, QA y revisor.
+- `/office ralph <tarea>` hace lo mismo, pero repite hasta que todas las pruebas pasen y el revisor apruebe.
+- `/oh-my-claudecode:team 3:executor "<tarea>"` lanza varios agentes del mismo tipo.
+- Para usar un especialista concreto, pídelo por su nombre (por ejemplo: «que el security-reviewer revise el código»).
+
+Las pruebas se ejecutan con `npm test` (unitarias) y `node tests/run.cjs` (navegador con GPS simulado, unos 9 minutos). Más detalles en `tests/README.md` y en `MEJORAS.md`.
