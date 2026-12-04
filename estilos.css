@@ -35,6 +35,7 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
 body.lite .glass,body.navOn .glass{-webkit-backdrop-filter:none;backdrop-filter:none}
 body.lite .glass:not(.on):not(.q),body.navOn .glass:not(.on):not(.q){background:var(--bg)}
 [tabindex="-1"]:focus{outline:none}
+.vh{position:absolute!important;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
 svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
 
 /* barra superior */
@@ -236,4 +237,4 @@ select{font:inherit;font-size:15px;color:var(--ink);background:var(--bg2);border
   .grab{margin-bottom:10px}
   .rt{padding:10px 14px;margin-bottom:6px}
 }
-@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
