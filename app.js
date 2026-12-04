@@ -82,7 +82,8 @@ function onPos(p) {
   const cur = { lat: c.latitude, lng: c.longitude, acc: c.accuracy || 0, t: p.timestamp || Date.now(), speed: c.speed, heading: c.heading };
   const f = acceptFix(last, cur, !!nav);
   if (!f.accept) return;
-  cur.speed = f.speed; cur.heading = f.heading;
+  if (f.reset) last = null;
+  cur.speed = f.speed; cur.heading = f.heading; cur.headingFresh = f.headingFresh;
   me = cur; geoDenied = false;
   if (f.feed) last = cur; // un fijo impreciso en navegación mueve la flecha pero no cuenta para velocidad, rumbo ni guía
   if (!meMk) {
@@ -406,7 +407,7 @@ async function reroute() {
   if (!N.reFail) speak('Recalculando ruta', true);
   ui.setNavText('Recalculando…');
   try {
-    const rs = await getRoutes(me, N.dest, N.mode, { heading: me.heading, speed: me.speed });
+    const rs = await getRoutes(me, N.dest, N.mode, { heading: me.headingFresh ? me.heading : null, speed: me.speed });
     if (nav !== N || seq !== N.reSeq) return;
     Object.assign(N, prep(rs[0]), { signs: [], signsTo: null, signBusy: false, reFail: 0 });
     setSigns([]); drawNav(); fetchSigns(0);

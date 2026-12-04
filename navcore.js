@@ -21,7 +21,7 @@ export function prep(r) {
    En el reescaneo completo se penalizan los saltos hacia atrás de más de 200 m. */
 export function matchPosition(N, me) {
   let best = { d: Infinity, i: N.seg, t: 0 };
-  const dir = (me.speed || 0) > 3 && me.heading != null && !isNaN(me.heading);
+  const dir = (me.speed || 0) > 3 && me.heading != null && !isNaN(me.heading) && me.headingFresh !== false; // un rumbo viejo solo sirve para girar el mapa
   const here = N.cum[N.seg] || 0;
   const scan = (a, b, full) => {
     for (let i = a; i < b; i++) {
@@ -116,18 +116,25 @@ export function simPoint(N, pos) {
 export const retryDelay = n => Math.min(60, 8 * 2 ** (Math.max(1, n) - 1));
 
 /* filtra un fijo del GPS. last/cur: { lat, lng, acc, speed, heading, t (ms) }.
-   accept=false: se descarta. feed=false: mueve la flecha pero no alimenta la navegación, la velocidad ni el límite. */
+   accept=false: se descarta. feed=false: mueve la flecha pero no alimenta la navegación, la velocidad ni el límite.
+   headingFresh: el rumbo viene del GPS en este fijo o se ha calculado con este fijo (solo entonces sirve para ajustar a la ruta).
+   reset: el reloj saltó hacia atrás más de 5 s (cambio de proveedor…): se acepta y se empieza de cero (last = null). */
 const ok = x => x != null && !isNaN(x);
 export function acceptFix(last, cur, navigating) {
-  if (last && !(cur.t > last.t)) return { accept: false, feed: false, speed: last.speed, heading: last.heading };
+  let reset = false;
+  if (last && !(cur.t > last.t)) {
+    if (last.t - cur.t <= 5000) return { accept: false, feed: false, speed: last.speed, heading: last.heading, headingFresh: false };
+    last = null; reset = true;
+  }
   const feed = !(navigating && cur.acc > 75);
-  let speed = ok(cur.speed) && cur.speed >= 0 ? cur.speed : null, heading = null;
-  if (!last) return { accept: true, feed, speed, heading: ok(cur.heading) ? cur.heading : null };
+  let speed = ok(cur.speed) && cur.speed >= 0 ? cur.speed : null;
+  if (!last) { const h = ok(cur.heading); return { accept: true, feed, speed, heading: h ? cur.heading : null, headingFresh: h, reset }; }
   const d = hav(last, cur), dt = (cur.t - last.t) / 1000;
   if (speed == null) { const v = dt >= 0.5 ? d / dt : null; speed = v != null && v <= 70 ? v : last.speed ?? null; }
   const v = speed || 0;
+  let heading, headingFresh = true;
   if (ok(cur.heading) && v > 1.5) heading = cur.heading;
   else if (v > 1.5 && d > Math.max(5, cur.acc || 0)) heading = bearing(last, cur);
-  else heading = last.heading ?? null;
-  return { accept: true, feed, speed, heading };
+  else { heading = last.heading ?? null; headingFresh = false; }
+  return { accept: true, feed, speed, heading, headingFresh, reset };
 }
