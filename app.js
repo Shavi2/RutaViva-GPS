@@ -108,7 +108,7 @@ function onPosErr(e) {
     toast('Activa el permiso de ubicación para usar el GPS', 5000);
     if (!permWatched && navigator.permissions && navigator.permissions.query) {
       permWatched = true;
-      navigator.permissions.query({ name: 'geolocation' }).then(st => { st.onchange = () => { if (st.state === 'granted') startWatch(); }; }).catch(() => {});
+      navigator.permissions.query({ name: 'geolocation' }).then(st => { st.onchange = () => { if (st.state === 'granted') setTimeout(startWatch, 1000); }; }).catch(() => {}); // al conceder el permiso se reintenta, tras un momento (justo al cambiar, Chromium aún no entrega posición)
     }
   } else toast('Buscando señal GPS…');
 }

@@ -107,6 +107,12 @@ export const REP_VIS;   // { police:{name,color,svg}, … }                     
 ```
 - Los datos que no son visuales se quedan en DEV: umbral de aviso y clave de ajuste de `SIGN`, persistencia de `REP` y las consultas de `CATS`.
 - `renderNav` recibe textos ya formateados. DIS decide la forma; DEV decide el contenido.
+- **Añadidos de la Fase 0** (aditivos, aprobados por REV):
+  - `sheetHeight()`: altura actual de `#sheet`, para que `app.js` encuadre la ruta encima sin leer el DOM.
+  - `bindStatic(h)` acepta `h.onSheetSwipe()` (opcional): deslizar la hoja hacia abajo la cierra y `app.js` quita la vista previa.
+  - `renderNav(vm)`: `vm.sign === undefined` deja `#signP` como está; `null` la oculta; `{type, distText}` la muestra.
+- Firmas de `red.js` tras la Fase 1: `searchPlaces(v, center, signal)` (Nominatim, por la cola), `suggestPlaces(v, center, signal)` (Photon), `nominatim(url, {signal, cache})`, `fetchJSON(url, {timeout, signal, method, body, headers})` (errores con `e.kind` y `e.status`), `getRoutes(from, to, mode, {heading, speed, timeout, signal})`. El `opts = {tolls, onTollFail}` temporal de la Fase 0 desapareció con P1-02.
+- Los nombres que se dicen y se muestran en avisos de señales y de carretera (`SIGN_NAME`, `REP_NAME`) están en `texto.js` (DEV); `SIGN_VIS`/`REP_VIS` de `ui.js` solo deciden el aspecto.
 
 ### 0.4 Superficie congelada (no se renombra sin acuerdo de DEV, DIS y QA)
 - **ids estáticos**: `map top q qx menuB chips results fabs d3B layB repB locB recenter speed kmh kmhV lim navTop nIcon nDist nText nNext signP navBot nEta nRem nVoice nShare nEnd nProg sheet sheetC toast`.
@@ -146,18 +152,18 @@ export const REP_VIS;   // { police:{name,color,svg}, … }                     
 - `package.json` en la raíz:
   ```json
   { "name": "rutaviva-gps", "private": true, "type": "module",
-    "scripts": { "test": "node --test tests/unit/", "e2e": "node tests/run.cjs" } }
+    "scripts": { "test": "node --test \"tests/unit/*.test.js\"", "e2e": "node tests/run.cjs" } }
   ```
   - Los `.cjs` del arnés siguen siendo CommonJS por su extensión.
-  - Importante: `node --test` **sin ruta** recogería también los e2e. Usar siempre `tests/unit/`.
+  - Importante: `node --test` **sin ruta** recogería también los e2e. Usar siempre `node --test "tests/unit/*.test.js"` (con comillas): Node 22 no admite una carpeta como argumento de `--test` (`node --test tests/unit/` falla con `Cannot find module`).
 - **Tests unitarios**:
   - Ubicación: `tests/unit/*.test.js`, en ESM con `node:test` y `node:assert/strict`, sin red y en menos de 5 s.
   - En F0, DEV deja solo pruebas de humo de comportamiento correcto actual (por ejemplo `hav`, `bearing`, `prep` con `tests/fixtures/osrm-car.json`).
   - No se fijan bugs en tests.
-- **CI**: paso «Tests unitarios» (`node --test tests/unit/`) antes de «Crear proyecto Capacitor».
+- **CI**: paso «Tests unitarios» (`node --test "tests/unit/*.test.js"`) antes de «Crear proyecto Capacitor».
 
 ### 0.7 Aceptación de la Fase 0 (REV la comprueba)
-- [ ] `node --test tests/unit/` pasa.
+- [ ] `node --test "tests/unit/*.test.js"` pasa.
 - [ ] `node tests/run.cjs`: **los mismos 86 en verde, los mismos 12 `[BUG]` en rojo con el mismo mensaje y 2 saltados**. `RV_KNOWN=1 node tests/run.cjs` sale con 0.
 - [ ] `tools/captura.mjs` contra una copia de `build/www` hecha con el nuevo `cp`: 3 capturas con `idle=true` y sin `PAGEERROR`.
 - [ ] `grep -n "unpkg\|googleapis" index.html sw.js` no encuentra nada. `app.js` no contiene `innerHTML`, `classList` ni `$(` (salvo el contenedor del mapa).
@@ -523,7 +529,7 @@ DIS: todos sus ítems desde el día 1.
 ## 5. Lista de aprobación del revisor (por cada PR o fusión)
 
 - [ ] El PR solo toca archivos de su mesa (§0.2) o de su ítem. La superficie de §0.4 no cambia, o el cambio está acordado y anotado aquí.
-- [ ] `node --test tests/unit/` en verde y `node tests/run.cjs` sin fallos nuevos. El número de `[BUG]` en rojo baja exactamente en los tests que indica el ítem.
+- [ ] `node --test "tests/unit/*.test.js"` en verde y `node tests/run.cjs` sin fallos nuevos. El número de `[BUG]` en rojo baja exactamente en los tests que indica el ítem.
 - [ ] Los módulos puros siguen siendo puros (sin `document`, `window`, `fetch` ni `localStorage`). `app.js` no escribe HTML. `ui.js` no importa `red`, `voz` ni `app`.
 - [ ] Todo texto externo que vaya a HTML pasa por `esc()`. Las instrucciones y los nombres de calle van por `textContent`.
 - [ ] Ninguna URL de Photon lleva `lang=`. Nominatim solo se llama por la cola, y nunca desde `input`.

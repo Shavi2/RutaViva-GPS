@@ -1,0 +1,18 @@
+{
+  "name": "rutaviva-movil",
+  "private": true,
+  "description": "Dependencias exactas de la APK (Capacitor 8). Las usa el workflow: cp movil/package*.json build/ && npm ci",
+  "dependencies": {
+    "@capacitor/android": "8.3.7",
+    "@capacitor/app": "8.1.2",
+    "@capacitor/cli": "8.3.7",
+    "@capacitor/core": "8.3.7",
+    "@capacitor/filesystem": "8.1.6",
+    "@capacitor/share": "8.0.3",
+    "@capacitor-community/keep-awake": "8.0.1",
+    "@capacitor-community/text-to-speech": "8.0.2"
+  },
+  "devDependencies": {
+    "@capacitor/assets": "4.0.0"
+  }
+}
