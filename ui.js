@@ -191,7 +191,10 @@ export function renderRows(rows, h) {
   resEl.querySelectorAll('[data-g]').forEach(b => b.onclick = () => h.onGo(+b.dataset.g));
   resEl.querySelectorAll('.row[data-i]').forEach(b => b.onclick = () => h.onPick(+b.dataset.i));
 }
-export function showResultsMessage(text) { resEl.innerHTML = '<div class="row"><small>' + esc(text) + '</small></div>'; resEl.classList.remove('hide'); }
+/* busy (opcional): muestra el indicador de carga; por defecto, si el texto acaba en "…" ("Buscando gasolineras cerca…") */
+export function showResultsMessage(text, busy = /…$/.test(text)) {
+  resEl.innerHTML = `<div class="row" role="status">${busy ? '<span class="spin" aria-hidden="true"></span>' : ''}<small>${esc(text)}</small></div>`; resEl.classList.remove('hide');
+}
 export function closeResults() { resEl.classList.add('hide'); qEl.blur(); }
 export function setSearchText(v, showClear) { qEl.value = v; $('#qx').classList.toggle('hide', !showClear); }
 export function renderChips(quick, cats, h) {
@@ -203,9 +206,10 @@ export function renderChips(quick, cats, h) {
 /* ---------- hoja: lugar, rutas, menú, capas y avisos ---------- */
 const icoShare = '<svg class="i" viewBox="0 0 24 24"><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="6" r="2.5"/><circle cx="18" cy="18" r="2.5"/><path d="m8.2 11 7.6-4M8.2 13l7.6 4"/></svg>';
 const icoGo = '<svg class="i" viewBox="0 0 24 24"><path d="M3 11 21 3l-8 18-2-8z"/></svg>';
+const SAVED = '<span class="vh"> (guardado)</span>';
 /* vm: { distText, saved?: { fav, home, work } } — saved (opcional) marca los botones ya activos */
 export function renderPlace(p, vm, h) {
-  const sv = vm.saved || {}, qa = (id, k, ic, n) => `<button id="${id}" class="${sv[k] ? 'on' : ''}"${k ? ` aria-pressed="${sv[k] ? 'true' : 'false'}"` : ''}><span aria-hidden="true">${ic}</span>${n}</button>`;
+  const sv = vm.saved || {}, qa = (id, k, ic, n) => `<button id="${id}" class="${sv[k] ? 'on' : ''}"><span aria-hidden="true">${ic}</span>${n}${sv[k] ? SAVED : ''}</button>`;
   openSheet(`<h2>${esc(p.name)}</h2><p class="sub" style="margin-bottom:10px">${esc(p.addr || '')}</p>
   ${vm.distText != null ? `<div class="meta"><span class="mtag">${icoPin}${esc(vm.distText)}</span></div>` : ''}
   <div class="acts">
@@ -215,7 +219,8 @@ export function renderPlace(p, vm, h) {
   <div class="qa">${qa('pFav', 'fav', icoStar, 'Guardar')}${qa('pHome', 'home', icoHome, 'Casa')}${qa('pWork', 'work', icoWork, 'Trabajo')}${qa('pShare', '', icoShare, 'Compartir')}</div>`);
   $('#pGo').onclick = h.onRoutes;
   $('#pNow').onclick = h.onNow;
-  const mark = (id, fn) => $(id).onclick = () => { fn(); const b = $(id); if (b) { b.classList.add('on'); b.setAttribute('aria-pressed', 'true'); } };
+  /* volver a pulsar no lo quita: no es un interruptor (sin aria-pressed); el estado va en el nombre, " (guardado)" */
+  const mark = (id, fn) => $(id).onclick = () => { fn(); const b = $(id); if (b && !b.classList.contains('on')) { b.classList.add('on'); b.insertAdjacentHTML('beforeend', SAVED); } };
   mark('#pFav', h.onFav); mark('#pHome', h.onHome); mark('#pWork', h.onWork);
   $('#pShare').onclick = h.onShare;
 }
