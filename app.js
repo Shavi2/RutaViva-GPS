@@ -39,7 +39,7 @@ const osmLink = p => `https://www.openstreetmap.org/?mlat=${p.lat.toFixed(5)}&ml
 
 /* ---------- avisos ---------- */
 let toastT;
-function toast(t, ms = 2600) { const e = $('#toast'); e.textContent = t; e.style.opacity = 1; clearTimeout(toastT); toastT = setTimeout(() => e.style.opacity = 0, ms); }
+function toast(t, ms = 2600) { const e = $('#toast'); e.textContent = t; e.style.opacity = 1; e.classList.add('show'); clearTimeout(toastT); toastT = setTimeout(() => { e.style.opacity = 0; e.classList.remove('show'); }, ms); }
 const settings = Object.assign({ voice: true, style: 'auto', tolls: false, rate: 1, voiceName: '', limitVoice: true, d3: true }, LS.get('settings', {}));
 settings.signs = Object.assign({ signals: true, stop: true, camera: true, rail: true, crossing: false }, settings.signs || {});
 const saveSettings = () => LS.set('settings', settings);
@@ -229,16 +229,17 @@ const icoWalk = '<svg class="i" viewBox="0 0 24 24"><circle cx="13" cy="4.5" r="
 const places = () => LS.get('places', []);
 function savedRows() {
   const pl = places(), home = pl.find(p => p.kind === 'home'), work = pl.find(p => p.kind === 'work');
-  const rows = [];
-  rows.push({ ico: icoHome, name: 'Casa', sub: home ? home.addr || 'Guardada' : 'Toca un lugar y guárdalo como Casa', p: home });
-  rows.push({ ico: icoWork, name: 'Trabajo', sub: work ? work.addr || 'Guardado' : 'Toca un lugar y guárdalo como Trabajo', p: work });
-  pl.filter(p => p.kind === 'parking').forEach(p => rows.push({ ico: icoCar, name: 'Mi coche', sub: 'Aparcado ' + new Date(p.t).toLocaleString('es-ES', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }), p }));
-  pl.filter(p => p.kind === 'fav').forEach(p => rows.push({ ico: icoStar, name: p.name, sub: p.addr || '', p }));
-  LS.get('recent', []).forEach(p => rows.push({ ico: icoClock, name: p.name, sub: p.addr || '', p }));
+  const rows = [{ sec: 'Mis sitios' }];
+  rows.push({ k: 'home', ico: icoHome, name: 'Casa', sub: home ? home.addr || 'Guardada' : 'Toca un lugar y guárdalo como Casa', p: home });
+  rows.push({ k: 'work', ico: icoWork, name: 'Trabajo', sub: work ? work.addr || 'Guardado' : 'Toca un lugar y guárdalo como Trabajo', p: work });
+  pl.filter(p => p.kind === 'parking').forEach(p => rows.push({ k: 'car', ico: icoCar, name: 'Mi coche', sub: 'Aparcado ' + new Date(p.t).toLocaleString('es-ES', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }), p }));
+  pl.filter(p => p.kind === 'fav').forEach(p => rows.push({ k: 'fav', ico: icoStar, name: p.name, sub: p.addr || '', p }));
+  const rc = LS.get('recent', []); if (rc.length) rows.push({ sec: 'Recientes' });
+  rc.forEach(p => rows.push({ ico: icoClock, name: p.name, sub: p.addr || '', p }));
   return rows;
 }
 function renderRows(rows) {
-  resEl.innerHTML = rows.map((r, i) => `<div class="rw"><button class="row" data-i="${i}"><span class="dot">${r.ico}</span><span style="flex:1"><b>${esc(r.name)}</b><small>${esc(r.sub)}</small></span><span class="d">${r.p ? esc(distTo(r.p)) : ''}</span></button>${r.p ? `<button class="goB" data-g="${i}" aria-label="Ir ahora a ${esc(r.name)}"><svg class="i" viewBox="0 0 24 24"><path d="M3 11 21 3l-8 18-2-8z"/></svg></button>` : ''}</div>`).join('') || '<div class="row"><small>Sin resultados</small></div>';
+  resEl.innerHTML = rows.map((r, i) => r.sec ? `<div class="rsec">${esc(r.sec)}</div>` : `<div class="rw"><button class="row" data-i="${i}"><span class="dot ${r.k ? 'k-' + r.k : ''}">${r.ico}</span><span style="flex:1"><b>${esc(r.name)}</b><small>${esc(r.sub)}</small></span><span class="d">${r.p ? esc(distTo(r.p)) : ''}</span></button>${r.p ? `<button class="goB" data-g="${i}" aria-label="Ir ahora a ${esc(r.name)}"><svg class="i" viewBox="0 0 24 24"><path d="M3 11 21 3l-8 18-2-8z"/></svg></button>` : ''}</div>`).join('') || '<div class="row"><small>Sin resultados</small></div>';
   resEl.classList.remove('hide');
   resEl.querySelectorAll('[data-g]').forEach(b => b.onclick = () => { const r = rows[+b.dataset.g]; closeResults(); addRecent(r.p); goNow(r.p); });
   resEl.querySelectorAll('.row[data-i]').forEach(b => b.onclick = () => {
@@ -267,7 +268,7 @@ async function search(v) {
     const rows = r.map(x => {
       const parts = x.display_name.split(', ');
       const p = { lat: +x.lat, lng: +x.lon, name: x.name || parts[0], addr: parts.slice(x.name ? 1 : 1, 4).join(', ') };
-      return { ico: icoPin, name: p.name, sub: p.addr, p };
+      return { k: 'pin', ico: icoPin, name: p.name, sub: p.addr, p };
     });
     if (me) rows.sort((a, b) => hav(me, a.p) - hav(me, b.p));
     renderRows(rows);
@@ -291,14 +292,14 @@ function renderChips() {
 async function nearby([name, sel]) {
   const c = me || map.getCenter();
   qEl.value = name; $('#qx').classList.remove('hide');
-  resEl.innerHTML = '<div class="row"><small>Buscando ' + esc(name.toLowerCase()) + ' cerca…</small></div>'; resEl.classList.remove('hide');
+  resEl.innerHTML = '<div class="row"><span class="spin"></span><small>Buscando ' + esc(name.toLowerCase()) + ' cerca…</small></div>'; resEl.classList.remove('hide');
   try {
     const q = `[out:json][timeout:12];nwr${sel}(around:5000,${c.lat},${c.lng});out center 25;`;
     const r = await fetch('https://overpass-api.de/api/interpreter', { method: 'POST', body: 'data=' + encodeURIComponent(q), headers: { 'Content-Type': 'application/x-www-form-urlencoded' } }).then(r => r.json());
     const rows = r.elements.map(e => {
       const t = e.tags || {}, lat = e.lat ?? e.center?.lat, lng = e.lon ?? e.center?.lon;
       const addr = [t['addr:street'] && (t['addr:street'] + (t['addr:housenumber'] ? ' ' + t['addr:housenumber'] : '')), t['addr:city'], t.brand && t.brand !== t.name ? t.brand : ''].filter(Boolean).join(', ');
-      return { ico: CATS.find(x => x[0] === name)[2], name: t.name || t.brand || name.replace(/s$/, ''), sub: addr || t.opening_hours || '', p: { lat, lng, name: t.name || t.brand || name, addr } };
+      return { k: 'pin', ico: CATS.find(x => x[0] === name)[2], name: t.name || t.brand || name.replace(/s$/, ''), sub: addr || t.opening_hours || '', p: { lat, lng, name: t.name || t.brand || name, addr } };
     }).filter(x => x.p.lat != null);
     rows.sort((a, b) => hav(c, a.p) - hav(c, b.p));
     renderRows(rows.slice(0, 15));
@@ -320,8 +321,11 @@ function liftUi() {
   document.body.classList.toggle('navOn', !!nav);
   const h = nav ? (isLand() ? 0 : $('#navBot').offsetHeight) : (sheet.classList.contains('closed') ? 0 : sheet.offsetHeight);
   const b = `calc(var(--bot) + ${Math.max(h, 0) + 24}px)`;
-  $('#fabs').style.bottom = b; $('#speed').style.bottom = b; $('#recenter').style.bottom = `calc(var(--bot) + ${h + 36}px)`;
+  $('#fabs').style.bottom = b; $('#speed').style.bottom = b;
+  const away = !nav && h + 24 + 260 > innerHeight - 140 && !isLand();
+  $('#fabs').classList.toggle('away', away); $('#speed').classList.toggle('away', away); $('#recenter').style.bottom = `calc(var(--bot) + ${h + 36}px)`;
 }
+$('#shX').onclick = () => { closeSheet(); clearPreview(); };
 let sy = null;
 sheet.addEventListener('touchstart', e => { sy = sheet.scrollTop <= 0 ? e.touches[0].clientY : null; }, { passive: true });
 sheet.addEventListener('touchend', e => { if (sy != null && e.changedTouches[0].clientY - sy > 80) { closeSheet(); clearPreview(); } sy = null; });
@@ -338,18 +342,22 @@ function showPlace(p) {
   L.marker([p.lat, p.lng], { icon: L.divIcon({ className: '', html: '<div class="pin"></div>', iconSize: [34, 34], iconAnchor: [17, 34] }) }).addTo(pinLayer);
   map.setView([p.lat, p.lng], Math.max(map.getZoom(), 15)); follow = false;
   addRecent(p);
-  openSheet(`<h2>${esc(p.name)}</h2><p class="sub">${esc(p.addr || '')}${me ? ' · ' + esc(distTo(p)) : ''}</p>
+  const pl = places(), is = k => pl.some(x => x.kind === k && hav(x, p) < 15);
+  openSheet(`<h2>${esc(p.name)}</h2><p class="sub" style="margin-bottom:10px">${esc(p.addr || '')}</p>
+  ${me ? `<div class="meta"><span class="mtag">${icoPin}${esc(distTo(p))}</span></div>` : ''}
   <div class="acts">
     <button class="btn pri big" id="pNow"><svg class="i" viewBox="0 0 24 24"><path d="M3 11 21 3l-8 18-2-8z"/></svg>Ir ahora</button>
-    <button class="btn" id="pGo"><svg class="i" viewBox="0 0 24 24"><path d="M4 18c4 0 4-12 8-12s4 12 8 12"/></svg>Rutas</button>
-    <button class="btn" id="pFav">${icoStar}Guardar</button>
-    <button class="btn" id="pHome">${icoHome}Casa</button>
-    <button class="btn" id="pWork">${icoWork}Trabajo</button>
-    <button class="btn" id="pShare">Compartir</button>
+    <button class="btn ghost" id="pGo"><svg class="i" viewBox="0 0 24 24"><path d="M4 18c4 0 4-12 8-12s4 12 8 12"/></svg>Rutas</button>
+  </div>
+  <div class="qa">
+    <button id="pFav" class="${is('fav') ? 'on' : ''}"><span>${icoStar}</span>Guardar</button>
+    <button id="pHome" class="${is('home') ? 'on' : ''}"><span>${icoHome}</span>Casa</button>
+    <button id="pWork" class="${is('work') ? 'on' : ''}"><span>${icoWork}</span>Trabajo</button>
+    <button id="pShare"><span><svg class="i" viewBox="0 0 24 24"><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="6" r="2.5"/><circle cx="18" cy="18" r="2.5"/><path d="m8.2 11 7.6-4M8.2 13l7.6 4"/></svg></span>Compartir</button>
   </div>`);
   $('#pGo').onclick = () => planRoute(p);
   $('#pNow').onclick = () => goNow(p);
-  const save = kind => { let pl = places(); if (kind !== 'fav') pl = pl.filter(x => x.kind !== kind); pl.push({ ...p, kind, id: Date.now() }); LS.set('places', pl); drawFavs(); toast(kind === 'home' ? 'Guardado como Casa' : kind === 'work' ? 'Guardado como Trabajo' : 'Guardado en favoritos'); };
+  const save = kind => { let pl = places(); if (kind !== 'fav') pl = pl.filter(x => x.kind !== kind); pl.push({ ...p, kind, id: Date.now() }); LS.set('places', pl); drawFavs(); $(kind === 'home' ? '#pHome' : kind === 'work' ? '#pWork' : '#pFav').classList.add('on'); toast(kind === 'home' ? 'Guardado como Casa' : kind === 'work' ? 'Guardado como Trabajo' : 'Guardado en favoritos'); };
   $('#pFav').onclick = () => save('fav'); $('#pHome').onclick = () => save('home'); $('#pWork').onclick = () => save('work');
   $('#pShare').onclick = () => shareText(p.name, p.name + (p.addr ? ' — ' + p.addr : ''), osmLink(p));
 }
@@ -391,7 +399,7 @@ async function goNow(dest, mode) {
   if (nav) stopNav();
   if (!await ensureMe()) return;
   mode = mode || LS.get('mode', 'car');
-  openSheet(`<h2>Calculando ruta…</h2><p class="sub">Hacia ${esc(dest.name)}</p>`);
+  openSheet(`<h2>${esc(dest.name)}</h2><div class="load"><span class="spin"></span>Calculando la mejor ruta…</div>`);
   try { const rs = await getRoutes(me, dest, mode); startNav(rs[0], dest, mode, false); }
   catch { openSheet(`<h2>No hay ruta</h2><p class="sub">No se encontró camino o no hay conexión.</p><button class="btn" id="bk">Volver</button>`); $('#bk').onclick = () => showPlace(dest); }
 }
@@ -399,7 +407,7 @@ async function planRoute(dest, mode) {
   if (!await ensureMe()) return;
   mode = mode || LS.get('mode', 'car'); LS.set('mode', mode);
   plan = { dest, mode, routes: [], sel: 0 };
-  openSheet(`<div class="seg">${Object.entries(MODES).map(([k, [n, ic]]) => `<button data-m="${k}" class="${k === mode ? 'on' : ''}">${ic}${n}</button>`).join('')}</div><p class="sub">Calculando ruta a ${esc(dest.name)}…</p>`);
+  openSheet(`<div class="seg">${Object.entries(MODES).map(([k, [n, ic]]) => `<button data-m="${k}" class="${k === mode ? 'on' : ''}">${ic}${n}</button>`).join('')}</div><div class="skel"></div><div class="skel" style="opacity:.6"></div>`);
   bindModes();
   try { plan.routes = await getRoutes(me, dest, mode); }
   catch { openSheet(`<h2>No hay ruta</h2><p class="sub">No se encontró camino o no hay conexión.</p><button class="btn" id="bk">Volver</button>`); $('#bk').onclick = () => showPlace(dest); return; }
@@ -423,15 +431,15 @@ function renderPlan() {
   map.fitBounds(main.getBounds(), isLand() ? { paddingTopLeft: [450, 40], paddingBottomRight: [40, 40], pitch: settings.d3 ? 30 : 0 } : { paddingTopLeft: [30, 110], paddingBottomRight: [30, sheet.offsetHeight + 30 || 340], pitch: settings.d3 ? 30 : 0 });
   const fast = Math.min(...plan.routes.map(r => r.duration));
   openSheet(`<div class="seg">${Object.entries(MODES).map(([k, [n, ic]]) => `<button data-m="${k}" class="${k === plan.mode ? 'on' : ''}">${ic}${n}</button>`).join('')}</div>
-  ${plan.routes.map((r, i) => `<button class="rt ${i === plan.sel ? 'on' : ''}" data-r="${i}"><big>${fmtDur(r.duration)}</big><span style="flex:1"><b>${i === 0 ? 'Ruta recomendada' : 'Alternativa ' + i}</b> ${r.duration === fast ? '<span class="tag">Más rápida</span>' : ''}<br><small>${fmtDist(r.distance)} · llegada ${clock(new Date(Date.now() + r.duration * 1000))}${r.duration > fast + 30 ? ' · +' + fmtDur(r.duration - fast) : ''}</small></span></button>`).join('')}
-  ${plan.mode === 'car' ? `<label class="chk">Evitar peajes<input type="checkbox" id="tolls" ${settings.tolls ? 'checked' : ''}></label>` : ''}
-  <div class="acts" style="margin-top:12px"><button class="btn pri big" id="go"><svg class="i" viewBox="0 0 24 24"><path d="M3 11 21 3l-8 18-2-8z"/></svg>Iniciar</button><button class="btn" id="simB">Simular</button><button class="btn" id="cx" aria-label="Cerrar"><svg class="i" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>`);
+  <p class="sub" style="margin:-4px 2px 12px">Hacia <b style="color:var(--ink)">${esc(plan.dest.name)}</b></p>
+  ${plan.routes.map((r, i) => `<button class="rt ${i === plan.sel ? 'on' : ''}" data-r="${i}"><span class="bar"></span><span style="flex:1"><b>${i === 0 ? 'Recomendada' : 'Alternativa ' + i}</b>${r.duration === fast ? '<span class="tag">Más rápida</span>' : ''}<br><small>${fmtDist(r.distance)} · llegada ${clock(new Date(Date.now() + r.duration * 1000))}</small></span><span style="text-align:right"><big>${fmtDur(r.duration)}</big>${r.duration > fast + 30 ? `<br><small>+${fmtDur(r.duration - fast)}</small>` : ''}</span></button>`).join('')}
+  ${plan.mode === 'car' ? `<div class="card" style="margin-top:6px"><label class="chk">Evitar peajes<input type="checkbox" id="tolls" ${settings.tolls ? 'checked' : ''}></label></div>` : ''}
+  <div class="acts stick"><button class="btn pri big" id="go"><svg class="i" viewBox="0 0 24 24"><path d="M3 11 21 3l-8 18-2-8z"/></svg>Iniciar</button><button class="btn ghost" id="simB"><svg class="i" viewBox="0 0 24 24"><path d="M7 4v16l13-8z"/></svg>Simular</button></div>`);
   bindModes();
   sheetC.querySelectorAll('[data-r]').forEach(b => b.onclick = () => { plan.sel = +b.dataset.r; renderPlan(); });
   const t = $('#tolls'); if (t) t.onchange = () => { settings.tolls = t.checked; saveSettings(); planRoute(plan.dest, plan.mode); };
   $('#go').onclick = () => startNav(plan.routes[plan.sel], plan.dest, plan.mode, false);
   $('#simB').onclick = () => startNav(plan.routes[plan.sel], plan.dest, plan.mode, true);
-  $('#cx').onclick = () => { closeSheet(); clearPreview(); };
 }
 
 /* ---------- instrucciones en español ---------- */
@@ -702,26 +710,32 @@ async function exportGPX() {
 $('#menuB').onclick = () => { closeResults(); menu(); };
 function menu() {
   const pk = places().find(p => p.kind === 'parking');
-  openSheet(`<h2>RutaViva</h2>
-  <div class="sec">Aparcamiento</div>
-  <div class="acts"><button class="btn pri" id="mPark">${icoCar}Guardar dónde aparqué</button>${pk ? '<button class="btn" id="mCar">Ir a mi coche</button>' : ''}</div>
-  <div class="sec">Grabar recorrido${rec.pts.length ? ' · ' + fmtDist(trackLen()) : ''}</div>
-  <div class="acts"><button class="btn ${rec.on ? 'red' : ''}" id="mRec">${rec.on ? 'Parar grabación' : 'Empezar a grabar'}</button>${rec.pts.length ? '<button class="btn" id="mGpx">Exportar GPX</button><button class="btn" id="mClr">Borrar</button>' : ''}</div>
-  <div class="sec">Mis sitios</div><div id="mList"></div>
+  const icoRec = '<svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3.5" fill="currentColor"/></svg>';
+  openSheet(`<div class="brand"><img src="icon-192.png" alt=""><div><h2>RutaViva</h2><p>Tu navegador sin anuncios ni rastreo</p></div></div>
+  <div class="sec">Accesos rápidos</div>
+  <div class="tiles">
+    <button class="tile" id="mPark"><span class="ti">${icoCar}</span><span>Aparqué aquí<small>${pk ? 'Guardado ' + new Date(pk.t).toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' }) : 'Guardar sitio'}</small></span></button>
+    <button class="tile rec ${rec.on ? 'on' : ''}" id="mRec"><span class="ti">${icoRec}</span><span>${rec.on ? 'Parar' : 'Grabar'}<small>${rec.pts.length ? fmtDist(trackLen()) : 'Recorrido GPX'}</small></span></button>
+    ${pk ? `<button class="tile" id="mCar"><span class="ti" style="background:var(--green)">${icoWalk}</span><span>Mi coche<small>Volver a pie</small></span></button>` : `<button class="tile rp2" id="mRepT"><span class="ti"><svg class="i" viewBox="0 0 24 24"><path d="M12 3 2 20h20L12 3z"/><path d="M12 10v4M12 17v.5"/></svg></span><span>Avisar<small>En la carretera</small></span></button>`}
+  </div>
+  ${rec.pts.length ? '<div class="acts" style="margin-top:10px"><button class="btn" id="mGpx">Exportar GPX</button><button class="btn" id="mClr">Borrar grabación</button></div>' : ''}
+  <div class="sec">Mis sitios</div><div class="card" id="mList"></div>
   <div class="sec">Voz</div>
+  <div class="card">
   <label class="chk">Guía por voz<input type="checkbox" id="sVoice" ${settings.voice ? 'checked' : ''}></label>
   ${esVoices().length > 1 && !P.TextToSpeech ? `<label class="chk">Voz<select id="sVname">${esVoices().map(v => `<option ${v.name === settings.voiceName ? 'selected' : ''}>${esc(v.name)}</option>`).join('')}</select></label>` : ''}
   <label class="chk">Velocidad de la voz<select id="sRate">${[[0.85, 'Lenta'], [1, 'Normal'], [1.2, 'Rápida']].map(([v, n]) => `<option value="${v}" ${settings.rate == v ? 'selected' : ''}>${n}</option>`).join('')}</select></label>
-  <div class="acts" style="margin:10px 0"><button class="btn" id="sTest"><svg class="i" viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16 9a4 4 0 0 1 0 6"/></svg>Probar voz</button></div>
+  </div>
+  <div class="acts" style="margin:10px 0 0"><button class="btn" id="sTest"><svg class="i" viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16 9a4 4 0 0 1 0 6"/></svg>Probar voz</button></div>
   <div class="sec">Avisar por voz de</div>
-  ${[['signals', 'Semáforos'], ['stop', 'Stop y ceda el paso'], ['camera', 'Radares fijos'], ['rail', 'Pasos a nivel'], ['crossing', 'Pasos de peatones']].map(([k, n]) => `<label class="chk">${n}<input type="checkbox" data-sg="${k}" ${settings.signs[k] ? 'checked' : ''}></label>`).join('')}
-  <label class="chk">Cambios de límite de velocidad<input type="checkbox" id="sLim" ${settings.limitVoice ? 'checked' : ''}></label>
+  <div class="card">${[['signals', 'Semáforos'], ['stop', 'Stop y ceda el paso'], ['camera', 'Radares fijos'], ['rail', 'Pasos a nivel'], ['crossing', 'Pasos de peatones']].map(([k, n]) => `<label class="chk">${n}<input type="checkbox" data-sg="${k}" ${settings.signs[k] ? 'checked' : ''}></label>`).join('')}
+  <label class="chk">Cambios de límite de velocidad<input type="checkbox" id="sLim" ${settings.limitVoice ? 'checked' : ''}></label></div>
   <div class="sec">Rutas</div>
-  <label class="chk">Evitar peajes<input type="checkbox" id="sToll" ${settings.tolls ? 'checked' : ''}></label>
-  <div class="acts" style="margin-top:8px"><button class="btn" id="mRep">Borrar mis avisos</button></div>
+  <div class="card"><label class="chk">Evitar peajes<input type="checkbox" id="sToll" ${settings.tolls ? 'checked' : ''}></label></div>
+  <div class="acts" style="margin-top:10px"><button class="btn" id="mRep">Borrar mis avisos</button></div>
   <p class="sub" style="margin-top:16px;font-size:13px">Datos © colaboradores de OpenStreetMap. Rutas OSRM. Sin anuncios y sin rastreo: todo se guarda solo en tu teléfono.</p>`);
   const pl = places().filter(p => p.kind !== 'parking');
-  $('#mList').innerHTML = pl.length ? pl.map((p, i) => `<div class="row" style="padding:8px 0"><span class="dot">${p.kind === 'home' ? icoHome : p.kind === 'work' ? icoWork : icoStar}</span><span style="flex:1"><b>${esc(p.kind === 'home' ? 'Casa' : p.kind === 'work' ? 'Trabajo' : p.name)}</b><small>${esc(p.addr || '')}</small></span><button class="ib" data-go="${i}" aria-label="Ir"><svg class="i" viewBox="0 0 24 24"><path d="M3 11 21 3l-8 18-2-8z"/></svg></button><button class="ib" data-rm="${i}" aria-label="Quitar"><svg class="i" viewBox="0 0 24 24"><path d="M5 7h14M9 7V4h6v3M7 7l1 13h8l1-13"/></svg></button></div>`).join('') : '<p class="sub">Busca un lugar y pulsa Guardar, Casa o Trabajo.</p>';
+  $('#mList').innerHTML = pl.length ? pl.map((p, i) => `<div class="row"><span class="dot k-${p.kind}">${p.kind === 'home' ? icoHome : p.kind === 'work' ? icoWork : icoStar}</span><span style="flex:1"><b>${esc(p.kind === 'home' ? 'Casa' : p.kind === 'work' ? 'Trabajo' : p.name)}</b><small>${esc(p.addr || '')}</small></span><button class="ib" data-go="${i}" aria-label="Ir"><svg class="i" viewBox="0 0 24 24"><path d="M3 11 21 3l-8 18-2-8z"/></svg></button><button class="ib" data-rm="${i}" aria-label="Quitar"><svg class="i" viewBox="0 0 24 24"><path d="M5 7h14M9 7V4h6v3M7 7l1 13h8l1-13"/></svg></button></div>`).join('') : '<p class="sub" style="margin:0;padding:14px 0">Busca un lugar y pulsa Guardar, Casa o Trabajo.</p>';
   sheetC.querySelectorAll('[data-go]').forEach(b => b.onclick = () => planRoute(pl[+b.dataset.go]));
   sheetC.querySelectorAll('[data-rm]').forEach(b => b.onclick = () => { const x = pl[+b.dataset.rm]; LS.set('places', places().filter(p => p.id !== x.id)); drawFavs(); menu(); });
   $('#mPark').onclick = () => {
@@ -730,6 +744,7 @@ function menu() {
     drawFavs(); toast('Aparcamiento guardado'); menu();
   };
   if (pk) $('#mCar').onclick = () => planRoute(pk, 'foot');
+  const rt = $('#mRepT'); if (rt) rt.onclick = () => $('#repB').onclick();
   $('#mRec').onclick = () => { rec.on = !rec.on; if (rec.on) startWatch(); LS.set('rec', rec); toast(rec.on ? 'Grabando recorrido' : 'Grabación parada'); menu(); };
   const g = $('#mGpx'); if (g) g.onclick = exportGPX;
   const cl = $('#mClr'); if (cl) cl.onclick = () => { rec.pts = []; rec.on = false; LS.set('rec', rec); trackLine.setLatLngs([]); menu(); };
@@ -743,9 +758,11 @@ function menu() {
   $('#mRep').onclick = () => { LS.set('reports', []); drawReps(); toast('Avisos borrados'); };
 }
 $('#layB').onclick = () => {
-  const opt = { auto: 'Automático (claro/oscuro)', normal: 'Callejero', oscuro: 'Oscuro', satelite: 'Satélite' };
-  openSheet(`<h2>Estilo del mapa</h2><label class="chk">Edificios en 3D<input type="checkbox" id="s3d" ${settings.d3 ? 'checked' : ''}></label><div style="margin-top:12px">${Object.entries(opt).map(([k, n]) => `<button class="rt ${settings.style === k ? 'on' : ''}" data-s="${k}"><b>${n}</b></button>`).join('')}</div>`);
-  sheetC.querySelectorAll('[data-s]').forEach(b => b.onclick = () => { settings.style = b.dataset.s; saveSettings(); applyStyle(); closeSheet(); });
+  const opt = { auto: ['Automático', 'linear-gradient(135deg,#eef1f4 50%,#232a35 50%)'], normal: ['Callejero', 'linear-gradient(160deg,#f1efe9 30%,#fff 30% 36%,#cde6c4 36% 60%,#fff 60% 64%,#f1efe9 64%)'],
+    oscuro: ['Oscuro', 'linear-gradient(160deg,#1d232b 30%,#3a4352 30% 36%,#243328 36% 60%,#3a4352 60% 64%,#1d232b 64%)'], satelite: ['Satélite', 'radial-gradient(circle at 30% 35%,#5f7a45,transparent 45%),radial-gradient(circle at 75% 70%,#8a7d5a,transparent 40%),#3e5236'] };
+  openSheet(`<h2>Tipo de mapa</h2><div class="styles">${Object.entries(opt).map(([k, [n, bg]]) => `<button class="sty ${settings.style === k ? 'on' : ''}" data-s="${k}"><i style="background:${bg}"></i>${n}</button>`).join('')}</div>
+  <div class="card" style="margin-top:18px"><label class="chk">Edificios en 3D<input type="checkbox" id="s3d" ${settings.d3 ? 'checked' : ''}></label></div>`);
+  sheetC.querySelectorAll('[data-s]').forEach(b => b.onclick = () => { settings.style = b.dataset.s; saveSettings(); applyStyle(); sheetC.querySelectorAll('[data-s]').forEach(x => x.classList.toggle('on', x === b)); setTimeout(closeSheet, 250); });
   $('#s3d').onchange = e => set3D(e.target.checked);
 };
 

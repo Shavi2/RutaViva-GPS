@@ -1,5 +1,5 @@
 /* RutaViva service worker: guarda la app y los trozos de mapa ya vistos */
-const V = 'rv-app-7', T = 'rv-tiles-3', MAX = 4000;
+const V = 'rv-app-8', T = 'rv-tiles-3', MAX = 4000;
 const SHELL = ['./', './index.html', './app.js', './manifest.webmanifest', './icon-192.png', './icon-512.png',
   './mapshim.js', 'https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css', 'https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js'];
 const TILE = /tiles\.openfreemap\.org\/(planet|natural_earth|fonts|sprites)|arcgisonline\.com/;
