@@ -2,9 +2,12 @@
 import { settings } from './estado.js';
 export const Cap = window.Capacitor, P = (Cap && Cap.Plugins) || {};
 export const isNative = !!(Cap && Cap.isNativePlatform && Cap.isNativePlatform());
+/* plugin nativo de Capacitor por nombre (o null en web / si no está instalado) */
+export const plugin = name => (Cap && Cap.Plugins && Cap.Plugins[name]) || (Cap && Cap.isPluginAvailable && Cap.isPluginAvailable(name) && Cap.registerPlugin ? Cap.registerPlugin(name) : null);
 
-/* voz: cola para que las indicaciones no se pisen; urgente = corta lo que suena */
-const voiceQ = []; let talking = false, talkT;
+/* voz: cola para que las indicaciones no se pisen; urgente = corta lo que suena.
+   Cada frase lleva un token: un aviso de fin tardío o repetido de una frase vieja se ignora */
+const voiceQ = []; let talking = false, talkT, token = 0;
 export function esVoices() { try { return speechSynthesis.getVoices().filter(v => v.lang && v.lang.toLowerCase().startsWith('es')); } catch { return []; } }
 try { speechSynthesis.onvoiceschanged = () => {}; } catch {}
 export function speak(text, urgent) {
@@ -13,31 +16,50 @@ export function speak(text, urgent) {
   if (voiceQ.includes(text)) return;
   voiceQ.push(text); if (!talking) nextVoice();
 }
-export function stopVoice() { talking = false; try { P.TextToSpeech ? P.TextToSpeech.stop().catch(() => {}) : speechSynthesis.cancel(); } catch {} }
+export function stopVoice() {
+  token++; clearTimeout(talkT);
+  if (!talking) return; // nada sonando: no hace falta cortar
+  talking = false;
+  try { const tts = plugin('TextToSpeech'); tts ? tts.stop().catch(() => {}) : speechSynthesis.cancel(); } catch {}
+}
 function nextVoice() {
   const text = voiceQ.shift(); if (!text) { talking = false; return; }
   talking = true; clearTimeout(talkT);
-  const done = () => { clearTimeout(talkT); talking = false; setTimeout(nextVoice, 150); };
-  talkT = setTimeout(done, 9000);
-  if (P.TextToSpeech) { P.TextToSpeech.speak({ text, lang: 'es-ES', rate: settings.rate, pitch: 1, volume: 1 }).then(done, done); return; }
+  const my = ++token, rate = settings.rate || 1;
+  const done = () => { if (my !== token) return; token++; clearTimeout(talkT); talking = false; setTimeout(() => { if (!talking) nextVoice(); }, 150); };
+  talkT = setTimeout(done, Math.max(9000, 80 * text.length / rate));
+  const tts = plugin('TextToSpeech');
+  if (tts) { tts.speak({ text, lang: 'es-ES', rate, pitch: 1, volume: 1 }).then(done, done); return; }
   try {
-    const u = new SpeechSynthesisUtterance(text); u.lang = 'es-ES'; u.rate = settings.rate;
+    const u = new SpeechSynthesisUtterance(text); u.lang = 'es-ES'; u.rate = rate;
     const vs = esVoices(); const v = vs.find(v => v.name === settings.voiceName) || vs.find(v => v.lang === 'es-ES') || vs[0]; if (v) u.voice = v;
     u.onend = done; u.onerror = done; speechSynthesis.speak(u);
   } catch { done(); }
 }
-let wake = null;
+/* pantalla activa. El navegador suelta el bloqueo al ocultar la página: resumeAwake() lo vuelve a pedir */
+let wake = null, wantAwake = false;
 export async function keepAwake(on) {
+  wantAwake = on;
   try {
-    if (P.KeepAwake) { on ? await P.KeepAwake.keepAwake() : await P.KeepAwake.allowSleep(); return; }
-    if (on && navigator.wakeLock) wake = await navigator.wakeLock.request('screen');
-    if (!on && wake) { wake.release(); wake = null; }
+    const ka = plugin('KeepAwake');
+    if (ka) { on ? await ka.keepAwake() : await ka.allowSleep(); return; }
+    if (on && navigator.wakeLock && !wake) {
+      const w = wake = await navigator.wakeLock.request('screen');
+      if (w.addEventListener) w.addEventListener('release', () => { if (wake === w) wake = null; });
+    }
+    if (!on && wake) { const w = wake; wake = null; w.release(); }
   } catch {}
+}
+/* gancho para visibilitychange (app.js): oculta → el bloqueo ya no vale; visible → se pide otra vez si hace falta */
+export function resumeAwake(visible) {
+  if (!visible) { wake = null; return; }
+  if (wantAwake && !wake) keepAwake(true);
 }
 /* toast: función de aviso de la interfaz (se pasa para no importar ui.js) */
 export async function shareText(title, text, url, toast) {
   try {
-    if (isNative && P.Share) { await P.Share.share({ title, text, url }); return; }
+    const sh = plugin('Share');
+    if (isNative && sh) { await sh.share({ title, text, url }); return; }
     if (navigator.share) { await navigator.share({ title, text, url }); return; }
   } catch (e) { if (e && e.name === 'AbortError') return; }
   try { await navigator.clipboard.writeText(text + ' ' + url); toast('Copiado al portapapeles'); } catch { toast(url, 6000); }
