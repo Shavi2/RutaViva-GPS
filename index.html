@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#0f1318">
 <title>RutaViva GPS</title>
 <link rel="manifest" href="manifest.webmanifest">
@@ -26,7 +26,7 @@
 </div>
 
 <div id="fabs">
-  <button class="fab glass" id="d3B" aria-label="Edificios en 3D"><span class="t3">3D</span></button>
+  <button class="fab glass" id="d3B" aria-label="Edificios en 3D" aria-pressed="false"><span class="t3">3D</span></button>
   <button class="fab glass" id="layB" aria-label="Capas del mapa"><svg class="i" viewBox="0 0 24 24"><path d="m12 3 9 5-9 5-9-5 9-5z"/><path d="m3 13 9 5 9-5"/></svg></button>
   <button class="fab rep" id="repB" aria-label="Avisar de algo en la carretera"><svg class="i" viewBox="0 0 24 24"><path d="M12 3 2 20h20L12 3z"/><path d="M12 10v4M12 17v.5"/></svg></button>
   <button class="fab glass" id="locB" aria-label="Mi ubicación"><svg class="i" viewBox="0 0 24 24"><path d="M3 11 21 3l-8 18-2-8z"/></svg></button>
@@ -38,7 +38,7 @@
 <div id="navTop" class="hide">
   <div class="mCard">
     <div class="mIco"><svg id="nIcon" viewBox="0 0 24 24"><path d="M12 2 5 11h4v11h6V11h4z"/></svg></div>
-    <div><div id="nDist">—</div><div id="nText">Calculando…</div></div>
+    <div><div id="nDist">—</div><div id="nText" role="status" aria-live="polite">Calculando…</div></div>
   </div>
   <div class="strip">
     <div class="pill hide" id="nNext"></div>
@@ -49,15 +49,15 @@
   <div class="nb">
     <div><div id="nEta">--:--</div><div id="nRem">—</div></div>
     <div class="sp"></div>
-    <button class="rnd" id="nVoice" aria-label="Voz"></button>
+    <button class="rnd" id="nVoice" aria-label="Voz" aria-pressed="true"></button>
     <button class="rnd" id="nShare" aria-label="Compartir llegada"><svg class="i" viewBox="0 0 24 24"><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="6" r="2.5"/><circle cx="18" cy="18" r="2.5"/><path d="m8.2 11 7.6-4M8.2 13l7.6 4"/></svg></button>
     <button class="rnd end" id="nEnd" aria-label="Terminar navegación"><svg class="i" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
   </div>
   <div class="prog"><div id="nProg"></div></div>
 </div>
 
-<div id="sheet" class="closed"><div class="grab"></div><div id="sheetC"></div></div>
-<div id="toast" style="opacity:0"></div>
+<div id="sheet" class="closed" role="dialog" aria-modal="false" aria-label="Panel" tabindex="-1"><div class="grab"></div><div id="sheetC"></div></div>
+<div id="toast" role="status" aria-live="polite" style="opacity:0"></div>
 
 <script src="vendor/maplibre-gl.js"></script>
 <script src="mapshim.js"></script>

@@ -7,8 +7,34 @@ export const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','
 /* horizontal en pantalla baja: el panel va a la izquierda */
 export const isLand = () => innerWidth > innerHeight && innerHeight <= 560;
 
+/* móviles con poca memoria: sin desenfoque de cristal (P2-17) */
+if (navigator.deviceMemory && navigator.deviceMemory <= 2) document.body.classList.add('lite');
+
 let toastT;
-export function toast(t, ms = 2600) { const e = $('#toast'); e.textContent = t; e.style.opacity = 1; clearTimeout(toastT); toastT = setTimeout(() => e.style.opacity = 0, ms); }
+export function toast(t, ms = 2600) {
+  const e = $('#toast'); e.textContent = t; placeToast(e); e.style.opacity = 1;
+  clearTimeout(toastT); toastT = setTimeout(() => e.style.opacity = 0, ms);
+}
+/* en navegación el aviso no tapa "Después…" ni la señal: va bajo la tira (vertical) o en el centro del mapa (horizontal) */
+function placeToast(e) {
+  e.style.top = e.style.left = e.style.maxWidth = '';
+  if (!navState) return;
+  const r = $('#navTop').getBoundingClientRect();
+  if (isLand()) { e.style.left = `${(r.right + innerWidth) / 2}px`; e.style.maxWidth = `${Math.max(160, innerWidth - r.right - 24)}px`; }
+  else e.style.top = `${Math.round(r.bottom + 10)}px`;
+}
+
+/* capa de error a pantalla completa (p. ej. sin WebGL 2): el mapa no puede arrancar */
+export function showFatal(text) {
+  let f = $('#fatal');
+  if (!f) { f = document.createElement('div'); f.id = 'fatal'; f.setAttribute('role', 'alertdialog'); f.setAttribute('aria-modal', 'true'); f.setAttribute('aria-labelledby', 'fatalT'); f.setAttribute('aria-describedby', 'fatalM'); document.body.appendChild(f); }
+  f.innerHTML = `<div class="fx"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 2 20h20L12 3z"/><path d="M12 10v4M12 17v.5"/></svg></div>
+  <h1 id="fatalT" tabindex="-1">No se puede mostrar el mapa</h1><p id="fatalM">${esc(text)}</p>
+  <button class="btn big" id="fatalR">Reintentar</button>`;
+  $('#fatalR').onclick = () => location.reload();
+  for (const id of ['top', 'fabs', 'sheet', 'navTop', 'navBot', 'speed', 'recenter']) { const el = document.getElementById(id); if (el) el.setAttribute('aria-hidden', 'true'); }
+  $('#fatalT').focus();
+}
 
 /* ---------- iconos ---------- */
 const icoPin = '<svg class="i" viewBox="0 0 24 24"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>';
@@ -53,16 +79,44 @@ export const REP_VIS = {
 
 /* ---------- hoja inferior y botones flotantes ---------- */
 const sheet = $('#sheet'), sheetC = $('#sheetC'), qEl = $('#q'), resEl = $('#results');
+/* copia del estado de navegación de app.js: SOLO la cambia showNav() */
 let navState = false;
-function openSheet(html) { sheetC.innerHTML = html; sheet.classList.remove('closed'); document.body.classList.add('sheetOn'); setTimeout(() => liftUi(), 30); }
-export function closeSheet() { sheet.classList.add('closed'); document.body.classList.remove('sheetOn'); liftUi(); }
-/* sube los botones flotantes por encima de la hoja o del panel de navegación */
+let sheetOpener = null;   // botón que abrió la hoja: recibe el foco al cerrarla
+function openSheet(html, label) {
+  const wasClosed = sheet.classList.contains('closed'), hadFocus = sheet.contains(document.activeElement);
+  if (wasClosed) sheetOpener = document.activeElement;
+  sheetC.innerHTML = html; sheet.classList.remove('closed'); document.body.classList.add('sheetOn');
+  const h2 = sheetC.querySelector('h2');
+  if (h2) { h2.id = 'sheetT'; h2.tabIndex = -1; sheet.setAttribute('aria-labelledby', 'sheetT'); sheet.removeAttribute('aria-label'); }
+  else { sheet.removeAttribute('aria-labelledby'); sheet.setAttribute('aria-label', label || 'Panel'); }
+  if (wasClosed || hadFocus) (h2 || sheet).focus({ preventScroll: true });   // el foco entra en la hoja (y no se pierde al redibujarla)
+  liftUi(); setTimeout(() => liftUi(), 30);
+}
+export function closeSheet() {
+  const had = sheet.contains(document.activeElement);
+  sheet.classList.add('closed'); document.body.classList.remove('sheetOn'); liftUi();
+  if (had) { if (sheetOpener && sheetOpener.isConnected && sheetOpener !== document.body && sheetOpener.offsetParent) sheetOpener.focus({ preventScroll: true }); else document.activeElement.blur(); }
+  sheetOpener = null;
+}
+const ATTR_H = 34;   // la atribución compacta (ⓘ) ocupa 24 px + 10 de margen, bajo los botones flotantes
+/* sube los botones flotantes y la atribución por encima de la hoja o del panel de navegación.
+   navOn es opcional: por defecto se usa el estado que fijó showNav() (no lo cambia) */
 export function liftUi(navOn = navState) {
-  navState = !!navOn;
-  document.body.classList.toggle('navOn', navState);
-  const h = navState ? (isLand() ? 0 : $('#navBot').offsetHeight) : (sheet.classList.contains('closed') ? 0 : sheet.offsetHeight);
-  const b = `calc(var(--bot) + ${Math.max(h, 0) + 24}px)`;
-  $('#fabs').style.bottom = b; $('#speed').style.bottom = b; $('#recenter').style.bottom = `calc(var(--bot) + ${h + 36}px)`;
+  const nav = !!navOn, land = isLand(), open = !sheet.classList.contains('closed');
+  document.body.classList.toggle('navOn', nav);
+  /* en horizontal la hoja y el panel van a la izquierda: no hace falta subir nada */
+  const h = land ? 0 : nav ? $('#navBot').offsetHeight : open ? sheet.offsetHeight : 0;
+  const attr = document.querySelector('.maplibregl-ctrl-bottom-right'), ab = document.querySelector('.maplibregl-ctrl-attrib');
+  if (attr) attr.style.bottom = `calc(var(--bot) + ${h}px)`;
+  /* con la hoja abierta o navegando, la atribución queda plegada en su botón ⓘ para no tapar nada; desplegada solo si cabe */
+  if (ab && ab.classList.contains('maplibregl-compact-show') && (nav || open || ab.offsetHeight > ATTR_H)) ab.classList.remove('maplibregl-compact-show');
+  const fabs = $('#fabs'), fb = h + ATTR_H + 10;
+  fabs.style.bottom = `calc(var(--bot) + ${fb}px)`; $('#speed').style.bottom = `calc(var(--bot) + ${h + 24}px)`; $('#recenter').style.bottom = `calc(var(--bot) + ${h + 36}px)`;
+  /* si la columna entera no cabe bajo la barra de arriba, solo se deja "Mi ubicación" */
+  document.body.classList.remove('fabsTight');
+  const topEl = nav ? $('#navTop') : $('#top'), tr = topEl.getBoundingClientRect(), fr = fabs.getBoundingClientRect();
+  const fTop = innerHeight - fb - fabs.offsetHeight;
+  if (tr.height && fr.left < tr.right && fr.right > tr.left && fTop < tr.bottom + 8) document.body.classList.add('fabsTight');
 }
 /* altura actual de la hoja (para encuadrar la ruta encima) */
 export const sheetHeight = () => sheet.offsetHeight;
@@ -88,9 +142,12 @@ export function bindStatic(h) {
 }
 
 /* ---------- buscador ---------- */
+const icoSearch = '<svg class="i" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>';
 export function renderRows(rows, h) {
-  resEl.innerHTML = rows.map((r, i) => `<div class="rw"><button class="row" data-i="${i}"><span class="dot">${ico(r.ico)}</span><span style="flex:1"><b>${esc(r.name)}</b><small>${esc(r.sub)}</small></span><span class="d">${r.hasPlace ? esc(r.distText) : ''}</span></button>${r.hasPlace ? `<button class="goB" data-g="${i}" aria-label="Ir ahora a ${esc(r.name)}"><svg class="i" viewBox="0 0 24 24"><path d="M3 11 21 3l-8 18-2-8z"/></svg></button>` : ''}</div>`).join('') || '<div class="row"><small>Sin resultados</small></div>';
+  const sr = h.searchRow;
+  resEl.innerHTML = (sr ? `<div class="rw"><button class="row sRow"><span class="dot">${icoSearch}</span><span style="flex:1"><b>Buscar «${esc(sr.text)}»</b><small>Ver todos los resultados</small></span></button></div>` : '') + (rows.map((r, i) => `<div class="rw"><button class="row" data-i="${i}"><span class="dot">${ico(r.ico)}</span><span style="flex:1"><b>${esc(r.name)}</b><small>${esc(r.sub)}</small></span><span class="d">${r.hasPlace ? esc(r.distText) : ''}</span></button>${r.hasPlace ? `<button class="goB" data-g="${i}" aria-label="Ir ahora a ${esc(r.name)}"><svg class="i" viewBox="0 0 24 24"><path d="M3 11 21 3l-8 18-2-8z"/></svg></button>` : ''}</div>`).join('') || (sr ? '' : '<div class="row"><small>Sin resultados</small></div>'));
   resEl.classList.remove('hide');
+  if (sr) resEl.querySelector('.sRow').onclick = () => sr.onSearch(sr.text);
   resEl.querySelectorAll('[data-g]').forEach(b => b.onclick = () => h.onGo(+b.dataset.g));
   resEl.querySelectorAll('.row[data-i]').forEach(b => b.onclick = () => h.onPick(+b.dataset.i));
 }
@@ -123,17 +180,15 @@ export function renderCalculating(destName) { openSheet(`<h2>Calculando ruta…<
 const segHtml = mode => `<div class="seg">${Object.entries(MODES).map(([k, [n, ic]]) => `<button data-m="${k}" class="${k === mode ? 'on' : ''}">${ic}${n}</button>`).join('')}</div>`;
 const bindModes = h => sheetC.querySelectorAll('[data-m]').forEach(b => b.onclick = () => h.onMode(b.dataset.m));
 export function renderPlanLoading(mode, destName, h) {
-  openSheet(`${segHtml(mode)}<p class="sub">Calculando ruta a ${esc(destName)}…</p>`);
+  openSheet(`${segHtml(mode)}<p class="sub">Calculando ruta a ${esc(destName)}…</p>`, 'Rutas');
   bindModes(h);
 }
 export function renderPlan(vm, h) {
   openSheet(`${segHtml(vm.mode)}
   ${vm.routes.map((r, i) => `<button class="rt ${i === vm.sel ? 'on' : ''}" data-r="${i}"><big>${r.durText}</big><span style="flex:1"><b>${r.label}</b> ${r.fastest ? '<span class="tag">Más rápida</span>' : ''}<br><small>${r.distText} · llegada ${r.etaText}${r.deltaText != null ? ' · +' + r.deltaText : ''}</small></span></button>`).join('')}
-  ${vm.showTolls ? `<label class="chk">Evitar peajes<input type="checkbox" id="tolls" ${vm.tolls ? 'checked' : ''}></label>` : ''}
-  <div class="acts" style="margin-top:12px"><button class="btn pri big" id="go"><svg class="i" viewBox="0 0 24 24"><path d="M3 11 21 3l-8 18-2-8z"/></svg>Iniciar</button><button class="btn" id="simB">Simular</button><button class="btn" id="cx" aria-label="Cerrar"><svg class="i" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>`);
+  <div class="acts goBar"><button class="btn pri big" id="go"><svg class="i" viewBox="0 0 24 24"><path d="M3 11 21 3l-8 18-2-8z"/></svg>Iniciar</button><button class="btn" id="simB">Simular</button><button class="btn" id="cx" aria-label="Cerrar"><svg class="i" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>`, 'Rutas');
   bindModes(h);
   sheetC.querySelectorAll('[data-r]').forEach(b => b.onclick = () => h.onSelect(+b.dataset.r));
-  const t = $('#tolls'); if (t && h.onTolls) t.onchange = () => h.onTolls(t.checked);
   $('#go').onclick = h.onStart;
   $('#simB').onclick = h.onSim;
   $('#cx').onclick = h.onClose;
@@ -157,8 +212,7 @@ export function renderMenu(vm, h) {
   <div class="sec">Avisar por voz de</div>
   ${[['signals', 'Semáforos'], ['stop', 'Stop y ceda el paso'], ['camera', 'Radares fijos'], ['rail', 'Pasos a nivel'], ['crossing', 'Pasos de peatones']].map(([k, n]) => `<label class="chk">${n}<input type="checkbox" data-sg="${k}" ${vm.signs[k] ? 'checked' : ''}></label>`).join('')}
   <label class="chk">Cambios de límite de velocidad<input type="checkbox" id="sLim" ${vm.limitVoice ? 'checked' : ''}></label>
-  <div class="sec">Rutas</div>
-  <label class="chk">Evitar peajes<input type="checkbox" id="sToll" ${vm.tolls ? 'checked' : ''}></label>
+  <div class="sec">Avisos</div>
   <div class="acts" style="margin-top:8px"><button class="btn" id="mRep">Borrar mis avisos</button></div>
   <p class="sub" style="margin-top:16px;font-size:13px">Datos © colaboradores de OpenStreetMap. Rutas OSRM. Sin anuncios y sin rastreo: todo se guarda solo en tu teléfono.</p>`);
   const pl = vm.places;
@@ -171,7 +225,6 @@ export function renderMenu(vm, h) {
   const g = $('#mGpx'); if (g) g.onclick = h.onGpx;
   const cl = $('#mClr'); if (cl) cl.onclick = h.onClearRec;
   $('#sVoice').onchange = e => h.onVoice(e.target.checked);
-  $('#sToll').onchange = e => h.onTolls(e.target.checked);
   const vn = $('#sVname'); if (vn) vn.onchange = () => h.onVoiceName(vn.value);
   $('#sRate').onchange = e => h.onRate(+e.target.value);
   $('#sTest').onclick = h.onTestVoice;
@@ -194,7 +247,7 @@ export function renderReportGrid(h) {
 /* ---------- navegación ---------- */
 export function showNav(on) {
   $('#top').classList.toggle('hide', on); $('#navTop').classList.toggle('hide', !on); $('#navBot').classList.toggle('hide', !on);
-  navState = !!on; document.body.classList.toggle('navOn', navState);
+  navState = !!on; document.body.classList.toggle('navOn', navState);   // único sitio que cambia navState
 }
 function setIcon(type, modifier) {
   const el = $('#nIcon');
@@ -206,7 +259,7 @@ function setIcon(type, modifier) {
 }
 /* vm.sign: null oculta la pastilla; undefined la deja como está */
 export function renderNav(vm) {
-  setIcon(vm.icon.type, vm.icon.modifier); $('#nDist').textContent = vm.distText; $('#nText').textContent = vm.text;
+  setIcon(vm.icon.type, vm.icon.modifier); $('#nDist').textContent = vm.distText; setNavText(vm.text);
   const nn = $('#nNext');
   if (vm.next) { nn.classList.remove('hide'); nn.innerHTML = `<svg class="i" viewBox="0 0 24 24" style="transform:rotate(${ANG[vm.next.modifier] ?? 0}deg)"><path d="M12 4v16M6 10l6-6 6 6"/></svg>Después: ${esc(vm.next.text)}`; }
   else nn.classList.add('hide');
@@ -219,7 +272,8 @@ export function renderNav(vm) {
   $('#nEta').textContent = vm.etaText;
   $('#nRem').textContent = vm.remText;
 }
-export function setNavText(text) { $('#nText').textContent = text; }
+/* #nText es una región aria-live: solo se reescribe si cambia, para no repetir el anuncio */
+export function setNavText(text) { const e = $('#nText'); if (e.textContent !== text) e.textContent = text; }
 export function renderSpeed(vm) {
   $('#speed').classList.toggle('hide', !vm.show);
   $('#kmhV').textContent = vm.kmh;
@@ -227,11 +281,12 @@ export function renderSpeed(vm) {
   $('#kmh').classList.toggle('over', !!vm.over);
 }
 export function setVoiceBtn(on) {
+  $('#nVoice').setAttribute('aria-pressed', on ? 'true' : 'false');
   $('#nVoice').innerHTML = on
     ? '<svg class="i" viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16 9a4 4 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11"/></svg>'
     : '<svg class="i" viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="m17 9 5 6M22 9l-5 6"/></svg>';
 }
-export function set3DBtn(on) { $('#d3B').classList.toggle('on', !!on); }
+export function set3DBtn(on) { $('#d3B').classList.toggle('on', !!on); $('#d3B').setAttribute('aria-pressed', on ? 'true' : 'false'); }
 export function showRecenter(on) { $('#recenter').classList.toggle('hide', !on); }
 
 /* ---------- marcadores del mapa ---------- */

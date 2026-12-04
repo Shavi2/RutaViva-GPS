@@ -34,3 +34,7 @@ export function instr(s) {
       return 'Gira ' + d + by;
   }
 }
+
+/* nombres que se dicen y se muestran en avisos (el aspecto visual está en ui.js) */
+export const SIGN_NAME = { signals: 'Semáforo', stop: 'Stop', give_way: 'Ceda el paso', camera: 'Radar fijo', rail: 'Paso a nivel', crossing: 'Paso de peatones' };
+export const REP_NAME = { police: 'Policía', camera: 'Radar', accident: 'Accidente', works: 'Obras', jam: 'Atasco', hazard: 'Peligro' };
