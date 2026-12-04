@@ -1,5 +1,7 @@
 # MEJORAS.md — Plan de mejora de RutaViva GPS
 
+> **Estado final:** hechos todos los ítems de las Fases 0, 1 y 2, salvo los de «No se hace». Pruebas: 220 unitarias (`node --test "tests/unit/*.test.js"`) y 130 e2e (`node tests/run.cjs`: 128 en verde y 2 en vivo que se saltan sin `RV_LIVE=1`), sin `[BUG]` abiertos.
+
 Rama: `mejoras-oficina`. Fuentes: auditorías de arquitecto, revisor (REQUEST CHANGES: 1 ALTA, 12 MEDIAS, 22 BAJAS) y qa (13 bugs). Arnés e2e de qa en `tests/`: 100 tests, 86 pasan, 12 `[BUG]` fallan a propósito y 2 son en vivo (se saltan).
 
 Mesas y dueños:
@@ -113,12 +115,20 @@ export const REP_VIS;   // { police:{name,color,svg}, … }                     
   - `sheetHeight()`: altura actual de `#sheet`, para que `app.js` encuadre la ruta encima sin leer el DOM.
   - `bindStatic(h)` acepta `h.onSheetSwipe()` (opcional): deslizar la hoja hacia abajo la cierra y `app.js` quita la vista previa.
   - `renderNav(vm)`: `vm.sign === undefined` deja `#signP` como está; `null` la oculta; `{type, distText}` la muestra.
+- **Añadidos de la Fase 1/2 y del rediseño** (aditivos, opcionales):
+  - `showFatal(text)`: capa a pantalla completa (sin WebGL 2).
+  - `bindStatic(h)`: `h.onSheetClose()` tras cerrar la hoja con `#shX` (si falta, se usa `h.onSheetSwipe`).
+  - `renderRows(rows, h)`: `rows[i].section` abre una sección («Mis sitios», «Recientes») antes de esa fila; `h.searchRow = { text, onSearch }` dibuja la fila «Buscar «texto»» (`.row.sRow`, sin `data-i`); `h.emptyText` sustituye a «Sin resultados» (p. ej. «Buscando…»).
+  - `renderPlace(p, vm, h)`: `vm.saved = { fav, home, work }` (booleanos).
+  - `renderPlan(vm, h)`: `vm.destName` («Hacia <destino>»); `showTolls`, `tolls` y `onTolls` ya no se usan.
+  - `renderMenu(vm, h)`: `vm.parkingText` (p. ej. «Guardado 18:40») y `h.onReport` (acceso «Avisar», `#mRepT`); `tolls`/`onTolls` ya no se usan.
 - Firmas de `red.js` tras la Fase 1: `searchPlaces(v, center, signal)` (Nominatim, por la cola), `suggestPlaces(v, center, signal)` (Photon), `nominatim(url, {signal, cache})`, `fetchJSON(url, {timeout, signal, method, body, headers})` (errores con `e.kind` y `e.status`), `getRoutes(from, to, mode, {heading, speed, timeout, signal})`. El `opts = {tolls, onTollFail}` temporal de la Fase 0 desapareció con P1-02.
 - Los nombres que se dicen y se muestran en avisos de señales y de carretera (`SIGN_NAME`, `REP_NAME`) están en `texto.js` (DEV); `SIGN_VIS`/`REP_VIS` de `ui.js` solo deciden el aspecto.
 
 ### 0.4 Superficie congelada (no se renombra sin acuerdo de DEV, DIS y QA)
-- **ids estáticos**: `map top q qx menuB chips results fabs d3B layB repB locB recenter speed kmh kmhV lim navTop nIcon nDist nText nNext signP navBot nEta nRem nVoice nShare nEnd nProg sheet sheetC toast`.
-- **ids dinámicos de la hoja**: `pNow pGo pFav pHome pWork pShare go simB cx bk mPark mCar mRec mGpx mClr mList sVoice sVname sRate sTest sLim mRep s3d`. Además, `tolls` y `sToll` hasta que se eliminen en P1-02.
+- **ids estáticos**: `map top q qx menuB chips results fabs d3B layB repB locB recenter speed kmh kmhV lim navTop nIcon nDist nText nNext signP navBot nEta nRem nVoice nShare nEnd nProg sheet sheetC shX toast`.
+  - Tras el rediseño: `#d3B` y `#layB` están dentro de un grupo `.fgrp` (solo el grupo lleva `.glass`); `#shX` es el botón de cerrar de todas las hojas; la etiqueta accesible de `#nEnd` es «Salir de la navegación».
+- **ids dinámicos de la hoja**: `pNow pGo pFav pHome pWork pShare go simB cx bk mPark mCar mRec mGpx mClr mList sVoice sVname sRate sTest sLim mRep s3d`. `tolls` y `sToll` ya no existen (P1-02). Nuevo: `mRepT` (acceso «Avisar» del menú). La hoja de rutas mantiene `#cx`, que ahora lleva también la clase `.shX`.
 - **atributos**: `data-i data-g data-q data-c data-m data-r data-s data-k data-sg data-go data-rm data-del`.
 - **clases que miran los tests**: `.row .rw .goB .chip .seg .rt .on .chk .rp .rmk .pk .pin .me .hide .closed .pill .over .end .sec .dot`.
 - **localStorage**: `rv_settings rv_places rv_recent rv_reports rv_rec rv_view rv_zoom rv_mode`.
