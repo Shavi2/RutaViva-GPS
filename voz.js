@@ -21,7 +21,7 @@ export function speak(text, urgent, keep) {
   if (urgent) {
     const kept = voiceQ.filter(t => keepMap.has(t));
     const early = talking && playingKeep === 'repeat' && Date.now() - playingAt < estMs(playing) / 2;
-    if (early && playing !== text && !kept.includes(playing)) kept.unshift(playing); // cortado pronto: se repite una vez
+    if (early && playing !== text && !kept.includes(playing)) { kept.unshift(playing); keepMap.set(playing, true); } // cortado pronto: se repite una vez (y ya no más)
     playingKeep = null; voiceQ.length = 0; stopVoice(); voiceQ.push(text, ...kept);
   }
   else { if (voiceQ.includes(text)) return; voiceQ.push(text); }

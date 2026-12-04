@@ -477,7 +477,7 @@ function signsUpdate(done) {
     if (!x.said && dist <= th) {
       x.said = true;
       const txt = x.type === 'crossing' ? 'Paso de peatones' : x.type === 'camera' ? `Radar fijo a ${fmtVoice(dist)}` + (x.max ? ', límite ' + x.max : '') : `${name} a ${fmtVoice(dist)}`;
-      speak(txt);
+      speak(txt, false, x.type === 'camera' ? 'repeat' : true); // un «Ahora» no la descarta de la cola; el radar se repite si se corta pronto
     }
   }
   return shown;
