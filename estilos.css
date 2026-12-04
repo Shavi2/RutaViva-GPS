@@ -219,6 +219,7 @@ select{font:inherit;font-size:15px;color:var(--ink);background:var(--bg2);border
   #top{max-width:420px;margin:0;right:auto;width:calc(100vw - 100px);left:calc(env(safe-area-inset-left,0px) + 12px)}
   #results{max-height:calc(100vh - 140px)}
   body.sheetOn #chips{display:none}
+  body.sheetOn #top{visibility:hidden}   /* el panel lo tapa; así no asoma su borde derecho */
   /* la hoja es un panel lateral de alto completo: tapa el buscador entero en vez de dejar asomar medio */
   #sheet{left:calc(env(safe-area-inset-left,0px) + 0px);right:auto;width:420px;max-width:60vw;min-height:100vh;max-height:100vh;margin:0;border-radius:0 24px 24px 0;padding-top:calc(var(--top) + 6px)}
   .grab{margin-bottom:8px}
