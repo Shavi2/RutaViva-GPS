@@ -10,11 +10,14 @@ export const plugin = name => (Cap && Cap.Plugins && Cap.Plugins[name]) || (Cap 
 const voiceQ = []; let talking = false, talkT, token = 0;
 export function esVoices() { try { return speechSynthesis.getVoices().filter(v => v.lang && v.lang.toLowerCase().startsWith('es')); } catch { return []; } }
 try { speechSynthesis.onvoiceschanged = () => {}; } catch {}
-export function speak(text, urgent) {
+/* keep: aviso de seguridad (exceso de velocidad, límite, aviso de carretera) que una frase urgente no descarta: se dice justo después */
+const keepSet = new Set();
+export function speak(text, urgent, keep) {
   if (!settings.voice || !text) return;
-  if (urgent) { voiceQ.length = 0; stopVoice(); }
-  if (voiceQ.includes(text)) return;
-  voiceQ.push(text); if (!talking) nextVoice();
+  if (keep) keepSet.add(text);
+  if (urgent) { const kept = voiceQ.filter(t => keepSet.has(t)); voiceQ.length = 0; stopVoice(); voiceQ.push(text, ...kept); }
+  else { if (voiceQ.includes(text)) return; voiceQ.push(text); }
+  if (!talking) nextVoice();
 }
 export function stopVoice() {
   token++; clearTimeout(talkT);
@@ -24,6 +27,7 @@ export function stopVoice() {
 }
 function nextVoice() {
   const text = voiceQ.shift(); if (!text) { talking = false; return; }
+  keepSet.delete(text);
   talking = true; clearTimeout(talkT);
   const my = ++token, rate = settings.rate || 1;
   const done = () => { if (my !== token) return; token++; clearTimeout(talkT); talking = false; setTimeout(() => { if (!talking) nextVoice(); }, 150); };

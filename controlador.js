@@ -143,7 +143,7 @@ async function fetchLimit() {
       if (!w || d < wd) { w = e; wd = d; }
     }
     const nl = w ? parseLimit(w.tags && w.tags.maxspeed) : null;
-    if (nl && nl !== limit && nav && nav.mode === 'car' && settings.limitVoice) speak('Límite de velocidad, ' + nl);
+    if (nl && nl !== limit && nav && nav.mode === 'car' && settings.limitVoice) speak('Límite de velocidad, ' + nl, false, true);
     limit = nl;
   } catch { /* sin conexión: se mantiene el último */ }
   limBusy = false; updateSpeed(true);
@@ -154,7 +154,7 @@ function updateSpeed(noFetch) {
   const show = kmh >= 5 || nav;
   const over = limit && kmh > limit + 3;
   ui.renderSpeed({ show: !!show, kmh, limit, over: !!over });
-  if (over && Date.now() - overSaid > 60000) { overSaid = Date.now(); speak('Atención, vas a ' + kmh + '. El límite es ' + limit); }
+  if (over && Date.now() - overSaid > 60000) { overSaid = Date.now(); speak('Atención, vas a ' + kmh + '. El límite es ' + limit, false, true); }
   if (!noFetch && kmh >= 15 && nav && nav.mode === 'car') fetchLimit();
 }
 
