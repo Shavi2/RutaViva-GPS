@@ -143,7 +143,7 @@ async function fetchLimit() {
       if (!w || d < wd) { w = e; wd = d; }
     }
     const nl = w ? parseLimit(w.tags && w.tags.maxspeed) : null;
-    if (nl && nl !== limit && nav && nav.mode === 'car' && settings.limitVoice) speak('Límite de velocidad, ' + nl, false, true);
+    if (nl && nl !== limit && nav && nav.mode === 'car' && settings.limitVoice) speak('Límite de velocidad, ' + nl, false, 'repeat');
     limit = nl;
   } catch { /* sin conexión: se mantiene el último */ }
   limBusy = false; updateSpeed(true);

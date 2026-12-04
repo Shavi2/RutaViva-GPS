@@ -73,7 +73,7 @@ export function createReports(map) {
         const d = hav(me, r); if (d > 500 || alerted.has(r.id)) return;
         if (me.heading != null && angDiff(bearing(me, r), me.heading) > 60) return;
         alerted.add(r.id); const n = REP_NAME[r.type];
-        speak(`Atención, ${n.toLowerCase()} a ${fmtVoice(d)}`, false, true); toast(n + ' a ' + fmtDist(d), 4000);
+        speak(`Atención, ${n.toLowerCase()} a ${fmtVoice(d)}`, false, 'repeat'); toast(n + ' a ' + fmtDist(d), 4000);
       });
     }
   };

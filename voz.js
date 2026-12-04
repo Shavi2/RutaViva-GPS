@@ -10,15 +10,19 @@ export const plugin = name => (Cap && Cap.Plugins && Cap.Plugins[name]) || (Cap 
 const voiceQ = []; let talking = false, talkT, token = 0;
 export function esVoices() { try { return speechSynthesis.getVoices().filter(v => v.lang && v.lang.toLowerCase().startsWith('es')); } catch { return []; } }
 try { speechSynthesis.onvoiceschanged = () => {}; } catch {}
-/* keep: aviso de seguridad (exceso de velocidad, límite, aviso de carretera) que una frase urgente no descarta: se dice justo después */
-const keepSet = new Set(); let playing = null, playingKeep = false; // frase que suena y si era un aviso de seguridad
+/* keep: aviso de seguridad que una frase urgente no descarta mientras espera en la cola (se dice justo después).
+   keep = 'repeat' (aviso de carretera, cambio de límite): si una frase urgente lo corta antes de la mitad, se repite una vez.
+   keep = true (exceso de velocidad): no se repite si se corta; la lógica de velocidad ya avisa otra vez si sigue por encima */
+const keepMap = new Map(); let playing = null, playingKeep = null, playingAt = 0;
+const estMs = text => 80 * text.length / (settings.rate || 1); // duración estimada de una frase
 export function speak(text, urgent, keep) {
   if (!settings.voice || !text) return;
-  if (keep) keepSet.add(text);
+  if (keep) keepMap.set(text, keep);
   if (urgent) {
-    const kept = voiceQ.filter(t => keepSet.has(t));
-    if (talking && playingKeep && playing !== text && !kept.includes(playing)) kept.unshift(playing); // el aviso cortado se repite una vez
-    playingKeep = false; voiceQ.length = 0; stopVoice(); voiceQ.push(text, ...kept);
+    const kept = voiceQ.filter(t => keepMap.has(t));
+    const early = talking && playingKeep === 'repeat' && Date.now() - playingAt < estMs(playing) / 2;
+    if (early && playing !== text && !kept.includes(playing)) kept.unshift(playing); // cortado pronto: se repite una vez
+    playingKeep = null; voiceQ.length = 0; stopVoice(); voiceQ.push(text, ...kept);
   }
   else { if (voiceQ.includes(text)) return; voiceQ.push(text); }
   if (!talking) nextVoice();
@@ -31,7 +35,7 @@ export function stopVoice() {
 }
 function nextVoice() {
   const text = voiceQ.shift(); if (!text) { talking = false; return; }
-  playingKeep = keepSet.delete(text); playing = text;
+  playingKeep = keepMap.get(text) || null; keepMap.delete(text); playing = text; playingAt = Date.now();
   talking = true; clearTimeout(talkT);
   const my = ++token, rate = settings.rate || 1;
   const done = () => { if (my !== token) return; token++; clearTimeout(talkT); talking = false; setTimeout(() => { if (!talking) nextVoice(); }, 150); };
