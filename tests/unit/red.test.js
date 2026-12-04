@@ -9,7 +9,7 @@ import assert from 'node:assert/strict';
 import * as red from '../../red.js';
 import { fixture } from './helpers.js';
 
-const P101 = { todo: 'pendiente de P1-01' }, P102 = { todo: 'pendiente de P1-02' }, P114 = { todo: 'pendiente de P1-14' };
+const P101 = {}, P102 = {}, P114 = {};
 const json = (body, status = 200) => new Response(typeof body === 'string' ? body : JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json' } });
 const centre = { lat: 40.4168, lng: -3.7038 };
 let calls;

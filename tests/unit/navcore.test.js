@@ -13,7 +13,7 @@ import { hav, projSeg } from '../../geo.js';
 import { carRoute, carCoords, resample, offset, outAndBack } from './helpers.js';
 
 const { prep, matchPosition, currentStep, voiceCue, signWindow, projectSigns, parseLimit, signType, simPoint } = nc;
-const P105 = { todo: 'pendiente de P1-05' }, P107 = { todo: 'pendiente de P1-07' }, P108 = { todo: 'pendiente de P1-08' }, P109 = { todo: 'pendiente de P1-09' }, P110 = { todo: 'pendiente de P1-10' }, P113 = { todo: 'pendiente de P1-13' };
+const P105 = {}, P107 = {}, P108 = {}, P109 = {}, P110 = {}, P113 = {};
 const fresh = (mode = 'car') => Object.assign(prep(structuredClone(carRoute())), { mode, signs: [] });
 const me = (p, extra = {}) => ({ lat: p.lat, lng: p.lng, acc: 5, speed: 14, heading: p.heading ?? 0, ...extra });
 

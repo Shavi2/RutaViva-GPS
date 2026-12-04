@@ -1,8 +1,9 @@
 /* núcleo de la navegación (puro): recibe la navegación N por parámetro */
-import { hav, bearing, projSeg } from './geo.js';
+import { hav, bearing, projSeg, angDiff } from './geo.js';
 import { instr, fmtVoice, lower } from './texto.js';
 
-/* prepara una ruta OSRM: puntos, distancias acumuladas y posición de cada maniobra */
+let GEN = 0;
+/* prepara una ruta OSRM: puntos, distancias acumuladas y posición de cada maniobra; `gen` identifica la ruta */
 export function prep(r) {
   const c = r.geometry.coordinates.map(([lng, lat]) => ({ lat, lng })), cum = [0];
   for (let i = 1; i < c.length; i++) cum[i] = cum[i - 1] + hav(c[i - 1], c[i]);
@@ -12,17 +13,28 @@ export function prep(r) {
     for (let i = j; i < c.length; i++) { const d = hav(c[i], loc); if (d < best) { best = d; bi = i; } if (best < 5 && d > 200) break; }
     j = bi; s.at = cum[bi]; s.text = instr(s);
   });
-  return { r, c, cum, steps, total: cum[cum.length - 1] || r.distance, seg: 0, off: 0, lastRe: Date.now(), said: {} };
+  return { r, c, cum, steps, total: cum[cum.length - 1] || r.distance, seg: 0, off: 0, lastRe: Date.now(), said: {}, gen: ++GEN };
 }
-/* ajusta la posición a la ruta; actualiza N.seg */
+/* ajusta la posición a la ruta; actualiza N.seg.
+   Con v > 3 m/s solo valen los tramos en el sentido de marcha (±90°), también en la ventana local (si no, en una calle
+   de ida y vuelta se engancharía al otro sentido); si no hay ninguno, d = Infinity (fuera de ruta).
+   En el reescaneo completo se penalizan los saltos hacia atrás de más de 200 m. */
 export function matchPosition(N, me) {
-  let best = { d: 1e12, i: 0, t: 0 };
-  const scan = (a, b) => { for (let i = a; i < b; i++) { const q = projSeg(me, N.c[i], N.c[i + 1]); if (q.d < best.d) best = { d: q.d, i, t: q.t }; } };
-  scan(Math.max(0, N.seg - 10), Math.min(N.c.length - 1, N.seg + 400));
-  if (best.d > 60) scan(0, N.c.length - 1);
-  N.seg = best.i;
-  const done = N.cum[best.i] + (N.cum[best.i + 1] - N.cum[best.i] || 0) * best.t, left = Math.max(0, N.total - done);
-  return { i: best.i, t: best.t, d: best.d, done, left };
+  let best = { d: Infinity, i: N.seg, t: 0 };
+  const dir = (me.speed || 0) > 3 && me.heading != null && !isNaN(me.heading);
+  const here = N.cum[N.seg] || 0;
+  const scan = (a, b, full) => {
+    for (let i = a; i < b; i++) {
+      if (dir && angDiff(bearing(N.c[i], N.c[i + 1]), me.heading) > 90) continue;
+      const q = projSeg(me, N.c[i], N.c[i + 1]), score = q.d + (full && N.cum[i + 1] < here - 200 ? 50 : 0);
+      if (score < best.s || best.s === undefined) best = { d: q.d, i, t: q.t, s: score };
+    }
+  };
+  scan(Math.max(0, N.seg - 10), Math.min(N.c.length - 1, N.seg + 400), false);
+  if (!(best.d <= 60)) { const loc = best; best = { d: Infinity, i: N.seg, t: 0 }; scan(0, N.c.length - 1, true); if (loc.d < best.d) best = loc; }
+  if (best.d !== Infinity) N.seg = best.i;
+  const i = best.i, done = N.cum[i] + (N.cum[i + 1] - N.cum[i] || 0) * best.t, left = Math.max(0, N.total - done);
+  return { i, t: best.t, d: best.d, done, left };
 }
 /* siguiente maniobra según lo recorrido */
 export function currentStep(N, done) {
@@ -30,15 +42,29 @@ export function currentStep(N, done) {
   const s = N.steps[k], dist = Math.max(0, s.at - done), nx = N.steps[k + 1];
   return { k, s, dist, nx };
 }
-/* aviso de voz que toca decir ahora (o null); marca en N.said lo ya dicho */
+/* umbrales [lejos, cerca, ahora] en metros; en coche dependen de la velocidad suavizada N.v (m/s) */
+export function cueThresholds(mode, v = 0) {
+  if (mode === 'car') return [Math.max(1000, 35 * v), Math.max(300, 12 * v), Math.max(45, 4 * v)];
+  return mode === 'bike' ? [250, 80, 20] : [120, 40, 12];
+}
+/* aviso de voz que toca decir ahora (o null): el nivel más cercano aún no dicho. Marca en N.said[k] el nivel ya dicho (0 lejos, 1 cerca, 2 ahora; 1e9 = todo) */
 export function voiceCue(N, k, dist, s, nx) {
-  const th = N.mode === 'car' ? [1000, 300, 45] : N.mode === 'bike' ? [250, 80, 20] : [120, 40, 12];
-  const said = N.said[k] = N.said[k] || [];
-  for (const t of th) {
-    if (dist <= t && !said.includes(t)) {
-      th.filter(x => x >= t).forEach(x => said.push(x));
-      if (dist > t * 0.4 || t === th[2]) {
-        return { text: t === th[2] ? 'Ahora, ' + lower(s.text) : `En ${fmtVoice(dist)}, ${lower(s.text)}` + (nx && nx.at - s.at < 150 && nx.maneuver.type !== 'arrive' ? ', y después, ' + lower(nx.text) : ''), urgent: t === th[2] };
+  const th = cueThresholds(N.mode, N.v || 0);
+  const said = N.said[k] = N.said[k] || [], top = Math.max(-1, ...said);
+  for (let j = 2; j > top; j--) {
+    if (dist <= th[j]) {
+      said.push(j);
+      if (dist > th[j] * 0.4 || j === 2) {
+        const arrive = s.maneuver.type === 'arrive', chain = nx && nx.at - s.at < 150 && nx.maneuver.type !== 'arrive';
+        const then = chain ? ', y después, ' + lower(nx.text) : '';
+        if (j === 2) {
+          if (arrive) return null; // la llegada la anuncia arrive() en app.js
+          // si la siguiente está dentro de la distancia de «Ahora», va en esta misma frase y no se repite
+          const join = nx && nx.at - s.at < th[2] && nx.maneuver.type !== 'arrive';
+          if (join) (N.said[k + 1] = N.said[k + 1] || []).push(2);
+          return { text: 'Ahora, ' + lower(s.text) + (join ? ', y después, ' + lower(nx.text) : ''), urgent: true };
+        }
+        return { text: `En ${fmtVoice(dist)}, ` + (arrive ? 'llegarás a tu destino' : lower(s.text)) + then, urgent: false };
       }
       return null;
     }
@@ -55,8 +81,9 @@ export function signWindow(N, from) {
   }
   return { pts, i0, i1, to };
 }
-/* proyecta los nodos de Overpass sobre la ruta y los añade a N.signs (ordenadas por distancia) */
-export function projectSigns(N, elements, i0, i1) {
+/* proyecta los nodos de Overpass sobre la ruta y los añade a N.signs (ordenadas por distancia); con `gen` de otra ruta no hace nada */
+export function projectSigns(N, elements, i0, i1, gen) {
+  if (gen !== undefined && gen !== N.gen) return;
   elements.forEach(e => {
     const type = signType(e.tags || {}); if (!type || N.signs.some(x => x.id === e.id)) return;
     const p = { lat: e.lat, lng: e.lon }; let best = { d: 1e12, i: 0, t: 0 };
@@ -84,4 +111,23 @@ export function simPoint(N, pos) {
   const c = N.c, cum = N.cum; let i = cum.findIndex(x => x > pos); if (i < 1) i = c.length - 1;
   const a = c[i - 1], b = c[i], f = Math.min(1, (pos - cum[i - 1]) / ((cum[i] - cum[i - 1]) || 1));
   return { lat: a.lat + (b.lat - a.lat) * f, lng: a.lng + (b.lng - a.lng) * f, heading: bearing(a, b) };
+}
+/* espera (s) antes del siguiente recálculo tras n fallos seguidos: 8, 16, 32, 60, 60… */
+export const retryDelay = n => Math.min(60, 8 * 2 ** (Math.max(1, n) - 1));
+
+/* filtra un fijo del GPS. last/cur: { lat, lng, acc, speed, heading, t (ms) }.
+   accept=false: se descarta. feed=false: mueve la flecha pero no alimenta la navegación, la velocidad ni el límite. */
+const ok = x => x != null && !isNaN(x);
+export function acceptFix(last, cur, navigating) {
+  if (last && !(cur.t > last.t)) return { accept: false, feed: false, speed: last.speed, heading: last.heading };
+  const feed = !(navigating && cur.acc > 75);
+  let speed = ok(cur.speed) && cur.speed >= 0 ? cur.speed : null, heading = null;
+  if (!last) return { accept: true, feed, speed, heading: ok(cur.heading) ? cur.heading : null };
+  const d = hav(last, cur), dt = (cur.t - last.t) / 1000;
+  if (speed == null) { const v = dt >= 0.5 ? d / dt : null; speed = v != null && v <= 70 ? v : last.speed ?? null; }
+  const v = speed || 0;
+  if (ok(cur.heading) && v > 1.5) heading = cur.heading;
+  else if (v > 1.5 && d > Math.max(5, cur.acc || 0)) heading = bearing(last, cur);
+  else heading = last.heading ?? null;
+  return { accept: true, feed, speed, heading };
 }

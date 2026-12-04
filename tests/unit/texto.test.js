@@ -6,7 +6,7 @@ import assert from 'node:assert/strict';
 import { fmtDist, fmtVoice, fmtDur, fmtDurV, clock, lower, osmLink, DIR, ANG, ORD, instr } from '../../texto.js';
 
 const step = (type, modifier, name, extra = {}) => ({ name, maneuver: { type, ...(modifier ? { modifier } : {}), ...(extra.exit ? { exit: extra.exit } : {}) }, ...Object.fromEntries(Object.entries(extra).filter(([k]) => k !== 'exit')) });
-const PEND13 = { todo: 'pendiente de P1-13' };
+const PEND13 = {};
 
 describe('fmtVoice (comportamiento actual correcto)', () => {
   for (const [m, exp] of [[49, '50 metros'], [50, '50 metros'], [300, '300 metros'], [320, '300 metros'], [330, '350 metros'], [1500, '1,5 kilómetros'], [12000, '12 kilómetros'], [2000, '2 kilómetros']]) {
