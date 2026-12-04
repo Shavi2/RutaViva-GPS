@@ -169,9 +169,10 @@ export function bindStatic(h) {
 
 /* ---------- buscador ---------- */
 const icoSearch = '<svg class="i" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>';
+/* h.emptyText (opcional): texto con la lista vacía, p. ej. 'Buscando…'. Las filas sin lugar (consejos) no se pueden pulsar */
 export function renderRows(rows, h) {
   const sr = h.searchRow;
-  resEl.innerHTML = (sr ? `<div class="rw"><button class="row sRow"><span class="dot">${icoSearch}</span><span style="flex:1"><b>Buscar «${esc(sr.text)}»</b><small>Ver todos los resultados</small></span></button></div>` : '') + (rows.map((r, i) => `<div class="rw"><button class="row" data-i="${i}"><span class="dot">${ico(r.ico)}</span><span style="flex:1"><b>${esc(r.name)}</b><small>${esc(r.sub)}</small></span><span class="d">${r.hasPlace ? esc(r.distText) : ''}</span></button>${r.hasPlace ? `<button class="goB" data-g="${i}" aria-label="Ir ahora a ${esc(r.name)}"><svg class="i" viewBox="0 0 24 24"><path d="M3 11 21 3l-8 18-2-8z"/></svg></button>` : ''}</div>`).join('') || '<div class="row"><small>Sin resultados</small></div>');
+  resEl.innerHTML = (sr ? `<div class="rw"><button class="row sRow"><span class="dot">${icoSearch}</span><span style="flex:1"><b>Buscar «${esc(sr.text)}»</b><small>Ver todos los resultados</small></span></button></div>` : '') + (rows.map((r, i) => `<div class="rw"><button class="row${r.hasPlace ? '' : ' off'}" data-i="${i}"${r.hasPlace ? '' : ' aria-disabled="true"'}><span class="dot">${ico(r.ico)}</span><span style="flex:1"><b>${esc(r.name)}</b><small>${esc(r.sub)}</small></span><span class="d">${r.hasPlace ? esc(r.distText) : ''}</span></button>${r.hasPlace ? `<button class="goB" data-g="${i}" aria-label="Ir ahora a ${esc(r.name)}"><svg class="i" viewBox="0 0 24 24"><path d="M3 11 21 3l-8 18-2-8z"/></svg></button>` : ''}</div>`).join('') || `<div class="row"><small>${esc(h.emptyText || 'Sin resultados')}</small></div>`);
   resEl.classList.remove('hide');
   if (sr) resEl.querySelector('.sRow').onclick = () => sr.onSearch(sr.text);
   resEl.querySelectorAll('[data-g]').forEach(b => b.onclick = () => h.onGo(+b.dataset.g));

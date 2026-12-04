@@ -46,6 +46,7 @@ svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke
 .chip svg.i{width:18px;height:18px;color:var(--blue)}
 #results{margin-top:8px;border-radius:20px;box-shadow:var(--sh);max-height:60vh;overflow:auto;background:var(--bg)}
 .row{display:flex;gap:12px;align-items:center;width:100%;text-align:left;padding:12px 16px;border-bottom:1px solid var(--line);min-height:60px}
+.row.off{cursor:default}
 .row:last-child{border:0}.row b{display:block;font-weight:600}.row small{color:var(--mute);display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:13px}
 .row .d{margin-left:auto;color:var(--mute);font-size:13px;font-weight:600;white-space:nowrap}
 .dot{flex:none;width:40px;height:40px;border-radius:12px;display:grid;place-items:center;background:var(--bg2);color:var(--blue)}
