@@ -166,7 +166,7 @@ function distTo(p) { return me ? fmtDist(hav(me, p)) : ''; }
 let lastRes = null; // últimos resultados (no los guardados), para volver a mostrarlos al tocar el buscador
 function showRows(rows, q, emptyText) {
   resOpen = true;
-  ui.renderRows(rows.map(r => ({ ico: r.ico, name: r.name, sub: r.sub, distText: r.p ? distTo(r.p) : '', hasPlace: !!r.p })), {
+  ui.renderRows(rows.map(r => ({ ico: r.ico, name: r.name, sub: r.sub, distText: r.p ? distTo(r.p) : '', hasPlace: !!r.p, section: r.section })), {
     onGo: i => { const r = rows[i]; closeResults(); addRecent(r.p); goNow(r.p); },
     onPick: i => { const r = rows[i]; if (!r.p) return; closeResults(); showPlace(r.p); }, // las filas sin lugar no hacen nada
     searchRow: q ? { text: q, onSearch: () => search(q) } : undefined,
@@ -176,11 +176,11 @@ function showRows(rows, q, emptyText) {
 function savedRows() {
   const pl = places(), home = pl.find(p => p.kind === 'home'), work = pl.find(p => p.kind === 'work');
   const rows = [];
-  rows.push({ ico: 'home', name: 'Casa', sub: home ? home.addr || 'Guardada' : 'Toca un lugar y guárdalo como Casa', p: home });
+  rows.push({ section: 'Mis sitios', ico: 'home', name: 'Casa', sub: home ? home.addr || 'Guardada' : 'Toca un lugar y guárdalo como Casa', p: home });
   rows.push({ ico: 'work', name: 'Trabajo', sub: work ? work.addr || 'Guardado' : 'Toca un lugar y guárdalo como Trabajo', p: work });
   pl.filter(p => p.kind === 'parking').forEach(p => rows.push({ ico: 'car', name: 'Mi coche', sub: 'Aparcado ' + new Date(p.t).toLocaleString('es-ES', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }), p }));
   pl.filter(p => p.kind === 'fav').forEach(p => rows.push({ ico: 'star', name: p.name, sub: p.addr || '', p }));
-  LS.get('recent', []).filter(p => p && isFinite(p.lat) && isFinite(p.lng)).forEach(p => rows.push({ ico: 'clock', name: p.name, sub: p.addr || '', p }));
+  LS.get('recent', []).filter(p => p && isFinite(p.lat) && isFinite(p.lng)).forEach((p, i) => rows.push({ section: i ? undefined : 'Recientes', ico: 'clock', name: p.name, sub: p.addr || '', p }));
   return rows;
 }
 function searchError(e) {
@@ -260,7 +260,8 @@ function showPlace(p) {
   map.setView([p.lat, p.lng], Math.max(map.getZoom(), 15)); follow = false;
   addRecent(p);
   const save = kind => { let pl = places(); if (kind === 'fav' && pl.some(x => x.kind === 'fav' && hav(x, p) < 30)) { toast('Ya está en favoritos'); return; } if (kind !== 'fav') pl = pl.filter(x => x.kind !== kind); pl.push({ ...p, kind, id: Date.now() }); LS.set('places', pl); drawFavs(); toast(kind === 'home' ? 'Guardado como Casa' : kind === 'work' ? 'Guardado como Trabajo' : 'Guardado en favoritos'); };
-  sheet().renderPlace(p, { distText: me ? distTo(p) : null }, {
+  const near = k => places().some(x => x.kind === k && hav(x, p) < 15);
+  sheet().renderPlace(p, { distText: me ? distTo(p) : null, saved: { fav: near('fav'), home: near('home'), work: near('work') } }, {
     onRoutes: () => planRoute(p),
     onNow: () => goNow(p),
     onFav: () => save('fav'), onHome: () => save('home'), onWork: () => save('work'),
@@ -341,7 +342,7 @@ function renderPlan() {
   map.fitBounds(main.getBounds(), isLand() ? { paddingTopLeft: [450, 40], paddingBottomRight: [40, 40], pitch: settings.d3 ? 30 : 0 } : { paddingTopLeft: [30, 110], paddingBottomRight: [30, ui.sheetHeight() + 30 || 340], pitch: settings.d3 ? 30 : 0 });
   const fast = Math.min(...plan.routes.map(r => r.duration));
   sheet().renderPlan({
-    mode: plan.mode, sel: plan.sel, showTolls: false, tolls: false,
+    mode: plan.mode, sel: plan.sel, showTolls: false, tolls: false, destName: plan.dest.name,
     routes: plan.routes.map((r, i) => ({ durText: fmtDur(r.duration), distText: fmtDist(r.distance), etaText: clock(new Date(Date.now() + r.duration * 1000)),
       deltaText: r.duration > fast + 30 ? fmtDur(r.duration - fast) : null, fastest: r.duration === fast, label: i === 0 ? 'Ruta recomendada' : 'Alternativa ' + i }))
   }, {
@@ -379,9 +380,13 @@ function startNav(route, dest, mode, simulate) {
   if (me) navUpdate();
 }
 function stopNav(msg) {
+  const simulated = !!sim;
   if (sim) { clearInterval(sim.t); sim = null; last = null; } // el primer fijo real tras simular no calcula velocidad con el último simulado
   nav = null; keepAwake(false); limit = null; limAt = null;
   ui.showNav(false); setSigns([]);
+  /* fuera de navegación el velocímetro solo se ve en marcha (>= 5 km/h); tras simular, la velocidad simulada no cuenta */
+  const kmh = me && !simulated ? Math.max(0, Math.round((me.speed || 0) * 3.6)) : 0;
+  ui.renderSpeed({ show: kmh >= 5, kmh, limit: null, over: false });
   routeLayer.clearLayers(); pinLayer.clearLayers(); ui.liftUi(false);
   map.m.easeTo({ bearing: 0, pitch: settings.d3 ? 45 : 0, padding: { top: 0, bottom: 0, left: 0, right: 0 }, duration: 800 });
   if (msg) toast(msg);
@@ -513,7 +518,7 @@ function menu() {
   const vs = esVoices();
   const pl = places().filter(p => p.kind !== 'parking');
   sheet().renderMenu({
-    hasParking: !!pk,
+    hasParking: !!pk, parkingText: pk ? 'Guardado ' + clock(new Date(pk.t)) : null,
     rec: { on: rec.on, lenText: rec.pts.length ? fmtDist(recorder.length()) : null, hasPts: !!rec.pts.length },
     places: pl.map(p => ({ kind: p.kind, name: p.name, addr: p.addr })),
     voice: { on: settings.voice, names: vs.length > 1 && !plugin('TextToSpeech') ? vs.map(v => v.name) : null, sel: settings.voiceName, rate: settings.rate },
@@ -536,7 +541,8 @@ function menu() {
     onTestVoice: () => speak('En 300 metros, en la rotonda, toma la segunda salida. Semáforo a 150 metros.', true),
     onLimitVoice: b => { settings.limitVoice = b; saveSettings(); },
     onSign: (k, b) => { settings.signs[k] = b; saveSettings(); if (nav) nav.signsDirty = true; },
-    onClearReports: () => { reports.clear(); toast('Avisos borrados'); }
+    onClearReports: () => { reports.clear(); toast('Avisos borrados'); },
+    onReport: () => reportGrid()
   });
 }
 function layers() {
@@ -581,7 +587,8 @@ ui.bindStatic({
   onSearchEnter: v => search(v),
   onSearchEscape: () => closeResults(),
   onSearchClear: () => showRows(savedRows()),
-  onSheetSwipe: () => { sheetOpen = false; clearPreview(); }
+  onSheetSwipe: () => { sheetOpen = false; clearPreview(); },
+  onSheetClose: () => { sheetOpen = false; clearPreview(); } // la X de la hoja: igual que el gesto
 });
 drawFavs(); reports.draw(); ui.liftUi(false);
 ui.set3DBtn(!!settings.d3);
