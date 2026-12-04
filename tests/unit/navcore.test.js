@@ -46,10 +46,10 @@ describe('matchPosition', () => {
     for (let k = Math.floor(pts.length * 0.3); k < pts.length - 3 && tested < 3; k += 7) { const p = pts[k], q = offset(p, (p.heading + 90) % 360, 80); if (brute(q) < 70) continue; tested++; const m = matchPosition(N, me(q, { heading: p.heading })); assert.ok(m.d > 60, `d=${m.d} (brute ${brute(q)})`); }
     assert.ok(tested >= 1, 'no se encontro un punto lateral claramente fuera de la ruta');
   });
-  test('rumbo obsoleto o ausente con ruido de 8 m: sigue en ruta (d pequena, sin pasar a fuera de ruta)', { todo: 'pendiente del arreglo del rumbo obsoleto (desarrollador)' }, () => {
-    for (const heading of [null, undefined, 0, 200]) { // rumbo ausente o claramente distinto al de la calle
+  test('rumbo obsoleto o ausente (headingFresh: false) con ruido de 8 m: sigue en ruta, nunca 3 fijos seguidos fuera', () => {
+    for (const heading of [null, 0, 200]) { // sin rumbo, o un rumbo viejo claramente distinto al de la calle
       const N = fresh(); let offStreak = 0, worst = 0;
-      pts.forEach((p, i) => { if (i % 3) return; const q = offset(p, (p.heading + 90) % 360, i % 2 ? 8 : -8), m = matchPosition(N, me(q, { heading, speed: 14 })); worst = Math.max(worst, m.d); offStreak = m.d > 40 ? offStreak + 1 : 0; assert.ok(offStreak < 3, `heading=${heading}: 3 fijos seguidos fuera de ruta en el punto ${i} (d=${m.d})`); });
+      pts.forEach((p, i) => { if (i % 3) return; const q = offset(p, (p.heading + 90) % 360, i % 2 ? 8 : -8), m = matchPosition(N, me(q, { heading, headingFresh: false, speed: 14 })); worst = Math.max(worst, m.d); offStreak = m.d > 40 ? offStreak + 1 : 0; assert.ok(offStreak < 3, `heading=${heading}: 3 fijos seguidos fuera de ruta en el punto ${i} (d=${m.d})`); });
       assert.ok(worst < 20, `heading=${heading}: d maxima ${worst}`);
     }
   });

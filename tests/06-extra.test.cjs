@@ -75,7 +75,7 @@ test('en ruta se puede cambiar el estilo del mapa (satélite) sin perder la ruta
   assert.ok(n >= 3, 'líneas de la ruta tras cambiar de estilo: ' + n); await app.shot('06-satelite-en-ruta'); await app.close();
 });
 
-bug('buscador: tras elegir un lugar, tocar de nuevo el cuadro de búsqueda vuelve a mostrar opciones (hoy no pasa nada: queda el texto y la lista oculta)', async () => {
+test('buscador: tras elegir un lugar, tocar de nuevo el cuadro de búsqueda vuelve a mostrar opciones', async () => {
   const app = await lib.openApp(browser, srv.url); await app.fix(start); await lib.searchAndPick(app);
   await app.page.evaluate(() => document.querySelector('#sheet').classList.add('closed')); await app.page.click('#q'); await app.page.waitForTimeout(500);
   assert.ok(await app.visible('#results'), 'la lista de resultados/guardados no se muestra'); await app.close();
@@ -129,7 +129,7 @@ test('táctil: deslizar la hoja hacia abajo la cierra y quita la vista previa de
 });
 
 // ---------- datos locales corruptos ----------
-bug('robustez: datos guardados con forma inesperada (p. ej. rv_places={}) no deben romper el arranque', async () => {
+test('robustez: datos guardados con forma inesperada (p. ej. rv_places={}) no deben romper el arranque', async () => {
   const app = await lib.openApp(browser, srv.url, { noWait: true, init: 'try{localStorage.setItem("rv_places","{}");localStorage.setItem("rv_reports","{}")}catch{}' });
   await app.page.waitForTimeout(2500); assert.deepEqual(app.log.pageErrors, []); assert.ok(await app.visible('#q')); await app.close();
 });

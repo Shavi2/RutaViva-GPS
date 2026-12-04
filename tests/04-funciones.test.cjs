@@ -108,7 +108,7 @@ test('grabar recorrido: exportar vacío avisa; Borrar vacía la grabación', asy
   await menu(app); assert.equal(await app.page.locator('#mClr').count(), 0); await app.close();
 });
 
-bug('grabar recorrido: la grabación sobrevive a recargar la página (hoy solo se guarda cada 5 puntos)', async () => {
+test('grabar recorrido: la grabación sobrevive a recargar la página', async () => {
   const app = await open(); await menu(app); await app.page.click('#mRec');
   await app.drive(resample(route, 12).slice(0, 4), { speed: 8, ms: 40 });
   await app.page.reload(); await app.page.waitForFunction(() => window.__map && window.__map.ready);
@@ -135,7 +135,7 @@ test('Casa: guardar de nuevo sustituye (una sola Casa)', async () => {
   assert.equal((await app.ls('places')).filter(p => p.kind === 'home').length, 1); await app.close();
 });
 
-bug('favoritos: guardar dos veces el mismo sitio no lo duplica', async () => {
+test('favoritos: guardar dos veces el mismo sitio no lo duplica', async () => {
   const app = await open(); await lib.searchAndPick(app);
   await app.page.click('#pFav'); await app.page.click('#pFav'); await app.page.waitForTimeout(50);
   const favs = (await app.ls('places')).filter(p => p.kind === 'fav');

@@ -71,7 +71,8 @@ test('P1-09 a 30 m/s el aviso "Ahora" se dice a >= 70 m de la maniobra que se an
   const app = await startNav(); await app.clearSpoken();
   // maniobras con su posición a lo largo de la ruta (distancia acumulada del punto de la polilínea más cercano)
   const cum = [0]; for (let i = 1; i < route.length; i++) cum[i] = cum[i - 1] + hav(route[i - 1], route[i]);
-  const at = p => { let b = 0, bd = 1e12; route.forEach((q, i) => { const d = hav(p, q); if (d < bd) { bd = d; b = i; } }); return cum[b]; };
+  const at = p => { let best = { d: 1e12, pos: 0 }; for (let i = 0; i < route.length - 1; i++) { const a = route[i], b = route[i + 1], k = Math.cos(p.lat * Math.PI / 180), ax = (a.lng - p.lng) * k, ay = a.lat - p.lat, bx = (b.lng - p.lng) * k, by = b.lat - p.lat, dx = bx - ax, dy = by - ay, L2 = dx * dx + dy * dy;
+      const t = L2 ? Math.max(0, Math.min(1, -(ax * dx + ay * dy) / L2)) : 0, d = Math.hypot(ax + t * dx, ay + t * dy) * 111320; if (d < best.d) best = { d, pos: cum[i] + (cum[i + 1] - cum[i]) * t }; } return best.pos; }; // proyección sobre la línea, no el vértice más cercano
   const man = lib.routeFx.car.routes[0].legs[0].steps.filter(s => s.maneuver.type !== 'arrive' && s.maneuver.type !== 'depart').map(s => at({ lat: s.maneuver.location[1], lng: s.maneuver.location[0] }));
   const dists = []; let seen = 0;
   for (const p of resample(route, 10)) { await app.geo({ lat: p.lat, lng: p.lng, heading: p.heading, speed: 30, acc: 5 }); await app.page.waitForTimeout(25);
