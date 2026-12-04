@@ -150,13 +150,14 @@ select{font:inherit;font-size:15px;color:var(--ink);background:var(--bg2);border
   #navBot{left:calc(env(safe-area-inset-left,0px) + 10px);right:auto;bottom:calc(var(--bot) + 8px);width:300px;margin:0;border-radius:18px;padding:8px 12px;box-shadow:var(--sh)}
   #nEta{font-size:20px}
   .rnd{width:44px;height:44px;border-radius:12px}
-  body.navOn #speed{left:auto;right:calc(env(safe-area-inset-right,0px) + 76px);bottom:calc(var(--bot) + 12px)!important}
-  body.navOn #fabs{bottom:calc(var(--bot) + 48px)!important;right:calc(env(safe-area-inset-right,0px) + 12px)}
+  body.navOn #speed{left:auto;right:calc(env(safe-area-inset-right,0px) + 76px)}
+  body.navOn #fabs{right:calc(env(safe-area-inset-right,0px) + 12px)}
   body.navOn #fabs #layB{display:none}
   body.navOn .fab#d3B{display:none}
-  body.navOn #recenter{left:calc(310px + (100vw - 310px)/2);bottom:calc(var(--bot) + 14px)!important}
+  body.navOn #recenter{left:calc(310px + (100vw - 310px)/2)}
   #top{max-width:420px;margin:0;right:auto;width:calc(100vw - 100px);left:calc(env(safe-area-inset-left,0px) + 12px)}
   #results{max-height:calc(100vh - 140px)}
+  body.sheetOn #chips{display:none}
   #sheet{left:calc(env(safe-area-inset-left,0px) + 0px);right:auto;width:420px;max-width:60vw;max-height:calc(100vh - 16px);margin:0;border-radius:0 24px 0 0;padding-top:6px}
   .grab{margin-bottom:8px}
   .seg{margin-bottom:10px}.seg button{min-height:44px}

@@ -29,6 +29,9 @@ jobs:
           npm ci
           npm ls --depth=0
           npx --no-install cap init "RutaViva" com.rutaviva.app --web-dir www
+          # identificación ante Nominatim/OSM: la WebView añade esto a su User-Agent
+          node -e 'const fs=require("fs"),f="capacitor.config.json",c=JSON.parse(fs.readFileSync(f));c.android={...(c.android||{}),appendUserAgent:process.argv[1]};fs.writeFileSync(f,JSON.stringify(c,null,2))' "RutaViva/1.${{ github.run_number }} (+https://github.com/${{ github.repository }})"
+          cat capacitor.config.json
           npx --no-install cap add android
           npx --no-install capacitor-assets generate --android --iconBackgroundColor '#1f6bff' --splashBackgroundColor '#151a21' || echo "Iconos por defecto"
       - name: Permisos de ubicación
@@ -48,7 +51,8 @@ jobs:
         env:
           KS: ${{ secrets.RV_KEYSTORE_B64 }}
         run: |
-          if [ -n "$KS" ]; then
+          # en un pull_request nunca se firma para publicar (aunque sea del mismo repositorio y tenga los secretos)
+          if [ -n "$KS" ] && [ "${{ github.event_name }}" != "pull_request" ]; then
             echo "firmado=true" >> "$GITHUB_OUTPUT"
           else
             echo "firmado=false" >> "$GITHUB_OUTPUT"
@@ -100,7 +104,7 @@ jobs:
         continue-on-error: true
         run: |
           (cd build/www && python3 -m http.server 8080 >/dev/null 2>&1 &)
-          mkdir -p /tmp/pw && cd /tmp/pw && npm init -y >/dev/null && npm i playwright@1 >/dev/null && npx playwright install --with-deps chromium >/dev/null
+          mkdir -p /tmp/pw && cd /tmp/pw && npm init -y >/dev/null && npm i playwright@1.65.2 >/dev/null && npx playwright install --with-deps chromium >/dev/null
           cp $GITHUB_WORKSPACE/tools/captura.mjs /tmp/pw/ && cd /tmp/pw && node captura.mjs
           cp /tmp/pw/captura-*.png /tmp/pw/consola.txt $GITHUB_WORKSPACE/
       - name: Publicar Release con el APK

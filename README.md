@@ -23,7 +23,7 @@ Extra: un botón **Simular** que recorre la ruta solo, para probar la navegació
 3. Al minuto tendrás una dirección del tipo `https://TU-USUARIO.github.io/rutaviva/`.
 4. Ábrela en Chrome en el móvil → menú ⋮ → **Instalar aplicación** (o "Añadir a pantalla de inicio"). En iPhone: Safari → Compartir → "Añadir a pantalla de inicio".
 
-El GPS solo funciona en direcciones con `https://`, y GitHub Pages ya lo es.
+El GPS solo funciona en direcciones con `https://`, y GitHub Pages ya lo es. Necesita un navegador o una WebView de Android basada en Chrome 80 o posterior, con WebGL 2 para el mapa.
 
 ## Opción B: APK para Android
 

@@ -54,6 +54,8 @@ Grafo de dependencias, sin ciclos: `geo ← texto ← navcore`; `estado`; `red`;
 | `voz.js` | DEV | `Cap, P, isNative` (:9-10), `speak, stopVoice, esVoices` (:47-68), `keepAwake` (:69-76), `shareText` (:77-83). `shareText` recibe `toast` por parámetro (no importa `ui.js`) | Sin DOM salvo `speechSynthesis` y `navigator` |
 | `estado.js` | DEV | `LS, settings, saveSettings, places()` (:5-8, :43-45, :229) | Las claves de localStorage quedan congeladas (ver 0.4) |
 | `app.js` | DEV | Nada. Es el controlador: estado mutable (`me, last, nav, sim, plan, place, rec, follow, firstFix, watchId, limit…`), mapa y capas (:85-124), `onPos`, `followView`, `startWatch`, velocidad y límite, orquestación de la búsqueda, plan, navegación (`startNav/stopNav/reroute/navUpdate`), señales, simulación, avisos, GPX, acciones del menú, arranque y ganchos `RVIDLE`/`RVMAPERR` (:756-759) | Solo toca el DOM a través de `ui.js`. Excepción: el contenedor del mapa y `map.m` |
+| `controlador.js` | DEV | Nada (Fase 2). El controlador que antes estaba en `app.js`; `app.js` queda como arranque: crea el mapa, y si falla llama a `ui.showFatal`; si no, carga `controlador.js` con `import()` (sin `await` de nivel superior) | Igual que `app.js` |
+| `extras.js` | DEV | `createRecorder(map)`, `createReports(map)` (Fase 2: grabación GPX y avisos de carretera, sacados del controlador) | Sin HTML: usa `ui.markerHtml`/`ui.reportPopupHtml` |
 | `ui.js` | DIS | Ver 0.3 | Todo `innerHTML`, todas las cadenas HTML, `classList` y `style` de la UI |
 | `estilos.css` | DIS | El CSS movido tal cual desde `index.html:13-155` | — |
 | `index.html` | DIS | Marcado. Las 3 etiquetas `<script>` y los `<link>` de vendor son de DEV | — |

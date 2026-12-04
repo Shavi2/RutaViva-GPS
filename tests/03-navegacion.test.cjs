@@ -101,7 +101,7 @@ test('terminar navegación (X): vuelve a la búsqueda y limpia la ruta del mapa'
   const app = await startNavCar();
   await app.page.click('#nEnd'); assert.match(await app.text('#toast'), /Navegación terminada/);
   assert.ok(await app.visible('#top')); assert.ok(!await app.visible('#navBot'));
-  const lines = await app.page.evaluate(() => [...window.__map.lines.keys()].filter(k => window.__map.m.getLayer(k)).length);
+  const lines = await app.page.evaluate(() => [...window.__map.lines.keys()].filter(k => { const l = window.__map.m.getLayer(k); return l && l.type === 'line'; }).length); // el círculo de precisión (L.circle, P2-09) es una capa 'fill', no cuenta
   assert.equal(lines, 1, 'solo queda el trazo de grabación'); await app.close();
 });
 

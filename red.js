@@ -27,10 +27,11 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
 /* Overpass: una consulta a la vez, 10 s de límite, pausa global de 60 s ante 429/504 y un reintento en un espejo */
 const OVERPASS = ['https://overpass-api.de/api/interpreter', 'https://overpass.kumi.systems/api/interpreter'];
 let ovChain = Promise.resolve(), ovPauseUntil = 0;
-export function overpass(q) {
+/* opts.timeout: límite del cliente (10 s por defecto; las consultas con [timeout:N] mayor deben pedir más) */
+export function overpass(q, opts = {}) {
   const run = ovChain.then(async () => {
     if (Date.now() < ovPauseUntil) throw fail('paused', 'Overpass en pausa');
-    const opt = { method: 'POST', body: 'data=' + encodeURIComponent(q), headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, timeout: 10000 };
+    const opt = { method: 'POST', body: 'data=' + encodeURIComponent(q), headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, timeout: opts.timeout || 10000 };
     try { return await fetchJSON(OVERPASS[0], opt); }
     catch (e) {
       if (e.kind === 'http' && (e.status === 429 || e.status === 504)) ovPauseUntil = Date.now() + 60000;

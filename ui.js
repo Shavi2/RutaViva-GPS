@@ -98,20 +98,46 @@ export function closeSheet() {
   if (had) { if (sheetOpener && sheetOpener.isConnected && sheetOpener !== document.body && sheetOpener.offsetParent) sheetOpener.focus({ preventScroll: true }); else document.activeElement.blur(); }
   sheetOpener = null;
 }
-const ATTR_H = 34;   // la atribución compacta (ⓘ) ocupa 24 px + 10 de margen, bajo los botones flotantes
+/* Atribución del mapa. Con el satélite de Esri (decisión 2) va SIEMPRE desplegada; con OpenFreeMap puede plegarse a ⓘ.
+   Va abajo a la derecha, justo encima de la hoja o del panel de navegación, y los botones flotantes suben por encima de ella. */
+let attrObs = null, attrRaf = 0;
+const isEsri = ab => /Esri/.test(ab.textContent);
+function watchAttrib(ab) {
+  if (attrObs) return;
+  /* MapLibre la pliega al arrastrar el mapa y cambia el texto al cambiar de estilo: se vuelve a colocar todo */
+  attrObs = new MutationObserver(() => { cancelAnimationFrame(attrRaf); attrRaf = requestAnimationFrame(() => liftUi()); });
+  attrObs.observe(ab, { attributes: true, attributeFilter: ['class'], childList: true, subtree: true, characterData: true });
+}
 /* sube los botones flotantes y la atribución por encima de la hoja o del panel de navegación.
    navOn es opcional: por defecto se usa el estado que fijó showNav() (no lo cambia) */
 export function liftUi(navOn = navState) {
   const nav = !!navOn, land = isLand(), open = !sheet.classList.contains('closed');
   document.body.classList.toggle('navOn', nav);
   /* en horizontal la hoja y el panel van a la izquierda: no hace falta subir nada */
-  const h = land ? 0 : nav ? $('#navBot').offsetHeight : open ? sheet.offsetHeight : 0;
+  const h = land ? (nav ? 8 : 0) : nav ? $('#navBot').offsetHeight : open ? sheet.offsetHeight : 0;
   const attr = document.querySelector('.maplibregl-ctrl-bottom-right'), ab = document.querySelector('.maplibregl-ctrl-attrib');
-  if (attr) attr.style.bottom = `calc(var(--bot) + ${h}px)`;
-  /* con la hoja abierta o navegando, la atribución queda plegada en su botón ⓘ para no tapar nada; desplegada solo si cabe */
-  if (ab && ab.classList.contains('maplibregl-compact-show') && (nav || open || ab.offsetHeight > ATTR_H)) ab.classList.remove('maplibregl-compact-show');
-  const fabs = $('#fabs'), fb = h + ATTR_H + 10;
-  fabs.style.bottom = `calc(var(--bot) + ${fb}px)`; $('#speed').style.bottom = `calc(var(--bot) + ${h + 24}px)`; $('#recenter').style.bottom = `calc(var(--bot) + ${h + 36}px)`;
+  let aH = 34, wide = false;   // ⓘ plegada: 24 px + 10 de margen
+  if (attr && ab) {
+    watchAttrib(ab);
+    attr.style.bottom = `calc(var(--bot) + ${h}px)`;
+    /* en horizontal no puede pasar por debajo del panel izquierdo (hoja o navegación) */
+    const left = land ? (nav ? $('#navBot') : open ? sheet : null) : null, lr = left ? left.getBoundingClientRect().right : 0;
+    ab.style.maxWidth = `${Math.max(160, innerWidth - lr - 66)}px`;   // 10+10 de márgenes y 36 de relleno
+    const show = ab.classList.contains('maplibregl-compact-show');
+    if (isEsri(ab)) { if (!show) ab.classList.add('maplibregl-compact-show'); }
+    else if (show && (nav || open || ab.offsetHeight > 34)) ab.classList.remove('maplibregl-compact-show');
+    if (ab.offsetHeight) aH = ab.offsetHeight + 10;
+    wide = ab.offsetWidth > 60;
+  }
+  /* desplegada (satélite) ocupa el ancho: el velocímetro y Recentrar también suben */
+  const fabs = $('#fabs'), fb = h + aH + 10;
+  fabs.style.bottom = `calc(var(--bot) + ${fb}px)`;
+  $('#speed').style.bottom = `calc(var(--bot) + ${wide ? fb : land && nav ? 12 : h + 24}px)`;   // = sb
+  /* Recentrar va a la altura del velocímetro; si chocaría con él (horizontal o pantalla estrecha), encima */
+  const sb = wide ? fb : land && nav ? 12 : h + 24, rc = $('#recenter'), sp = $('#speed');
+  let rb = land && nav ? sb + 2 : wide ? fb + 2 : h + 36;
+  if (!rc.classList.contains('hide') && !sp.classList.contains('hide')) { const x = rc.getBoundingClientRect(), y = sp.getBoundingClientRect(); if (x.left < y.right + 8 && x.right > y.left - 8) rb = sb + 62; }
+  rc.style.bottom = `calc(var(--bot) + ${rb}px)`;
   /* si la columna entera no cabe bajo la barra de arriba, solo se deja "Mi ubicación" */
   document.body.classList.remove('fabsTight');
   const topEl = nav ? $('#navTop') : $('#top'), tr = topEl.getBoundingClientRect(), fr = fabs.getBoundingClientRect();
@@ -287,7 +313,7 @@ export function setVoiceBtn(on) {
     : '<svg class="i" viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="m17 9 5 6M22 9l-5 6"/></svg>';
 }
 export function set3DBtn(on) { $('#d3B').classList.toggle('on', !!on); $('#d3B').setAttribute('aria-pressed', on ? 'true' : 'false'); }
-export function showRecenter(on) { $('#recenter').classList.toggle('hide', !on); }
+export function showRecenter(on) { $('#recenter').classList.toggle('hide', !on); if (on) liftUi(); }
 
 /* ---------- marcadores del mapa ---------- */
 export function markerHtml(kind, arg) {

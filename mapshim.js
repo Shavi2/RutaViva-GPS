@@ -9,13 +9,13 @@
   }
   class MapW extends Ev {
     constructor(id, o) {
-      super(); this.lines = new Map(); this.ready = false;
+      super(); this.lines = new Map(); this.areas = new Map(); this.ready = false;
       const m = this.m = new maplibregl.Map({
         container: id, style: o.style, center: [o.center[1], o.center[0]], zoom: o.zoom,
         attributionControl: { compact: true }, maxPitch: 70, dragRotate: true, touchPitch: true
       });
       const ll = e => ({ latlng: { lat: e.lngLat.lat, lng: e.lngLat.lng } });
-      m.on('style.load', () => { this.ready = true; this.lines.forEach(l => l._add()); this.fire('styleload'); });
+      m.on('style.load', () => { this.ready = true; this.areas.forEach(l => l._add()); this.lines.forEach(l => l._add()); this.fire('styleload'); });
       m.on('moveend', () => this.fire('moveend'));
       ['dragstart', 'rotatestart', 'pitchstart', 'zoomstart'].forEach(t => m.on(t, e => { if (e.originalEvent) this.fire('dragstart'); })); // gestos del usuario (también pellizcar) pausan el seguimiento
       m.on('click', e => this.fire('click', ll(e)));
@@ -99,7 +99,7 @@
   /* círculo real (polígono de 48 lados), p. ej. la precisión del GPS */
   class Circle {
     constructor(ll, o) { this.ll = LL(ll); this.o = o || {}; this.r = this.o.radius || 0; this.id = 'rvc' + (++uid); }
-    addTo(t) { this.map = target(this, t); this.map.lines.set(this.id, this); if (this.map.ready) this._add(); return this; }
+    addTo(t) { this.map = target(this, t); this.map.areas.set(this.id, this); if (this.map.ready) this._add(); return this; }
     _geo() {
       const { lat, lng } = this.ll, k = Math.cos(lat * Math.PI / 180) || 1e-6, ring = [];
       for (let i = 0; i <= 48; i++) { const a = i / 48 * 2 * Math.PI; ring.push([lng + Math.sin(a) * this.r / (111320 * k), lat + Math.cos(a) * this.r / 111320]); }
@@ -119,7 +119,7 @@
     remove() {
       const m = this.map && this.map.m; if (!m) return;
       try { for (const id of [this.id + 'b', this.id]) if (m.getLayer(id)) m.removeLayer(id); if (m.getSource(this.id)) m.removeSource(this.id); } catch {}
-      this.map.lines.delete(this.id);
+      this.map.areas.delete(this.id);
     }
   }
   window.L = {

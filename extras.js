@@ -51,7 +51,7 @@ export function createRecorder(map) {
 const REP = { police: 0, camera: 1, accident: 0, works: 0, jam: 0, hazard: 0 };
 export function createReports(map) {
   const layer = L.layerGroup().addTo(map), alerted = new Set();
-  const reps = () => LS.get('reports', []).filter(r => r && typeof r === 'object' && Object.hasOwn(REP, r.type) && isFinite(r.lat) && isFinite(r.lng) && (REP[r.type] || Date.now() - r.t < 3 * 3600e3));
+  const reps = () => LS.get('reports', []).filter(r => r && typeof r === 'object' && Object.prototype.hasOwnProperty.call(REP, r.type) && isFinite(r.lat) && isFinite(r.lng) && (REP[r.type] || Date.now() - r.t < 3 * 3600e3));
   function draw() {
     layer.clearLayers();
     reps().forEach(r => {

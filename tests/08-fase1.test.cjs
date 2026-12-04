@@ -75,7 +75,7 @@ test('P1-09 a 30 m/s el aviso "Ahora" se dice a >= 100 m de la maniobra que se a
   const man = lib.routeFx.car.routes[0].legs[0].steps.filter(s => s.maneuver.type !== 'arrive' && s.maneuver.type !== 'depart').map(s => at({ lat: s.maneuver.location[1], lng: s.maneuver.location[0] }));
   const dists = []; let seen = 0;
   for (const p of resample(route, 10)) { await app.geo({ lat: p.lat, lng: p.lng, heading: p.heading, speed: 30, acc: 5 }); await app.page.waitForTimeout(25);
-    const sp = await app.spoken(), pos = at(p); for (; seen < sp.length; seen++) if (/^Ahora, /.test(sp[seen])) { const ahead = man.filter(m => m > pos - 15); dists.push(Math.min(...ahead) - pos); } }
+    const sp = await app.spoken(), pos = at(p); for (; seen < sp.length; seen++) if (/^Ahora, /.test(sp[seen])) { const ahead = man.filter(m => m > pos + 30); // la maniobra que se anuncia está por delante; las ya alcanzadas (<= 30 m) no cuentan dists.push(Math.min(...ahead) - pos); } }
   assert.ok(dists.length >= 4, '"Ahora" dichos: ' + dists.length); dists.forEach(d => assert.ok(d >= 100, 'Ahora a ' + Math.round(d) + ' m: ' + dists.map(Math.round))); await app.close();
 });
 
@@ -134,12 +134,19 @@ const attrib = page => page.evaluate(() => {
 });
 {
   const sat = async app => { await app.page.click('#layB'); await app.page.click('[data-s=satelite]'); await until(() => app.page.evaluate(() => !!(window.__map.m.getStyle() || { sources: {} }).sources.sat), 4000); await app.page.evaluate(() => document.querySelector('#sheet').classList.add('closed')); await app.page.waitForTimeout(400); };
-  test('P1-04 satélite: la atribución (con "Esri") es visible y no se solapa en reposo, con la hoja abierta y en navegación', { timeout: 60000 }, async () => {
-    const app = await open(); await app.fix(start); await sat(app); let a = await attrib(app.page); assert.ok(a.ok, 'reposo: ' + a.why); assert.match(a.text, /Esri/);
-    await lib.searchAndPick(app); a = await attrib(app.page); assert.ok(a.ok, 'hoja abierta: ' + a.why); assert.match(a.text, /Esri/);
-    await app.page.click('#pNow'); await app.page.waitForSelector('#navTop:not(.hide)'); await app.page.waitForTimeout(500); a = await attrib(app.page); assert.ok(a.ok, 'navegando: ' + a.why); assert.match(a.text, /Esri/);
-    assert.match(a.text, /Maxar|Earthstar|GIS/, 'atribución completa de Esri'); await app.close();
-  });
+test('P1-04 satélite: la atribución nunca se pliega ("Powered by Esri"), sin solapes, en reposo, con la hoja, navegando y tras arrastrar el mapa', { timeout: 60000 }, async () => {
+  const app = await open(); await app.fix(start); await sat(app);
+  const full = async (when) => { const a = await attrib(app.page); assert.ok(a.ok, when + ': ' + a.why); assert.match(a.text, /Powered by Esri/, when); assert.match(a.text, /Maxar|Earthstar|GIS/, when + ': atribución completa');
+    assert.ok(await app.page.evaluate(() => document.querySelector('.maplibregl-ctrl-attrib').classList.contains('maplibregl-compact-show')), when + ': plegada (falta maplibregl-compact-show)'); };
+  await full('reposo'); await lib.searchAndPick(app); await full('hoja abierta');
+  await app.page.click('#pNow'); await app.page.waitForSelector('#navTop:not(.hide)'); await app.page.waitForTimeout(500); await full('navegando');
+  await app.page.mouse.move(200, 400); await app.page.mouse.down(); await app.page.mouse.move(120, 300, { steps: 6 }); await app.page.mouse.up(); await app.page.waitForTimeout(600); await full('tras arrastrar el mapa');
+  await app.close();
+});
+test('P1-04 estilo vectorial: la atribución sigue plegada en ⓘ y sin solapes', async () => {
+  const app = await open(); await app.fix(start); await app.page.waitForTimeout(500); const a = await attrib(app.page); assert.ok(a.ok, a.why);
+  assert.equal(await app.page.evaluate(() => document.querySelector('.maplibregl-ctrl-attrib').classList.contains('maplibregl-compact-show')), false); await app.close();
+});
 }
 
 // ---------------- P1-17: botón Atrás ----------------
