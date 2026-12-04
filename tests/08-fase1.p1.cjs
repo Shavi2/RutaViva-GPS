@@ -1,5 +1,5 @@
 // Tests e2e NUEVOS de la Fase 1 (MEJORAS.md §4). Estan APAGADOS por defecto para no tocar la linea base de la Fase 0.
-// Activar: RV_P1=1 (todos) o RV_P1=P1-05,P1-08 (solo esos items), p. ej.:  RV_P1=P1-07 node --test --test-concurrency=1 tests/08-fase1.test.cjs
+// Activar: RV_P1=1 (todos) o RV_P1=P1-05,P1-08 (solo esos items), p. ej.:  RV_P1=P1-07 node --test --test-concurrency=1 tests/08-fase1.p1.cjs
 // Cada test se registra solo si su item esta activo (lib.p1). Cuando un item este fusionado y verde: quitar su `if (lib.p1('P1-xx'))` para que sea un test normal.
 const { test, before, after } = require('node:test');
 const assert = require('node:assert/strict');
@@ -85,7 +85,9 @@ if (lib.p1('P1-11')) test('P1-11 coche -> bici -> coche con la respuesta de bici
   const app = await open({ net: { delayBy: { bike: 1200, car: 150 } } }); await app.fix(); await lib.searchAndPick(app); await app.page.click('#pGo'); await app.page.waitForSelector('#go');
   await app.page.click('.seg [data-m=bike]'); await app.page.waitForTimeout(100); await app.page.click('.seg [data-m=car]'); await app.page.waitForTimeout(2200);
   assert.match(await app.page.locator('.seg button.on').innerText(), /Coche/); const mins = Math.round(lib.routeFx.car.routes[0].duration / 60), m = (await app.text('#sheetC')).match(/(\d+) (min|h)/);
-  assert.equal(+m[1], mins, `muestra ${m[0]} y el coche tarda ${mins} min`); assert.deepEqual(app.log.pageErrors, []); await app.close();
+  assert.equal(+m[1], mins, `muestra ${m[0]} y el coche tarda ${mins} min`);
+  await app.page.click('.rt[data-r="0"]'); await app.page.waitForTimeout(300); const m2 = (await app.text('#sheetC')).match(/(\d+) (min|h)/); assert.equal(+m2[1], mins, `tras pulsar la ruta muestra ${m2[0]}: la respuesta tardía de Bici contaminó la ruta del Coche`);
+  assert.deepEqual(app.log.pageErrors, []); await app.close();
 });
 
 // ---------------- P1-12: cola de voz ----------------
