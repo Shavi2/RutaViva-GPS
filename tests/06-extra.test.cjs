@@ -25,7 +25,8 @@ bug('pantalla activa: al volver a la app tras ocultarla, se vuelve a pedir el bl
 test('seguridad: nombres de lugar y de calles con HTML no se ejecutan (XSS)', async () => {
   const evil = '<img src=x onerror="window.__xss=1">';
   const body = [{ lat: '40.4069', lon: '-3.6886', name: evil, display_name: evil + ', <b>x</b>, Madrid', category: 'x', type: 'y' }];
-  const app = await lib.openApp(browser, srv.url, { net: { searchBody: body, routeBody: (m, b) => { const r = JSON.parse(JSON.stringify(b)); r.routes[0].legs[0].steps.forEach(s => { s.name = evil; }); return r; } } });
+  const feat = { type: 'Feature', geometry: { type: 'Point', coordinates: [-3.6886, 40.4069] }, properties: { osm_type: 'N', osm_id: 1, name: evil, street: '<b>x</b>', city: 'Madrid', state: '<svg onload="window.__xss=2">' } };
+  const app = await lib.openApp(browser, srv.url, { net: { searchBody: body, suggestBody: { type: 'FeatureCollection', features: [feat] }, routeBody: (m, b) => { const r = JSON.parse(JSON.stringify(b)); r.routes[0].legs[0].steps.forEach(s => { s.name = evil; }); return r; } } });
   await app.fix(start); await app.page.fill('#q', 'xss'); const row = app.page.locator('#results .row[data-i]', { hasText: 'Madrid' }).first(); await row.waitFor(); await row.click();
   await app.page.click('#pNow'); await app.page.waitForSelector('#navTop:not(.hide)'); await app.page.waitForTimeout(500);
   assert.equal(await app.page.evaluate(() => window.__xss), undefined); assert.equal(await app.page.locator('#sheetC img, #nNext img, #results img').count(), 0); await app.close();
@@ -89,9 +90,14 @@ bug('móvil 360x640 con la hoja de rutas abierta: los botones flotantes no tapan
 
 // ---- comprobaciones contra los servidores reales (1 petición cada una; solo con RV_LIVE=1) ----
 const LIVE = process.env.RV_LIVE === '1' ? {} : { skip: 'solo con RV_LIVE=1 (servidores públicos)' };
-test('EN VIVO: OSRM de routing.openstreetmap.de acepta exclude=toll (si no, "Evitar peajes" nunca funciona)', LIVE, async () => {
+if (!lib.p1('P1-02')) test('EN VIVO: OSRM de routing.openstreetmap.de acepta exclude=toll (si no, "Evitar peajes" nunca funciona)', LIVE, async () => {
   const j = await lib.curlJson('https://routing.openstreetmap.de/routed-car/route/v1/driving/-3.7038,40.4168;-3.6892,40.4065?overview=false&exclude=toll');
   assert.equal(j.code, 'Ok', JSON.stringify(j));
+});
+if (lib.p1('P1-01')) test('EN VIVO: Photon responde 200 sin lang y 400 con lang=es (por eso la app no lo envía)', LIVE, async () => {
+  const u = 'https://photon.komoot.io/api/?q=Atocha&limit=3&lat=40.4168&lon=-3.7038', j = await lib.curlJson(u);
+  assert.ok(Array.isArray(j.features) && j.features.length >= 1, JSON.stringify(j).slice(0, 200)); assert.equal(j.features[0].geometry.type, 'Point');
+  const bad = await lib.curlJson(u + '&lang=es'); assert.ok(!bad.features, 'con lang=es Photon debería rechazar: ' + JSON.stringify(bad).slice(0, 200));
 });
 test('EN VIVO: OSRM bici y a pie responden con la forma que espera la app', LIVE, async () => {
   for (const m of ['bike', 'foot']) { const j = await lib.curlJson(`https://routing.openstreetmap.de/routed-${m}/route/v1/driving/-3.7038,40.4168;-3.6892,40.4065?overview=full&geometries=geojson&steps=true&alternatives=true`); assert.equal(j.code, 'Ok'); assert.ok(j.routes[0].legs[0].steps.length > 2); }

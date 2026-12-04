@@ -17,8 +17,10 @@ jobs:
       - name: Preparar web
         run: |
           mkdir -p build/www
-          cp index.html app.js mapshim.js sw.js manifest.webmanifest icon-192.png icon-512.png build/www/
+          cp -r index.html estilos.css *.js vendor manifest.webmanifest icon-192.png icon-512.png build/www/
           mkdir -p build/assets && cp icon-1024.png build/assets/icon.png
+      - name: Tests unitarios
+        run: node --test "tests/unit/*.test.js"   # Node 22 no admite una carpeta como argumento de --test
       - name: Crear proyecto Capacitor
         working-directory: build
         run: |

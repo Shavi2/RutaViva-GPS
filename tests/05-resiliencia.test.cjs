@@ -54,16 +54,32 @@ test('GPS impreciso (precisión 500 m) no provoca recálculos ni errores en nave
 
 // ---------- red ----------
 test('búsqueda con red caída: mensaje "Sin conexión para buscar", la app sigue viva', async () => {
-  const app = await lib.openApp(browser, srv.url, { net: { searchFail: true } }); await app.fix(start);
+  const app = await lib.openApp(browser, srv.url, { net: { searchFail: true, suggestFail: true } }); await app.fix(start);
   await app.page.fill('#q', 'Atocha'); await app.page.waitForFunction(() => /Sin conexión para buscar/.test(document.querySelector('#toast').textContent), null, { timeout: 5000 });
   assert.deepEqual(app.realErrors(), []); await app.close();
 });
 
-bug('búsqueda con respuesta de error de Nominatim (429/JSON de error): no se afirma "Sin conexión"', async () => {
+if (!lib.p1('P1-01')) bug('búsqueda con respuesta de error de Nominatim (429/JSON de error): no se afirma "Sin conexión"', async () => {
   const app = await lib.openApp(browser, srv.url, { net: { searchBody: { error: { code: 429, message: 'Too many requests' } } } }); await app.fix(start);
   await app.page.fill('#q', 'Atocha'); await app.page.waitForTimeout(1800);
   assert.doesNotMatch(await app.page.$eval('#toast', e => e.textContent), /Sin conexión/, 'mensaje engañoso: el servidor respondió con un error'); await app.close();
 });
+
+if (lib.p1('P1-01')) {
+  // P1-01: al escribir va Photon; el error de Nominatim solo se ve con Enter. Mensaje distinto de "Sin conexión" y la app sigue viva.
+  test('búsqueda con Enter (P1-01) y respuesta de error de Nominatim (429/JSON de error): no se afirma "Sin conexión"', async () => {
+    const app = await lib.openApp(browser, srv.url, { net: { searchBody: { error: { code: 429, message: 'Too many requests' } } } }); await app.fix(start);
+    await app.page.fill('#q', 'Atocha'); await app.page.press('#q', 'Enter'); await until(() => app.log.nominatim.length >= 1, 3000); await app.page.waitForTimeout(1200);
+    const t = await toastNow(app); assert.doesNotMatch(t, /Sin conexión/, 'mensaje engañoso: el servidor respondió con un error'); assert.match(t, /El buscador no responde/, t);
+    assert.deepEqual(app.realErrors(), []); await app.close();
+  });
+  for (const mode of ['500', 'error', 'html']) test(`sugerencias (P1-01) con Photon fallando (${mode}): "El buscador no responde ahora", no "Sin conexión", y sin errores de página`, async () => {
+    const app = await lib.openApp(browser, srv.url, { net: { suggestFail: mode } }); await app.fix(start);
+    await app.page.fill('#q', 'Atocha'); await until(() => app.log.photon.length >= 1, 3000); await app.page.waitForTimeout(1200);
+    const t = await app.page.$eval('#toast', e => e.textContent); assert.doesNotMatch(t, /Sin conexión/, t); assert.match(t, /El buscador no responde/, t);
+    assert.deepEqual(app.realErrors(), []); await app.close();
+  });
+}
 
 for (const mode of ['abort', 'noroute', '500', 'html']) {
   test(`rutas con fallo (${mode}): hoja "No hay ruta" con botón Volver que regresa a la ficha`, async () => {

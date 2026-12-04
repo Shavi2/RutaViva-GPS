@@ -20,14 +20,15 @@ const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.
 const until = async (fn, ms = 8000, step = 100) => { const t0 = Date.now(); while (Date.now() - t0 < ms) { if (await fn()) return true; await new Promise(r => setTimeout(r, step)); } return false; };
 function startServer() {
   return new Promise(res => {
-    const hits = [];
+    const hits = [], override = {}; // override['/app.js'] = () => 'texto': sirve ese contenido en vez del fichero (tests de service worker)
     const srv = http.createServer((req, rsp) => {
       const u = decodeURIComponent(req.url.split('?')[0]); hits.push(u);
+      if (override[u]) { rsp.writeHead(200, { 'Content-Type': MIME[path.extname(u)] || 'text/plain', 'Cache-Control': 'no-cache' }); return rsp.end(override[u]()); }
       let f = path.join(ROOT, u === '/' ? 'index.html' : u);
       if (!f.startsWith(ROOT) || f.startsWith(path.join(ROOT, 'tests')) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { rsp.writeHead(404); return rsp.end('no'); }
       rsp.writeHead(200, { 'Content-Type': MIME[path.extname(f)] || 'application/octet-stream', 'Cache-Control': 'no-cache' });
       fs.createReadStream(f).pipe(rsp);
-    }).listen(0, '127.0.0.1', () => res({ url: 'http://127.0.0.1:' + srv.address().port, hits, close: () => new Promise(r => srv.close(r)) }));
+    }).listen(0, '127.0.0.1', () => res({ url: 'http://127.0.0.1:' + srv.address().port, hits, override, close: () => new Promise(r => srv.close(r)) }));
   });
 }
 
@@ -99,7 +100,7 @@ const STUB_STYLE = col => ({ version: 8, glyphs: 'https://tiles.openfreemap.org/
  * Abre la app con red simulada.
  * opt: viewport, scheme('light'|'dark'), hash, real (no GPS falso, usa el de Playwright), geo {lat,lng,speed,heading},
  *      realGeo (sin GPS falso: usa la geolocalización real de Chromium, p.ej. permiso denegado),
- *      net: { routeFail, searchFail, overpassFail, offline, limit, noSigns, routeDelay }, sw (permitir service worker), realTiles
+ *      net: { routeFail, searchFail (Nominatim), suggestFail/suggestBody (Photon), overpassFail, offline, limit, noSigns, routeDelay }, sw (permitir service worker), realTiles
  */
 async function openApp(browser, base, opt = {}) {
   ensureUnpkg();
@@ -107,7 +108,7 @@ async function openApp(browser, base, opt = {}) {
   if (opt.playwrightGeo) { ctxOpt.geolocation = opt.playwrightGeo; ctxOpt.permissions = ['geolocation']; }
   const ctx = await browser.newContext(ctxOpt);
   const net = Object.assign({ limit: 50 }, opt.net || {});
-  const log = { errors: [], warnings: [], failed: [], pageErrors: [], osrm: [], nominatim: [], overpass: [], other: [] };
+  const log = { errors: [], warnings: [], failed: [], pageErrors: [], osrm: [], nominatim: [], photon: [], overpass: [], other: [] };
   const counts = { routeCalls: 0 };
   const realTiles = opt.realTiles ?? REAL_TILES;
   if (!opt.playwrightGeo && !opt.realGeo) await ctx.addInitScript(INIT); else await ctx.addInitScript('window.__realGeo=1;' + INIT);
@@ -139,9 +140,21 @@ async function openApp(browser, base, opt = {}) {
       if (net.routeBody) body = net.routeBody(m, body, u);
       r.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(body) });
     });
+    // Photon (sugerencias al escribir, P1-01). net.suggestBody: cuerpo GeoJSON propio; net.suggestFail: true|'abort' (red caída), '500' (HTTP 500), 'error' ({error}), 'html'.
+    // net.offline también corta Photon (y el resto de servidores simulados).
+    await ctx.route(/photon\.komoot\.io/, async r => {
+      const u = r.request().url(); log.photon.push({ url: u, t: Date.now() });
+      if (net.offline || net.suggestFail === true || net.suggestFail === 'abort') return r.abort('failed');
+      if (net.suggestFail === '500') return r.fulfill({ status: 500, body: 'oops' });
+      if (net.suggestFail === 'error') return r.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ error: 'boom' }) });
+      if (net.suggestFail === 'html') return r.fulfill({ status: 200, contentType: 'text/html', body: '<html>bad gateway</html>' });
+      // el servidor real responde 400 si llega lang=es (decisión 3): el mock lo reproduce para que la app no pueda enviarlo
+      if (/[?&]lang=/.test(u)) return r.fulfill({ status: 400, contentType: 'application/json', body: JSON.stringify({ message: 'Supported are: default, de, en, fr' }) });
+      r.fulfill({ status: 200, contentType: 'application/json', headers: { 'Access-Control-Allow-Origin': '*' }, body: net.suggestBody ? JSON.stringify(net.suggestBody) : fs.readFileSync(path.join(FIX, 'photon-search.json')) });
+    });
     await ctx.route(/nominatim\.openstreetmap\.org/, async r => {
       const u = r.request().url(); log.nominatim.push({ url: u, t: Date.now() });
-      if (net.searchFail) return r.abort('failed');
+      if (net.searchFail || net.offline) return r.abort('failed');
       if (/\/reverse/.test(u)) return r.fulfill({ status: 200, contentType: 'application/json', body: fs.readFileSync(path.join(FIX, 'nominatim-reverse.json')) });
       if (net.searchBody) return r.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(net.searchBody) });
       r.fulfill({ status: 200, contentType: 'application/json', body: fs.readFileSync(path.join(FIX, 'nominatim-search.json')) });
@@ -206,7 +219,16 @@ async function searchAndPick(app, text = 'Atocha') {
   await app.page.waitForSelector('#pGo');
 }
 
+/**
+ * Interruptor de la Fase 1. `RV_P1=1` activa TODOS los cambios de e2e de la Fase 1; `RV_P1=P1-01,P1-05` solo esos ítems.
+ * Sin la variable (línea base de la Fase 0) `p1()` es false y los tests nuevos no se registran (ni como saltados).
+ * Uso: `if (lib.p1('P1-01')) test(...)` o `(lib.p1('P1-01') ? nuevo : viejo)(...)`.
+ */
+const P1_ENV = (process.env.RV_P1 || '').trim();
+const p1 = id => P1_ENV === '1' || P1_ENV.split(',').map(x => x.trim()).includes(id);
+const p1any = ids => ids.some(p1);
+
 /** test de un bug conocido: falla mientras el bug exista. Con RV_KNOWN=1 se marca como "todo" y no rompe el resultado global */
 const bug = (name, opts, fn) => { const { test } = require('node:test'); if (typeof opts === 'function') { fn = opts; opts = {}; } return test('[BUG] ' + name, process.env.RV_KNOWN === '1' ? { ...opts, todo: 'bug conocido' } : opts, fn); };
 
-module.exports = { curlJson, bug, until, startServer, launch, openApp, searchAndPick, coordsOf, resample, hav, bearing, routeFx, fixture, SHOTS, ROOT, REAL_TILES };
+module.exports = { p1, p1any, curlJson, bug, until, startServer, launch, openApp, searchAndPick, coordsOf, resample, hav, bearing, routeFx, fixture, SHOTS, ROOT, REAL_TILES };
