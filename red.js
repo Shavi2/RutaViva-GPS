@@ -71,10 +71,11 @@ export function nominatim(url, opts = {}) {
   return run;
 }
 /* búsqueda completa (Enter o fila «Buscar»): devuelve [{ lat, lng, name, addr }] */
-export async function searchPlaces(v, center, signal) {
+/* opts.bounded: solo dentro del viewbox (la app reintenta sin límite si no hay resultados) */
+export async function searchPlaces(v, center, signal, opts = {}) {
   const c = center;
   let url = `https://nominatim.openstreetmap.org/search?format=jsonv2&limit=8&addressdetails=0&accept-language=es&q=${encodeURIComponent(v)}`;
-  url += `&viewbox=${c.lng - 1.5},${c.lat + 1},${c.lng + 1.5},${c.lat - 1}`;
+  url += `&viewbox=${c.lng - 1.5},${c.lat + 1},${c.lng + 1.5},${c.lat - 1}` + (opts.bounded ? '&bounded=1' : '');
   const r = await nominatim(url, { signal });
   if (!Array.isArray(r)) throw fail('server', 'respuesta inesperada');
   return r.map(x => {

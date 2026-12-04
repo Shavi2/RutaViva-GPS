@@ -31,7 +31,7 @@ Al subir los archivos a la rama `main`, GitHub compila el APK solo:
 
 1. Espera a que termine la compilación (5–8 min, pestaña **Actions**).
 2. En la portada del repositorio, a la derecha, entra en **Releases** y descarga **RutaViva-GPS.apk** (desde el móvil también funciona).
-3. Ábrelo en el móvil, ábrelo y permite "instalar apps de origen desconocido". La primera vez acepta el permiso de ubicación.
+3. Ábrelo en el móvil y permite "instalar apps de origen desconocido". La primera vez acepta el permiso de ubicación.
 
 ### Firma del APK (quien mantiene el repositorio)
 

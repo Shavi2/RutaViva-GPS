@@ -16,7 +16,7 @@ test('pantalla activa: se pide al empezar a navegar y se libera al terminar', as
   await app.page.click('#nEnd'); await app.page.waitForTimeout(200); assert.equal(await app.page.evaluate(() => __wl.rel), 1); await app.close();
 });
 
-bug('pantalla activa: al volver a la app tras ocultarla, se vuelve a pedir el bloqueo (el navegador lo suelta al ocultar la pestaña)', async () => {
+test('pantalla activa: al volver a la app tras ocultarla, se vuelve a pedir el bloqueo (el navegador lo suelta al ocultar la pestaña)', async () => {
   const app = await startNav({ init: WL });
   await app.page.evaluate(() => { __vis('hidden'); __vis('visible'); }); await app.page.waitForTimeout(300);
   assert.equal(await app.page.evaluate(() => __wl.req), 2, 'tras volver a primer plano no se re-solicita la pantalla activa (la pantalla se apagará en plena ruta)'); await app.close();
@@ -39,13 +39,13 @@ function shortRoute(dist, dur) {
     const mk = (type, p, mod) => ({ distance: 0, duration: 0, name: 'Calle Mayor', mode: 'driving', maneuver: { type, modifier: mod, location: p }, geometry: { type: 'LineString', coordinates: [p] } });
     r.legs = [{ steps: [mk('depart', out[0], 'left'), mk('arrive', out.at(-1), 'left')], distance: acc, duration: dur }]; return { code: 'Ok', routes: [r] }; };
 }
-bug('gramática de la voz: "1 kilómetro" y "1 minuto" en singular (hoy dice "1 kilómetros" y "1 minutos")', async () => {
+test('gramática de la voz: "1 kilómetro" y "1 minuto" en singular (hoy dice "1 kilómetros" y "1 minutos")', async () => {
   const app = await lib.openApp(browser, srv.url, { net: { routeBody: shortRoute(1000, 60) } }); await app.fix(start); await lib.searchAndPick(app);
   await app.page.click('#pNow'); await app.page.waitForSelector('#navTop:not(.hide)'); const first = (await app.spoken())[0];
   assert.doesNotMatch(first, /\b1 kilómetros|\b1 minutos/, first); assert.match(first, /^Ruta de (un|1) kilómetro,/, first); await app.close();
 });
 
-bug('maniobras raras de OSRM (notification sin modificador): la instrucción no debe ser "Gira por X" sin dirección', async () => {
+test('maniobras raras de OSRM (notification sin modificador): la instrucción no debe ser "Gira por X" sin dirección', async () => {
   const body = (m, b) => { const r = JSON.parse(JSON.stringify(b)); const st = r.routes[0].legs[0].steps; st[1].maneuver = { type: 'notification', location: st[1].maneuver.location }; return r; };
   const app = await lib.openApp(browser, srv.url, { net: { routeBody: body } }); await app.fix(start); await lib.searchAndPick(app);
   await app.page.click('#pNow'); await app.page.waitForSelector('#navTop:not(.hide)'); const t = await app.page.$eval('#nText', e => e.textContent);
@@ -53,7 +53,7 @@ bug('maniobras raras de OSRM (notification sin modificador): la instrucción no 
 });
 
 for (const [w, h] of [[860, 412], [740, 360]]) {
-  (h < 400 ? bug : test)(`horizontal ${w}x${h}: la hoja de rutas deja ver el botón Iniciar sin desplazar y no tapa la mitad del mapa`, async () => {
+  test(`horizontal ${w}x${h}: la hoja de rutas deja ver el botón Iniciar sin desplazar y no tapa la mitad del mapa`, async () => {
     const app = await lib.openApp(browser, srv.url, { viewport: { width: w, height: h } }); await app.fix(start); await lib.searchAndPick(app);
     await app.page.click('#pGo'); await app.page.waitForSelector('#go'); await app.page.waitForTimeout(500);
     const r = await app.page.evaluate(() => { const g = document.querySelector('#go').getBoundingClientRect(), s = document.querySelector('#sheet').getBoundingClientRect(); return { gTop: g.top, gBot: g.bottom, ih: innerHeight, sW: s.width, iw: innerWidth }; });
@@ -81,7 +81,7 @@ bug('buscador: tras elegir un lugar, tocar de nuevo el cuadro de búsqueda vuelv
   assert.ok(await app.visible('#results'), 'la lista de resultados/guardados no se muestra'); await app.close();
 });
 
-bug('móvil 360x640 con la hoja de rutas abierta: los botones flotantes no tapan la barra de búsqueda', async () => {
+test('móvil 360x640 con la hoja de rutas abierta: los botones flotantes no tapan la barra de búsqueda', async () => {
   const app = await lib.openApp(browser, srv.url, { viewport: { width: 360, height: 640 } }); await app.fix(start); await lib.searchAndPick(app);
   await app.page.click('#pGo'); await app.page.waitForSelector('#go'); await app.page.waitForTimeout(600);
   const r = await app.page.evaluate(() => { const f = document.querySelector('#fabs').getBoundingClientRect(), t = document.querySelector('#top .search').getBoundingClientRect(); return { fTop: f.top, tBottom: t.bottom, fLeft: f.left, tRight: t.right }; });
@@ -90,11 +90,7 @@ bug('móvil 360x640 con la hoja de rutas abierta: los botones flotantes no tapan
 
 // ---- comprobaciones contra los servidores reales (1 petición cada una; solo con RV_LIVE=1) ----
 const LIVE = process.env.RV_LIVE === '1' ? {} : { skip: 'solo con RV_LIVE=1 (servidores públicos)' };
-if (!lib.p1('P1-02')) test('EN VIVO: OSRM de routing.openstreetmap.de acepta exclude=toll (si no, "Evitar peajes" nunca funciona)', LIVE, async () => {
-  const j = await lib.curlJson('https://routing.openstreetmap.de/routed-car/route/v1/driving/-3.7038,40.4168;-3.6892,40.4065?overview=false&exclude=toll');
-  assert.equal(j.code, 'Ok', JSON.stringify(j));
-});
-if (lib.p1('P1-01')) test('EN VIVO: Photon responde 200 sin lang y 400 con lang=es (por eso la app no lo envía)', LIVE, async () => {
+test('EN VIVO: Photon responde 200 sin lang y 400 con lang=es (por eso la app no lo envía)', LIVE, async () => {
   const u = 'https://photon.komoot.io/api/?q=Atocha&limit=3&lat=40.4168&lon=-3.7038', j = await lib.curlJson(u);
   assert.ok(Array.isArray(j.features) && j.features.length >= 1, JSON.stringify(j).slice(0, 200)); assert.equal(j.features[0].geometry.type, 'Point');
   const bad = await lib.curlJson(u + '&lang=es'); assert.ok(!bad.features, 'con lang=es Photon debería rechazar: ' + JSON.stringify(bad).slice(0, 200));

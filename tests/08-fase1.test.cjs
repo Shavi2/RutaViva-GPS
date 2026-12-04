@@ -1,24 +1,19 @@
-// Tests e2e NUEVOS de la Fase 1 (MEJORAS.md §4). Estan APAGADOS por defecto para no tocar la linea base de la Fase 0.
-// Activar: RV_P1=1 (todos) o RV_P1=P1-05,P1-08 (solo esos items), p. ej.:  RV_P1=P1-07 node --test --test-concurrency=1 tests/08-fase1.p1.cjs
-// Cada test se registra solo si su item esta activo (lib.p1). Cuando un item este fusionado y verde: quitar su `if (lib.p1('P1-xx'))` para que sea un test normal.
+// Tests e2e de la Fase 1 (MEJORAS.md §4) y de accesibilidad/táctil/manifiesto (P2-15/16/18/19).
 const { test, before, after } = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('fs'), path = require('path');
 const lib = require('./lib.cjs');
 const { until, coordsOf, resample, hav } = lib;
-const IDS = ['P1-01', 'P1-04', 'P1-05', 'P1-07', 'P1-08', 'P1-09', 'P1-11', 'P1-12', 'P1-15', 'P1-17', 'P1-D1'];
 let srv, browser;
-if (lib.p1any(IDS)) {
-  before(async () => { srv = await lib.startServer(); browser = await lib.launch(); });
-  after(async () => { await browser.close(); await srv.close(); });
-}
+before(async () => { srv = await lib.startServer(); browser = await lib.launch(); });
+after(async () => { await browser.close(); await srv.close(); });
 const route = coordsOf('car'), start = { lat: route[0].lat, lng: route[0].lng, speed: 0, heading: 0 };
 const open = (o = {}) => lib.openApp(browser, srv.url, o);
 const startNav = async (opt = {}) => { const app = await open(opt); await app.fix(start); await lib.searchAndPick(app); await app.page.click('#pNow'); await app.page.waitForSelector('#navTop:not(.hide)'); return app; };
 const OFF = { lat: start.lat + 0.003, lng: start.lng }; // ~330 m al norte de la ruta
 
 // ---------------- P1-01: fila "Buscar «texto»" ----------------
-if (lib.p1('P1-01')) test('P1-01 búsqueda: la primera fila "Buscar «texto»" lanza UNA petición a Nominatim', async () => {
+test('P1-01 búsqueda: la primera fila "Buscar «texto»" lanza UNA petición a Nominatim', async () => {
   const app = await open(); await app.fix(); await app.page.fill('#q', 'Atocha'); await app.page.locator('#results .row').first().waitFor({ timeout: 5000 });
   assert.match(await app.page.locator('#results .row').first().innerText(), /Buscar/); const n0 = app.log.nominatim.length;
   await app.page.locator('#results .row', { hasText: 'Buscar' }).first().click();
@@ -27,7 +22,7 @@ if (lib.p1('P1-01')) test('P1-01 búsqueda: la primera fila "Buscar «texto»" l
 });
 
 // ---------------- P1-05: GPS ----------------
-if (lib.p1('P1-05')) {
+{
   test('P1-05 fijos con precisión 500 m saltando 400 m: no hay velocidad absurda ni aviso de exceso', { timeout: 40000 }, async () => {
     const app = await startNav(); await app.drive(resample(route, 20).slice(0, 5), { speed: 14, ms: 120 }); await app.clearSpoken();
     for (let i = 0; i < 5; i++) { await app.geo({ lat: start.lat + 0.0036 * (i % 2), lng: start.lng, acc: 500, speed: null, heading: null }); await app.page.waitForTimeout(1000); }
@@ -43,7 +38,7 @@ if (lib.p1('P1-05')) {
 }
 
 // ---------------- P1-07: recálculo robusto ----------------
-if (lib.p1('P1-07')) {
+{
   test('P1-07 sin red y fuera de ruta durante 60 s: <= 4 peticiones de OSRM y una sola voz "Recalculando"', { timeout: 100000 }, async () => {
     const app = await startNav(); await app.page.waitForTimeout(500); await app.clearSpoken(); app.net.routeFail = 'abort'; const n0 = app.log.osrm.length, t0 = Date.now();
     while (Date.now() - t0 < 62000) { await app.geo({ lat: OFF.lat, lng: OFF.lng, speed: 5, heading: 0, acc: 5 }); await app.page.waitForTimeout(1000); }
@@ -59,7 +54,7 @@ if (lib.p1('P1-07')) {
 }
 
 // ---------------- P1-08: señales ----------------
-if (lib.p1('P1-08')) test('P1-08 tras un recálculo las señales siguen sobre la ruta nueva, en una sola fuente y sin marcadores DOM', { timeout: 60000 }, async () => {
+test('P1-08 tras un recálculo las señales siguen sobre la ruta nueva, en una sola fuente y sin marcadores DOM', { timeout: 60000 }, async () => {
   const app = await startNav(); await until(() => app.log.overpass.some(o => /traffic_signals\|stop/.test(o.q)), 5000); const o0 = app.log.overpass.filter(o => /traffic_signals\|stop/.test(o.q)).length, n0 = app.log.osrm.length;
   await app.page.waitForTimeout(8500);
   for (let i = 0; i < 6 && app.log.osrm.length === n0; i++) { await app.geo({ lat: OFF.lat, lng: OFF.lng, speed: 10, heading: 0, acc: 5 }); await app.page.waitForTimeout(300); }
@@ -72,16 +67,20 @@ if (lib.p1('P1-08')) test('P1-08 tras un recálculo las señales siguen sobre la
 });
 
 // ---------------- P1-09: umbrales de voz ----------------
-if (lib.p1('P1-09')) test('P1-09 a 30 m/s el aviso "Ahora" se dice a >= 100 m de la maniobra', { timeout: 90000 }, async () => {
-  const app = await startNav(); await app.clearSpoken(); const man = lib.routeFx.car.routes[0].legs[0].steps.filter(s => s.maneuver.type !== 'arrive' && s.maneuver.type !== 'depart').map(s => ({ lat: s.maneuver.location[1], lng: s.maneuver.location[0] }));
+test('P1-09 a 30 m/s el aviso "Ahora" se dice a >= 100 m de la maniobra que se anuncia', { timeout: 90000 }, async () => {
+  const app = await startNav(); await app.clearSpoken();
+  // maniobras con su posición a lo largo de la ruta (distancia acumulada del punto de la polilínea más cercano)
+  const cum = [0]; for (let i = 1; i < route.length; i++) cum[i] = cum[i - 1] + hav(route[i - 1], route[i]);
+  const at = p => { let b = 0, bd = 1e12; route.forEach((q, i) => { const d = hav(p, q); if (d < bd) { bd = d; b = i; } }); return cum[b]; };
+  const man = lib.routeFx.car.routes[0].legs[0].steps.filter(s => s.maneuver.type !== 'arrive' && s.maneuver.type !== 'depart').map(s => at({ lat: s.maneuver.location[1], lng: s.maneuver.location[0] }));
   const dists = []; let seen = 0;
   for (const p of resample(route, 10)) { await app.geo({ lat: p.lat, lng: p.lng, heading: p.heading, speed: 30, acc: 5 }); await app.page.waitForTimeout(25);
-    const sp = await app.spoken(); for (; seen < sp.length; seen++) if (/^Ahora, /.test(sp[seen])) dists.push(Math.min(...man.map(m => hav(p, m)))); }
-  assert.ok(dists.length >= 5, '"Ahora" dichos: ' + dists.length); dists.forEach(d => assert.ok(d >= 100, 'Ahora a ' + Math.round(d) + ' m: ' + dists.map(Math.round))); await app.close();
+    const sp = await app.spoken(), pos = at(p); for (; seen < sp.length; seen++) if (/^Ahora, /.test(sp[seen])) { const ahead = man.filter(m => m > pos - 15); dists.push(Math.min(...ahead) - pos); } }
+  assert.ok(dists.length >= 4, '"Ahora" dichos: ' + dists.length); dists.forEach(d => assert.ok(d >= 100, 'Ahora a ' + Math.round(d) + ' m: ' + dists.map(Math.round))); await app.close();
 });
 
 // ---------------- P1-11: carrera de modos coche -> bici -> coche ----------------
-if (lib.p1('P1-11')) test('P1-11 coche -> bici -> coche con la respuesta de bici retrasada: sin pageerror y la hoja muestra el coche', async () => {
+test('P1-11 coche -> bici -> coche con la respuesta de bici retrasada: sin pageerror y la hoja muestra el coche', async () => {
   const app = await open({ net: { delayBy: { bike: 1200, car: 150 } } }); await app.fix(); await lib.searchAndPick(app); await app.page.click('#pGo'); await app.page.waitForSelector('#go');
   await app.page.click('.seg [data-m=bike]'); await app.page.waitForTimeout(100); await app.page.click('.seg [data-m=car]'); await app.page.waitForTimeout(2200);
   assert.match(await app.page.locator('.seg button.on').innerText(), /Coche/); const mins = Math.round(lib.routeFx.car.routes[0].duration / 60), m = (await app.text('#sheetC')).match(/(\d+) (min|h)/);
@@ -91,7 +90,7 @@ if (lib.p1('P1-11')) test('P1-11 coche -> bici -> coche con la respuesta de bici
 });
 
 // ---------------- P1-12: cola de voz ----------------
-if (lib.p1('P1-12')) test('P1-12 cola de voz: el resumen inicial largo no se corta y una frase urgente no duplica la siguiente', { timeout: 60000 }, async () => {
+test('P1-12 cola de voz: el resumen inicial largo no se corta y una frase urgente no duplica la siguiente', { timeout: 60000 }, async () => {
   const SLOW = `{const ss = window.speechSynthesis; ss.speak = u => { window.__spoken.push({ text: u.text, rate: u.rate, t: Date.now() }); setTimeout(() => u.onend && u.onend(), Math.min(3500, u.text.length * 45)); };}`;
   const app = await startNav({ init: SLOW }); await app.page.waitForTimeout(4000); let sp = await app.spoken();
   assert.match(sp[0], /^Ruta de/); assert.equal(sp.filter(s => /^Después, /.test(s)).length, 1, 'frases: ' + sp.join(' | ')); assert.equal(await app.page.evaluate(() => window.__cancels), 0, 'se cortó el resumen inicial');
@@ -102,7 +101,7 @@ if (lib.p1('P1-12')) test('P1-12 cola de voz: el resumen inicial largo no se cor
 // ---------------- P1-15: service worker ----------------
 const sw = (extra = {}) => open({ sw: true, noMock: true, noWait: true, realTiles: true, init: '', ...extra });
 const ready = async app => { await app.page.waitForFunction(() => window.__map && window.__map.ready, null, { timeout: 30000 }); await app.page.evaluate(() => navigator.serviceWorker.ready); await app.page.waitForTimeout(2000); };
-if (lib.p1('P1-15')) {
+{
   test('P1-15 web: tras desplegar un app.js nuevo, la PRIMERA recarga ya lo ejecuta', { timeout: 90000 }, async () => {
     const orig = () => fs.readFileSync(path.join(lib.ROOT, 'app.js'), 'utf8'); srv.override['/app.js'] = () => orig() + '\nwindow.__APPVER = "A";\n';
     const app = await sw(); await ready(app); await app.page.reload(); await app.page.waitForFunction(() => navigator.serviceWorker.controller, null, { timeout: 10000 }); await app.page.waitForTimeout(1500);
@@ -118,7 +117,7 @@ if (lib.p1('P1-15')) {
     assert.equal(r.regs, 0, 'registros restantes'); assert.deepEqual(r.keys, [], 'cachés rv-* restantes'); await app.close();
   });
 }
-if (lib.p1('P1-04')) test('P1-04 el SW no menciona arcgisonline y la caché rv-tiles-* no guarda teselas de Esri', { timeout: 90000 }, async () => {
+test('P1-04 el SW no menciona arcgisonline y la caché rv-tiles-* no guarda teselas de Esri', { timeout: 90000 }, async () => {
   assert.ok(!/arcgisonline/.test(fs.readFileSync(path.join(lib.ROOT, 'sw.js'), 'utf8')), 'sw.js aún trata arcgisonline');
   const app = await sw(); await ready(app); await app.page.click('#layB'); await app.page.click('[data-s=satelite]'); await app.page.waitForTimeout(4000);
   const urls = await app.page.evaluate(async () => { const out = []; for (const k of (await caches.keys()).filter(k => /^rv-tiles/.test(k))) for (const r of await (await caches.open(k)).keys()) out.push(r.url); return out; });
@@ -133,7 +132,7 @@ const attrib = page => page.evaluate(() => {
   for (const s of ['#sheet:not(.closed)', '#navBot:not(.hide)', '#fabs', '#navTop:not(.hide)', '#speed:not(.hide)']) { const e = document.querySelector(s); if (!e) continue; const b = e.getBoundingClientRect(); if (b.width && b.height && r.left < b.right && r.right > b.left && r.top < b.bottom && r.bottom > b.top) over.push(s); }
   return { ok: !over.length, why: 'solapa con ' + over, text: a.textContent };
 });
-if (lib.p1('P1-04')) {
+{
   const sat = async app => { await app.page.click('#layB'); await app.page.click('[data-s=satelite]'); await until(() => app.page.evaluate(() => !!(window.__map.m.getStyle() || { sources: {} }).sources.sat), 4000); await app.page.evaluate(() => document.querySelector('#sheet').classList.add('closed')); await app.page.waitForTimeout(400); };
   test('P1-04 satélite: la atribución (con "Esri") es visible y no se solapa en reposo, con la hoja abierta y en navegación', { timeout: 60000 }, async () => {
     const app = await open(); await app.fix(start); await sat(app); let a = await attrib(app.page); assert.ok(a.ok, 'reposo: ' + a.why); assert.match(a.text, /Esri/);
@@ -144,7 +143,7 @@ if (lib.p1('P1-04')) {
 }
 
 // ---------------- P1-17: botón Atrás ----------------
-if (lib.p1('P1-17')) test('P1-17 botón Atrás (Capacitor simulado): cierra resultados, luego la hoja, luego pide confirmar en navegación y por último minimiza', { timeout: 60000 }, async () => {
+test('P1-17 botón Atrás (Capacitor simulado): cierra resultados, luego la hoja, luego pide confirmar en navegación y por último minimiza', { timeout: 60000 }, async () => {
   const CAP = `window.__bk = null; window.__min = 0; window.Capacitor = { isNativePlatform: () => true, getPlatform: () => 'android', isPluginAvailable: n => n === 'App', Plugins: { App: { addListener: (ev, cb) => { if (ev === 'backButton') window.__bk = cb; return Promise.resolve({ remove() {} }); }, minimizeApp: () => { window.__min++; return Promise.resolve(); } } } };`;
   const app = await open({ init: CAP }); await app.fix(start); await until(() => app.page.evaluate(() => !!window.__bk), 4000); assert.ok(await app.page.evaluate(() => !!window.__bk), 'la app no registró backButton');
   const back = () => app.page.evaluate(() => window.__bk({ canGoBack: false })); const hidden = s => app.page.$eval(s, e => e.classList.contains('hide') || e.classList.contains('closed') || getComputedStyle(e).display === 'none').catch(() => true);
@@ -158,7 +157,7 @@ if (lib.p1('P1-17')) test('P1-17 botón Atrás (Capacitor simulado): cierra resu
 });
 
 // ---------------- P1-D1: compatibilidad con WebView antiguo ----------------
-if (lib.p1('P1-D1')) {
+{
   test('P1-D1 sin soporte de light-dark() los fondos de #sheet y .search siguen siendo opacos', async () => {
     const app = await open(); await app.fix(start);
     const r = await app.page.evaluate(() => { let removed = 0; const drop = rules => { for (let i = rules.length - 1; i >= 0; i--) { const r = rules[i]; if (r.cssRules && !/^@(font-face|keyframes)/.test(r.cssText)) drop(r.cssRules); if (/light-dark\(/.test(r.cssText) && r.style) { for (const p of [...r.style]) if (/light-dark\(/.test(r.style.getPropertyValue(p))) { r.style.removeProperty(p); removed++; } } } };

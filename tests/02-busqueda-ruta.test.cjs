@@ -9,27 +9,8 @@ after(async () => { await browser.close(); await srv.close(); });
 const open = (o = {}) => lib.openApp(browser, srv.url, o);
 
 const SUG_EMPTY = { type: 'FeatureCollection', features: [] };
-if (!lib.p1('P1-01')) {
-test('buscar: escribir rápido envía UNA sola petición a Nominatim (debounce) y respeta 1 petición/s', async () => {
-  const app = await open(); await app.fix();
-  await app.page.click('#q'); await app.page.keyboard.type('Atocha', { delay: 120 });
-  await app.page.waitForTimeout(1500);
-  assert.equal(app.log.nominatim.length, 1, 'peticiones: ' + app.log.nominatim.map(x => x.url).join(' | '));
-  assert.match(app.log.nominatim[0].url, /accept-language=es/); assert.match(app.log.nominatim[0].url, /q=Atocha/);
-  await app.close();
-});
-
-test('buscar: menos de 3 letras no consulta la red; Enter consulta de inmediato', async () => {
-  const app = await open(); await app.fix();
-  await app.page.fill('#q', 'At'); await app.page.waitForTimeout(900);
-  assert.equal(app.log.nominatim.length, 0);
-  await app.page.fill('#q', 'Atocha'); await app.page.press('#q', 'Enter');
-  assert.ok(await until(() => app.log.nominatim.length >= 1, 1500));
-  await app.close();
-});
-} else {
 // P1-01: al escribir sale Photon (sin lang), Nominatim solo con Enter / fila "Buscar"
-test('buscar (P1-01): escribir rápido envía UNA sola petición a Photon (debounce), sin lang y 0 a Nominatim', async () => {
+test('buscar: escribir rápido envía UNA sola petición a Photon (debounce), sin lang y 0 a Nominatim', async () => {
   const app = await open(); await app.fix();
   await app.page.click('#q'); await app.page.keyboard.type('Atocha', { delay: 120 });
   await app.page.waitForTimeout(1500);
@@ -41,7 +22,7 @@ test('buscar (P1-01): escribir rápido envía UNA sola petición a Photon (debou
   await app.close();
 });
 
-test('buscar (P1-01): con "At" no hay red; Enter genera 1 petición a Nominatim y ninguna a Photon', async () => {
+test('buscar: con "At" no hay red; Enter genera 1 petición a Nominatim y ninguna a Photon', async () => {
   const app = await open(); await app.fix();
   await app.page.fill('#q', 'At'); await app.page.waitForTimeout(900);
   assert.equal(app.log.nominatim.length + app.log.photon.length, 0);
@@ -52,14 +33,13 @@ test('buscar (P1-01): con "At" no hay red; Enter genera 1 petición a Nominatim 
   await app.close();
 });
 
-test('buscar (P1-01): dos Enter seguidos dejan >= 1100 ms entre peticiones a Nominatim', { timeout: 20000 }, async () => {
+test('buscar: dos Enter seguidos dejan >= 1100 ms entre peticiones a Nominatim', { timeout: 20000 }, async () => {
   const app = await open(); await app.fix();
   await app.page.fill('#q', 'Atocha'); await app.page.press('#q', 'Enter'); await app.page.fill('#q', 'Atocha 43'); await app.page.press('#q', 'Enter');
   assert.ok(await until(() => app.log.nominatim.length >= 2, 6000), 'segunda petición: ' + app.log.nominatim.length);
   assert.ok(app.log.nominatim[1].t - app.log.nominatim[0].t >= 1050, 'separación ' + (app.log.nominatim[1].t - app.log.nominatim[0].t) + ' ms');
   await app.close();
 });
-}
 
 test('buscar: resultados ordenados por distancia con distancia visible; el botón X limpia', async () => {
   const app = await open(); await app.fix();
@@ -103,7 +83,6 @@ for (const [mode, label] of [['car', 'Coche'], ['bike', 'Bici'], ['foot', 'A pie
     assert.match(t, /Ruta recomendada/); assert.match(t, /\d+ (min|h)/); assert.match(t, /llegada \d\d:\d\d/); assert.match(t, /km|\d m/);
     const nLines = await app.page.evaluate(() => [...window.__map.lines.keys()].filter(k => window.__map.m.getLayer(k)).length);
     assert.ok(nLines >= 3, 'líneas de ruta dibujadas: ' + nLines); // trazo grabado (vacío) + borde + principal (+ alternativa)
-    if (!lib.p1('P1-02')) assert.equal(await app.page.locator('#tolls').count(), mode === 'car' ? 1 : 0, 'peajes solo en coche');
     await app.shot('02-ruta-' + mode); assert.deepEqual(app.realErrors(), []); await app.close();
   });
 }
@@ -118,17 +97,7 @@ test('alternativas: el coche muestra 2 rutas, se puede cambiar de ruta y la sele
   await app.close();
 });
 
-if (!lib.p1('P1-02')) test('evitar peajes: añade exclude=toll y, si el servidor lo rechaza, reintenta sin él', async () => {
-  const app = await open({ net: { routeBody: (m, b, u) => /exclude=toll/.test(u) ? { code: 'InvalidValue', message: 'x' } : b } }); await app.fix();
-  await lib.searchAndPick(app); await app.page.click('#pGo'); await app.page.waitForSelector('#tolls');
-  await app.page.locator('.chk:has(#tolls)').click();
-  await until(() => app.log.osrm.length >= 3, 4000);
-  const urls = app.log.osrm.map(x => x.url);
-  assert.ok(urls.some(u => /exclude=toll/.test(u)), 'pidió exclude=toll');
-  assert.ok(urls.at(-1) && !/exclude=toll/.test(urls.at(-1)), 'reintento sin peajes');
-  await app.page.waitForSelector('#go'); await app.close();
-});
-else test('sin "Evitar peajes" (P1-02): no hay #tolls/#sToll y ninguna URL de OSRM lleva exclude', async () => {
+test('sin "Evitar peajes": no hay #tolls/#sToll y ninguna URL de OSRM lleva exclude', async () => {
   const app = await open(); await app.fix(); await lib.searchAndPick(app); await app.page.click('#pGo'); await app.page.waitForSelector('#go');
   assert.equal(await app.page.locator('#tolls').count(), 0);
   await app.page.click('#menuB'); await app.page.waitForSelector('#sVoice'); assert.equal(await app.page.locator('#sToll').count(), 0);

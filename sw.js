@@ -2,8 +2,8 @@
    - La app (HTML, JS y CSS propios): red primero con 3 s de límite y la caché como respaldo, así una versión nueva se usa en la primera recarga.
    - Teselas de OpenFreeMap: caché primero. Las teselas de satélite (Esri) no pasan por aquí: sus condiciones no permiten guardarlas.
    Subir V en cada versión publicada. */
-const V = 'rv-app-10', T = 'rv-tiles-3', MAX = 4000;
-const SHELL = ['./', './index.html', './estilos.css', './app.js', './geo.js', './texto.js', './navcore.js', './red.js', './voz.js', './estado.js', './ui.js', './mapshim.js',
+const V = 'rv-app-11', T = 'rv-tiles-3', MAX = 4000;
+const SHELL = ['./', './index.html', './estilos.css', './app.js', './geo.js', './texto.js', './navcore.js', './red.js', './voz.js', './estado.js', './ui.js', './extras.js', './mapshim.js',
   './vendor/maplibre-gl.js', './vendor/maplibre-gl.css', './vendor/inter/inter-latin-wght-normal.woff2', './vendor/inter/inter-latin-ext-wght-normal.woff2',
   './manifest.webmanifest', './icon-192.png', './icon-512.png', './icon-maskable-192.png', './icon-maskable-512.png'];
 const TILE = /tiles\.openfreemap\.org\/(planet|natural_earth|fonts|sprites)/;

@@ -4,6 +4,7 @@ import { fmtDist, fmtVoice, fmtDur, fmtDurV, clock, lower, osmLink, SIGN_NAME, R
 import { prep, matchPosition, currentStep, voiceCue, signWindow, projectSigns, parseLimit, simPoint, acceptFix, retryDelay } from './navcore.js';
 import { overpass, getRoutes, searchPlaces, suggestPlaces, reverse } from './red.js';
 import { isNative, plugin, speak, esVoices, keepAwake, resumeAwake, shareText } from './voz.js';
+import { createRecorder, createReports } from './extras.js';
 import { LS, settings, saveSettings, places } from './estado.js';
 import * as ui from './ui.js';
 const { toast, isLand } = ui;
@@ -51,10 +52,13 @@ function set3D(on) {
   if (on && map.getZoom() < 15.5 && !nav) map.m.easeTo({ zoom: 16, pitch: 45, duration: 800 });
   ui.set3DBtn(on);
 }
-map.on('moveend', () => { const c = map.getCenter(); LS.set('view', [c.lat, c.lng]); LS.set('zoom', map.getZoom()); });
+/* última vista: como mucho una escritura cada 5 s y ninguna navegando */
+let viewT = null, viewAt = 0;
+const saveView = () => { viewT = null; viewAt = Date.now(); const c = map.getCenter(); LS.set('view', [c.lat, c.lng]); LS.set('zoom', map.getZoom()); };
+map.on('moveend', () => { if (nav || viewT) return; const w = 5000 - (Date.now() - viewAt); if (w <= 0) saveView(); else viewT = setTimeout(() => { if (!nav) saveView(); else viewT = null; }, w); });
 
-const routeLayer = L.layerGroup().addTo(map), pinLayer = L.layerGroup().addTo(map), repLayer = L.layerGroup().addTo(map), favLayer = L.layerGroup().addTo(map);
-let trackLine = L.polyline([], { color: '#ff4d3a', weight: 4, dashArray: '6 8' }).addTo(map);
+const routeLayer = L.layerGroup().addTo(map), pinLayer = L.layerGroup().addTo(map), favLayer = L.layerGroup().addTo(map);
+const recorder = createRecorder(map), rec = recorder.rec, reports = createReports(map);
 
 /* ---------- qué hay abierto (para el botón Atrás) ---------- */
 let resOpen = false, sheetOpen = false;
@@ -63,7 +67,16 @@ const closeSheet = () => { sheetOpen = false; ui.closeSheet(); };
 const sheet = () => { sheetOpen = true; return ui; }; // sheet().renderX(...) abre la hoja
 
 /* ---------- posición ---------- */
-let me = null, last = null, meMk = null, accC = null, follow = true, watchId = null, firstFix = true, geoDenied = false;
+let me = null, last = null, meMk = null, accC = null, follow = true, watchId = null, firstFix = true, justFixed = false, geoDenied = false;
+let shown = null, hx = null, hy = null, hdg = null; // shown: posición ajustada a la ruta; hdg: rumbo suavizado (media circular) para girar el mapa
+function smoothHeading(p) {
+  if (p.heading == null || isNaN(p.heading) || (p.speed || 0) < 1) return;
+  const r = p.heading * Math.PI / 180;
+  if (hx == null) { hx = Math.cos(r); hy = Math.sin(r); } else { hx = 0.7 * hx + 0.3 * Math.cos(r); hy = 0.7 * hy + 0.3 * Math.sin(r); }
+  hdg = (Math.atan2(hy, hx) * 180 / Math.PI + 360) % 360;
+}
+/* zoom en navegación: coche de 17 (parado) a 15 (120 km/h); bici y a pie 18 */
+const navZoom = () => nav.mode !== 'car' ? 18 : 17 - 2 * Math.min(1, Math.max(0, (me && me.speed || 0) * 3.6) / 120);
 function onPos(p) {
   const c = p.coords;
   const cur = { lat: c.latitude, lng: c.longitude, acc: c.accuracy || 0, t: p.timestamp || Date.now(), speed: c.speed, heading: c.heading };
@@ -77,13 +90,17 @@ function onPos(p) {
     accC = L.circle([me.lat, me.lng], { radius: me.acc, color: '#1f6bff', weight: 1, fillOpacity: .08, interactive: false }).addTo(map);
   } else { meMk.setLatLng([me.lat, me.lng]); accC.setLatLng([me.lat, me.lng]).setRadius(me.acc); }
   drawArrow();
-  if (firstFix) { firstFix = false; map.m.jumpTo({ center: [me.lng, me.lat], zoom: 16, pitch: settings.d3 ? 45 : 0 }); }
-  else if (follow) followView(nav ? (nav.mode === 'car' ? 17 : 18) : map.getZoom());
+  if (firstFix) { firstFix = false; justFixed = true; map.m.jumpTo({ center: [me.lng, me.lat], zoom: 16, pitch: settings.d3 ? 45 : 0 }); }
+  if (f.feed) smoothHeading(me);
+  shown = null;
+  const wasNav = nav;
+  if (f.feed && nav) navUpdate(); // puede ajustar la flecha a la ruta (shown) o terminar la navegación
+  if (follow && !justFixed && !(wasNav && !nav)) followView(nav ? navZoom() : map.getZoom());
+  justFixed = false;
   if (!f.feed) return;
   updateSpeed();
-  if (rec.on) addTrackPoint();
-  if (nav) navUpdate();
-  checkReports();
+  if (rec.on) recorder.add(me);
+  reports.check(me, toast);
 }
 /* gira la flecha de tu posición (elemento del marcador del mapa) */
 function drawArrow() {
@@ -95,9 +112,10 @@ map.on('rotate', drawArrow);
 function followView(z) {
   if (!me) return;
   const H = map.m.getContainer().clientHeight;
-  const o = { center: [me.lng, me.lat], zoom: z, duration: 950, easing: t => t,
+  const at = (nav && shown) || me;
+  const o = { center: [at.lng, at.lat], zoom: z, duration: 950, easing: t => t,
     padding: nav ? (isLand() ? { left: 310, top: H * 0.3, right: 0, bottom: 0 } : { top: H * 0.42, bottom: 0, left: 0, right: 0 }) : { top: 0, bottom: 0, left: 0, right: 0 } };
-  if (nav) { o.pitch = settings.d3 ? 55 : 0; if (me.heading != null && (me.speed || 0) > 0.8) o.bearing = me.heading; }
+  if (nav) { o.pitch = settings.d3 ? 55 : 0; if (hdg != null && (me.speed || 0) > 0.8) o.bearing = hdg; }
   map.m.easeTo(o);
 }
 let permWatched = false;
@@ -119,7 +137,7 @@ function startWatch() {
   watchId = navigator.geolocation.watchPosition(p => { if (!sim) onPos(p); }, onPosErr, { enableHighAccuracy: true, maximumAge: 1000, timeout: 20000 });
 }
 map.on('dragstart', () => { if (me) { follow = false; ui.showRecenter(true); } });
-function recenter() { follow = true; ui.showRecenter(false); if (me) followView(nav ? 17 : Math.max(map.getZoom(), 16)); else startWatch(); }
+function recenter() { follow = true; ui.showRecenter(false); if (me) followView(nav ? navZoom() : Math.max(map.getZoom(), 16)); else startWatch(); }
 
 /* ---------- velocidad y límite ---------- */
 let limit = null, limAt = null, limBusy = false, overSaid = 0;
@@ -158,11 +176,12 @@ let sTimer, sCtl;
 const sugCache = new Map();
 function distTo(p) { return me ? fmtDist(hav(me, p)) : ''; }
 /* filas del buscador: { ico, name, sub, p } → la interfaz recibe solo datos de presentación. `q`: texto para la fila «Buscar» */
+let lastRes = null; // últimos resultados (no los guardados), para volver a mostrarlos al tocar el buscador
 function showRows(rows, q) {
   resOpen = true;
   ui.renderRows(rows.map(r => ({ ico: r.ico, name: r.name, sub: r.sub, distText: r.p ? distTo(r.p) : '', hasPlace: !!r.p })), {
     onGo: i => { const r = rows[i]; closeResults(); addRecent(r.p); goNow(r.p); },
-    onPick: i => { const r = rows[i]; if (!r.p) { toast(r.sub); return; } closeResults(); showPlace(r.p); },
+    onPick: i => { const r = rows[i]; if (!r.p) return; closeResults(); showPlace(r.p); }, // las filas sin lugar no hacen nada
     searchRow: q ? { text: q, onSearch: () => search(q) } : undefined
   });
 }
@@ -173,7 +192,7 @@ function savedRows() {
   rows.push({ ico: 'work', name: 'Trabajo', sub: work ? work.addr || 'Guardado' : 'Toca un lugar y guárdalo como Trabajo', p: work });
   pl.filter(p => p.kind === 'parking').forEach(p => rows.push({ ico: 'car', name: 'Mi coche', sub: 'Aparcado ' + new Date(p.t).toLocaleString('es-ES', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }), p }));
   pl.filter(p => p.kind === 'fav').forEach(p => rows.push({ ico: 'star', name: p.name, sub: p.addr || '', p }));
-  LS.get('recent', []).forEach(p => rows.push({ ico: 'clock', name: p.name, sub: p.addr || '', p }));
+  LS.get('recent', []).filter(p => p && isFinite(p.lat) && isFinite(p.lng)).forEach(p => rows.push({ ico: 'clock', name: p.name, sub: p.addr || '', p }));
   return rows;
 }
 function searchError(e) {
@@ -189,7 +208,8 @@ async function suggest(v) {
     let found = sugCache.get(key);
     if (!found) { found = await suggestPlaces(v, c, ctl.signal); sugCache.set(key, found); if (sugCache.size > 50) sugCache.delete(sugCache.keys().next().value); }
     if (ctl !== sCtl) return;
-    showRows(byDistance(found.map(p => ({ ico: 'pin', name: p.name, sub: p.addr, p }))), v);
+    const rows = byDistance(found.map(p => ({ ico: 'pin', name: p.name, sub: p.addr, p })));
+    lastRes = { v, rows, q: v }; showRows(rows, v);
   } catch (e) { if (ctl === sCtl) searchError(e); }
 }
 /* búsqueda completa (Nominatim, por su cola de 1 petición/s) */
@@ -199,9 +219,11 @@ async function search(v) {
   if (sCtl) sCtl.abort(); const ctl = sCtl = new AbortController();
   const c = me || map.getCenter();
   try {
-    const found = await searchPlaces(v, c, ctl.signal);
+    let found = await searchPlaces(v, c, ctl.signal, { bounded: !!me }); // con posición: primero solo en la zona
+    if (!found.length && me && ctl === sCtl) found = await searchPlaces(v, c, ctl.signal);
     if (ctl !== sCtl) return;
-    showRows(byDistance(found.map(p => ({ ico: 'pin', name: p.name, sub: p.addr, p }))));
+    const rows = byDistance(found.map(p => ({ ico: 'pin', name: p.name, sub: p.addr, p })));
+    lastRes = { v, rows }; showRows(rows);
   } catch (e) { if (ctl === sCtl) searchError(e); }
 }
 /* accesos rápidos y búsqueda por categoría cerca de ti (los iconos están en ui.js, en el mismo orden) */
@@ -241,7 +263,7 @@ async function nearby([name, sel]) {
 let place = null;
 function clearPreview() { if (!nav) { pinLayer.clearLayers(); routeLayer.clearLayers(); place = null; } }
 function addRecent(p) {
-  const r = LS.get('recent', []).filter(x => hav(x, p) > 30); r.unshift({ lat: p.lat, lng: p.lng, name: p.name, addr: p.addr });
+  const r = LS.get('recent', []).filter(x => x && isFinite(x.lat) && hav(x, p) > 30); r.unshift({ lat: p.lat, lng: p.lng, name: p.name, addr: p.addr });
   LS.set('recent', r.slice(0, 8));
 }
 function showPlace(p) {
@@ -249,7 +271,7 @@ function showPlace(p) {
   L.marker([p.lat, p.lng], { icon: L.divIcon({ className: '', html: ui.markerHtml('pin'), iconSize: [34, 34], iconAnchor: [17, 34] }) }).addTo(pinLayer);
   map.setView([p.lat, p.lng], Math.max(map.getZoom(), 15)); follow = false;
   addRecent(p);
-  const save = kind => { let pl = places(); if (kind !== 'fav') pl = pl.filter(x => x.kind !== kind); pl.push({ ...p, kind, id: Date.now() }); LS.set('places', pl); drawFavs(); toast(kind === 'home' ? 'Guardado como Casa' : kind === 'work' ? 'Guardado como Trabajo' : 'Guardado en favoritos'); };
+  const save = kind => { let pl = places(); if (kind === 'fav' && pl.some(x => x.kind === 'fav' && hav(x, p) < 30)) { toast('Ya está en favoritos'); return; } if (kind !== 'fav') pl = pl.filter(x => x.kind !== kind); pl.push({ ...p, kind, id: Date.now() }); LS.set('places', pl); drawFavs(); toast(kind === 'home' ? 'Guardado como Casa' : kind === 'work' ? 'Guardado como Trabajo' : 'Guardado en favoritos'); };
   sheet().renderPlace(p, { distText: me ? distTo(p) : null }, {
     onRoutes: () => planRoute(p),
     onNow: () => goNow(p),
@@ -354,6 +376,8 @@ function drawNav() {
 }
 function startNav(route, dest, mode, simulate) {
   nav = Object.assign(prep(route), { dest, mode, start: Date.now(), reFail: 0, reSeq: 0 });
+  reports.resetAlerts(); shown = null;
+  ui.renderSpeed({ show: true, kmh: me ? Math.max(0, Math.round((me.speed || 0) * 3.6)) : 0, limit, over: false });
   closeSheet(); drawNav();
   ui.showNav(true);
   follow = true; ui.showRecenter(false); ui.liftUi(true); ui.setVoiceBtn(settings.voice);
@@ -362,7 +386,7 @@ function startNav(route, dest, mode, simulate) {
   speak(`Ruta de ${fmtVoice(nav.total)}, ${/^\d/.test(dur) ? 'unos ' : ''}${dur}. ` + nav.steps[0].text + '.', true);
   if (nav.steps[1]) speak('Después, ' + lower(nav.steps[1].text));
   fetchSigns(0);
-  nav.said[0] = [1e9]; if (nav.steps[1]) nav.said[1] = [1e9];
+  nav.said[0] = [1e9]; // la salida ya se dijo en el resumen; el primer giro conserva sus avisos
   if (simulate) startSim(); else startWatch();
   if (me) navUpdate();
 }
@@ -394,8 +418,12 @@ async function reroute() {
 function navUpdate() {
   const N = nav; if (!N || !me) return;
   const sp = me.speed || 0; N.v = N.v == null || N.v < 2 ? sp : 0.3 * sp + 0.7 * N.v; // velocidad suavizada para los avisos de voz
-  const { d, done, left } = matchPosition(N, me);
+  const { d, done, left, i, t } = matchPosition(N, me);
   const tol = Math.max(40, me.acc * 1.2);
+  if (d <= tol && meMk) { // en ruta, la flecha se dibuja sobre la ruta
+    const a = N.c[i], b = N.c[i + 1] || a; shown = { lat: a.lat + (b.lat - a.lat) * t, lng: a.lng + (b.lng - a.lng) * t };
+    meMk.setLatLng([shown.lat, shown.lng]);
+  }
   if ((left < 25 && d <= tol) || hav(me, N.dest) < 20) return arrive();
   if (d > tol) {
     const wait = N.reFail ? retryDelay(N.reFail) * 1000 : 8000;
@@ -483,61 +511,12 @@ function startSim() {
   toast('Simulación: el GPS recorre la ruta solo');
 }
 
-/* ---------- avisos tipo comunidad (el aspecto está en ui.REP_VIS) ---------- */
-/* 1 = el aviso no caduca (radar); 0 = caduca a las 3 horas */
-const REP = { police: 0, camera: 1, accident: 0, works: 0, jam: 0, hazard: 0 };
-const reps = () => LS.get('reports', []).filter(r => Object.hasOwn(REP, r.type) && (REP[r.type] || Date.now() - r.t < 3 * 3600e3));
-function drawReps() {
-  repLayer.clearLayers();
-  reps().forEach(r => {
-    L.marker([r.lat, r.lng], { icon: L.divIcon({ className: '', html: ui.markerHtml('report', r.type), iconSize: [34, 34] }) })
-      .bindPopup(ui.reportPopupHtml(r))
-      .addTo(repLayer);
-  });
-}
-map.on('popupopen', e => { const b = e.popup.getElement().querySelector('[data-del]'); if (b) b.onclick = () => { LS.set('reports', reps().filter(r => String(r.id) !== b.dataset.del)); map.closePopup(); drawReps(); }; });
+/* ---------- avisos tipo comunidad (extras.js) ---------- */
 function reportGrid() {
   sheet().renderReportGrid({ onPick: k => {
-    const c = me || map.getCenter();
-    const all = reps(); all.push({ id: Date.now(), type: k, lat: c.lat, lng: c.lng, t: Date.now() }); LS.set('reports', all);
-    drawReps(); closeSheet(); toast(REP_NAME[k] + ' marcado' + (me ? '' : ' en el centro del mapa'));
+    reports.add(k, me || map.getCenter());
+    closeSheet(); toast(REP_NAME[k] + ' marcado' + (me ? '' : ' en el centro del mapa'));
   } });
-}
-const alerted = new Set();
-function checkReports() {
-  if (!me || (me.speed || 0) < 3) return;
-  reps().forEach(r => {
-    const d = hav(me, r); if (d > 500 || alerted.has(r.id)) return;
-    if (me.heading != null) { if (angDiff(bearing(me, r), me.heading) > 60) return; }
-    alerted.add(r.id); const n = REP_NAME[r.type];
-    speak(`Atención, ${n.toLowerCase()} a ${fmtVoice(d)}`); toast(n + ' a ' + fmtDist(d), 4000);
-  });
-}
-
-/* ---------- grabación de ruta (GPX) ---------- */
-const rec = Object.assign({ on: false, pts: [] }, LS.get('rec', {}));
-trackLine.setLatLngs(rec.pts.map(p => [p.lat, p.lng]));
-function addTrackPoint() {
-  const l = rec.pts[rec.pts.length - 1];
-  if (l && hav(l, me) < 8) return;
-  rec.pts.push({ lat: +me.lat.toFixed(6), lng: +me.lng.toFixed(6), t: me.t }); trackLine.addLatLng([me.lat, me.lng]);
-  if (rec.pts.length % 5 === 0) LS.set('rec', rec);
-}
-const trackLen = () => rec.pts.reduce((s, p, i) => i ? s + hav(rec.pts[i - 1], p) : 0, 0);
-async function exportGPX() {
-  if (rec.pts.length < 2) { toast('La grabación está vacía'); return; }
-  const xml = `<?xml version="1.0" encoding="UTF-8"?>\n<gpx version="1.1" creator="RutaViva" xmlns="http://www.topografix.com/GPX/1/1"><trk><name>RutaViva ${new Date(rec.pts[0].t).toLocaleDateString('es-ES')}</name><trkseg>${rec.pts.map(p => `<trkpt lat="${p.lat}" lon="${p.lng}"><time>${new Date(p.t).toISOString()}</time></trkpt>`).join('')}</trkseg></trk></gpx>`;
-  const name = 'ruta-' + new Date().toISOString().slice(0, 16).replace(/[:T]/g, '-') + '.gpx';
-  try {
-    const fs = plugin('Filesystem'), sh = plugin('Share');
-    if (isNative && fs && sh) {
-      const w = await fs.writeFile({ path: name, data: xml, directory: 'CACHE', encoding: 'utf8' });
-      await sh.share({ title: name, files: [w.uri] }); return;
-    }
-    const f = new File([xml], name, { type: 'application/gpx+xml' });
-    if (navigator.canShare && navigator.canShare({ files: [f] })) { await navigator.share({ files: [f], title: name }); return; }
-    const a = document.createElement('a'); a.href = URL.createObjectURL(f); a.download = name; document.body.appendChild(a); a.click(); a.remove();
-  } catch (e) { if (!e || e.name !== 'AbortError') toast('No se pudo exportar'); }
 }
 
 /* ---------- menú y capas ---------- */
@@ -547,7 +526,7 @@ function menu() {
   const pl = places().filter(p => p.kind !== 'parking');
   sheet().renderMenu({
     hasParking: !!pk,
-    rec: { on: rec.on, lenText: rec.pts.length ? fmtDist(trackLen()) : null, hasPts: !!rec.pts.length },
+    rec: { on: rec.on, lenText: rec.pts.length ? fmtDist(recorder.length()) : null, hasPts: !!rec.pts.length },
     places: pl.map(p => ({ kind: p.kind, name: p.name, addr: p.addr })),
     voice: { on: settings.voice, names: vs.length > 1 && !plugin('TextToSpeech') ? vs.map(v => v.name) : null, sel: settings.voiceName, rate: settings.rate },
     signs: settings.signs, limitVoice: settings.limitVoice, tolls: false
@@ -560,16 +539,16 @@ function menu() {
       drawFavs(); toast('Aparcamiento guardado'); menu();
     },
     onCar: () => planRoute(pk, 'foot'),
-    onRec: () => { rec.on = !rec.on; if (rec.on) startWatch(); LS.set('rec', rec); toast(rec.on ? 'Grabando recorrido' : 'Grabación parada'); menu(); },
-    onGpx: () => exportGPX(),
-    onClearRec: () => { rec.pts = []; rec.on = false; LS.set('rec', rec); trackLine.setLatLngs([]); menu(); },
+    onRec: () => { if (recorder.toggle()) startWatch(); toast(rec.on ? 'Grabando recorrido' : 'Grabación parada'); menu(); },
+    onGpx: () => recorder.exportGPX(toast),
+    onClearRec: () => { recorder.clear(); menu(); },
     onVoice: b => { settings.voice = b; saveSettings(); if (settings.voice) speak('Guía por voz activada'); },
     onVoiceName: n => { settings.voiceName = n; saveSettings(); speak('Hola, esta es mi voz', true); },
     onRate: r => { settings.rate = r; saveSettings(); speak('En 300 metros, gira a la derecha', true); },
     onTestVoice: () => speak('En 300 metros, en la rotonda, toma la segunda salida. Semáforo a 150 metros.', true),
     onLimitVoice: b => { settings.limitVoice = b; saveSettings(); },
     onSign: (k, b) => { settings.signs[k] = b; saveSettings(); if (nav) nav.signsDirty = true; },
-    onClearReports: () => { LS.set('reports', []); drawReps(); toast('Avisos borrados'); }
+    onClearReports: () => { reports.clear(); toast('Avisos borrados'); }
   });
 }
 function layers() {
@@ -603,7 +582,7 @@ ui.bindStatic({
   onLayers: () => layers(),
   onReport: () => reportGrid(),
   on3D: () => { set3D(!settings.d3); toast(settings.d3 ? 'Edificios en 3D activados' : 'Mapa en 2D'); },
-  onSearchFocus: v => { if (!v) showRows(savedRows()); },
+  onSearchFocus: v => { if (!v) showRows(savedRows()); else if (lastRes && lastRes.v === v) showRows(lastRes.rows, lastRes.q); else if (v.length >= 3) suggest(v); },
   onSearchInput: v => {
     clearTimeout(sTimer);
     if (v.length < 3) { if (sCtl) sCtl.abort(); showRows(savedRows()); return; }
@@ -615,7 +594,7 @@ ui.bindStatic({
   onSearchClear: () => showRows(savedRows()),
   onSheetSwipe: () => { sheetOpen = false; clearPreview(); }
 });
-drawFavs(); drawReps(); ui.liftUi(false);
+drawFavs(); reports.draw(); ui.liftUi(false);
 ui.set3DBtn(!!settings.d3);
 /* vista de demostración para las capturas automáticas: index.html#demo3d o #demoland */
 map.m.on('error', e => console.log('RVMAPERR ' + (e.error && e.error.message || e.error || '') + ' ' + (e.sourceId || '')));
@@ -637,5 +616,15 @@ if ('serviceWorker' in navigator) {
       .then(() => window.caches && caches.keys().then(ks => Promise.all(ks.filter(k => /^rv-/.test(k)).map(k => caches.delete(k))))).catch(() => {});
   } else if (/^https?:/.test(location.protocol)) navigator.serviceWorker.register('sw.js').catch(() => {});
 }
-document.addEventListener('visibilitychange', () => resumeAwake(document.visibilityState === 'visible'));
+/* al ocultar la página: se guarda la grabación y, si no se navega ni se graba, se apaga el GPS; al volver se enciende */
+let watchPaused = false;
+document.addEventListener('visibilitychange', () => {
+  const visible = document.visibilityState === 'visible';
+  resumeAwake(visible);
+  if (!visible) {
+    recorder.flush();
+    if (!nav && !rec.on && watchId != null) { navigator.geolocation.clearWatch(watchId); watchId = null; watchPaused = true; }
+  } else if (watchPaused) { watchPaused = false; startWatch(); }
+});
+window.addEventListener('pagehide', () => recorder.flush());
 window.addEventListener('resize', () => { ui.liftUi(); map.invalidateSize(); if (follow && me) followView(map.getZoom()); });

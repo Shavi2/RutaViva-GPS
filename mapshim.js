@@ -17,7 +17,7 @@
       const ll = e => ({ latlng: { lat: e.lngLat.lat, lng: e.lngLat.lng } });
       m.on('style.load', () => { this.ready = true; this.lines.forEach(l => l._add()); this.fire('styleload'); });
       m.on('moveend', () => this.fire('moveend'));
-      ['dragstart', 'rotatestart', 'pitchstart'].forEach(t => m.on(t, e => { if (e.originalEvent) this.fire('dragstart'); }));
+      ['dragstart', 'rotatestart', 'pitchstart', 'zoomstart'].forEach(t => m.on(t, e => { if (e.originalEvent) this.fire('dragstart'); })); // gestos del usuario (también pellizcar) pausan el seguimiento
       m.on('click', e => this.fire('click', ll(e)));
       m.on('contextmenu', e => this.fire('contextmenu', ll(e)));
       m.on('rotate', () => this.fire('rotate'));
@@ -79,7 +79,7 @@
         const w = o.weight || 4, paint = { 'line-color': o.color || '#2563ff', 'line-width': w, 'line-opacity': o.opacity ?? 1 };
         if (o.dashArray) paint['line-dasharray'] = o.dashArray.split(' ').map(n => +n / w);
         m.addLayer({ id: this.id, type: 'line', source: this.id, layout: { 'line-join': 'round', 'line-cap': o.dashArray ? 'butt' : 'round' }, paint });
-        if (this._h.click && !this._clk) { this._clk = true; m.on('click', this.id, e => { e.preventDefault && e.preventDefault(); this.fire('click'); }); }
+        if (this._h.click && !this._clk) { this._clk = e => { e.preventDefault && e.preventDefault(); this.fire('click'); }; m.on('click', this.id, this._clk); }
       } catch (e) { console.error(e); }
     }
     _upd() { const s = this.map && this.map.m.getSource(this.id); if (s) s.setData(this._geo()); }
@@ -92,13 +92,38 @@
     }
     remove() {
       const m = this.map && this.map.m; if (!m) return;
-      try { if (m.getLayer(this.id)) m.removeLayer(this.id); if (m.getSource(this.id)) m.removeSource(this.id); } catch {}
+      try { if (this._clk) { m.off('click', this.id, this._clk); this._clk = null; } if (m.getLayer(this.id)) m.removeLayer(this.id); if (m.getSource(this.id)) m.removeSource(this.id); } catch {}
       this.map.lines.delete(this.id);
     }
   }
-  const dummy = { addTo() { return this; }, setLatLng() { return this; }, setRadius() { return this; }, remove() {} };
+  /* círculo real (polígono de 48 lados), p. ej. la precisión del GPS */
+  class Circle {
+    constructor(ll, o) { this.ll = LL(ll); this.o = o || {}; this.r = this.o.radius || 0; this.id = 'rvc' + (++uid); }
+    addTo(t) { this.map = target(this, t); this.map.lines.set(this.id, this); if (this.map.ready) this._add(); return this; }
+    _geo() {
+      const { lat, lng } = this.ll, k = Math.cos(lat * Math.PI / 180) || 1e-6, ring = [];
+      for (let i = 0; i <= 48; i++) { const a = i / 48 * 2 * Math.PI; ring.push([lng + Math.sin(a) * this.r / (111320 * k), lat + Math.cos(a) * this.r / 111320]); }
+      return { type: 'Feature', properties: {}, geometry: { type: 'Polygon', coordinates: [ring] } };
+    }
+    _add() {
+      const m = this.map.m, o = this.o; if (m.getSource(this.id)) return;
+      try {
+        m.addSource(this.id, { type: 'geojson', data: this._geo() });
+        m.addLayer({ id: this.id, type: 'fill', source: this.id, paint: { 'fill-color': o.color || '#2563ff', 'fill-opacity': o.fillOpacity ?? .2 } });
+        m.addLayer({ id: this.id + 'b', type: 'line', source: this.id, paint: { 'line-color': o.color || '#2563ff', 'line-width': o.weight ?? 1 } });
+      } catch (e) { console.error(e); }
+    }
+    _upd() { const s = this.map && this.map.m.getSource(this.id); if (s) s.setData(this._geo()); }
+    setLatLng(ll) { this.ll = LL(ll); this._upd(); return this; }
+    setRadius(r) { this.r = r || 0; this._upd(); return this; }
+    remove() {
+      const m = this.map && this.map.m; if (!m) return;
+      try { for (const id of [this.id + 'b', this.id]) if (m.getLayer(id)) m.removeLayer(id); if (m.getSource(this.id)) m.removeSource(this.id); } catch {}
+      this.map.lines.delete(this.id);
+    }
+  }
   window.L = {
     map: (id, o) => new MapW(id, o), layerGroup: () => new Group(), marker: (a, o) => new Mk(a, o),
-    divIcon: o => o, polyline: (a, o) => new Pl(a, o), circle: () => Object.create(dummy)
+    divIcon: o => o, polyline: (a, o) => new Pl(a, o), circle: (a, o) => new Circle(a, o)
   };
 })();

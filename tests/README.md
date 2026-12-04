@@ -20,7 +20,6 @@ Variables de entorno:
 | `RV_SHOTS=/ruta` | Carpeta de capturas (por defecto la carpeta `qa-rv` del scratchpad). |
 | `RV_REAL_TILES=1` | Usa teselas reales de OpenFreeMap en todos los tests (por defecto, estilo vacío rápido; los tests de demos, 3D y `07-capturas` ya usan mapa real). |
 | `RV_KNOWN=1` | Los tests `[BUG]` (fallos conocidos) pasan a "todo" y no ponen en rojo el resultado. Sin esto, fallan mientras el bug exista. |
-| `RV_P1=1` | Activa los cambios de e2e de la Fase 1 (MEJORAS.md §4): versiones nuevas de 02:11, 02:20, 02:86, 05:62, el XSS y el test en vivo de peajes/Photon, y los tests de `08-fase1.p1.cjs`. Acepta una lista por item: `RV_P1=P1-01,P1-05`. Sin la variable no cambia nada (línea base de la Fase 0). |
 | `RV_LIVE=1` | Activa 2 comprobaciones EN VIVO contra routing.openstreetmap.de (1 petición cada una). |
 
 ## Ficheros
@@ -45,5 +44,5 @@ Variables de entorno:
 ## Tests unitarios y e2e de la Fase 1
 
 - Unitarios: `node --test "tests/unit/*.test.js"` (o `npm test`). **Con Node 22 hay que usar el glob entre comillas**: `node --test tests/unit/` (directorio) falla con `Cannot find module`. Duración < 1 s, sin red. Los casos que dependen de un item de la Fase 1 aún sin fusionar llevan `{ todo: 'pendiente de P1-xx' }`: se ejecutan, se ven en el informe como `# TODO` y no rompen el resultado. Al fusionarse el item, quitar el `todo` del `describe` y de sus `test`.
-- e2e de la Fase 1, apagados por defecto (ver `RV_P1` arriba). `lib.p1('P1-xx')` decide si un cambio está activo. `08-fase1.p1.cjs` no coincide con `*.test.cjs`: `run.cjs` solo lo añade cuando hay `RV_P1`, así la línea base no cambia ni en el número de tests.
+- e2e de la Fase 1: `08-fase1.test.cjs` (ya integrado en `run.cjs`).
 - `lib.cjs`: mock de `photon.komoot.io` (fixture `fixtures/photon-search.json`, `log.photon`, opciones `net.suggestBody` / `net.suggestFail` = `true|'abort'|'500'|'error'|'html'`; responde 400 si la URL lleva `lang=`), `net.offline` corta también Nominatim y Photon, `srv.override['/app.js'] = () => texto` para los tests de service worker, y `app.net` se puede mutar a mitad de test (p. ej. `app.net.routeFail = 'abort'`).

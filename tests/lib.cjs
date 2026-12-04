@@ -15,7 +15,7 @@ const SHOTS = process.env.RV_SHOTS || '/tmp/claude-0/-home-user/a2cda8a8-d4a3-51
 const REAL_TILES = process.env.RV_REAL_TILES === '1';
 fs.mkdirSync(SHOTS, { recursive: true }); fs.mkdirSync(CACHE, { recursive: true });
 
-const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.png': 'image/png', '.webmanifest': 'application/manifest+json', '.json': 'application/json', '.css': 'text/css' };
+const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.png': 'image/png', '.webmanifest': 'application/manifest+json', '.json': 'application/json', '.woff2': 'font/woff2', '.css': 'text/css' };
 /** utilidad para los tests: espera hasta que fn() sea verdadera */
 const until = async (fn, ms = 8000, step = 100) => { const t0 = Date.now(); while (Date.now() - t0 < ms) { if (await fn()) return true; await new Promise(r => setTimeout(r, step)); } return false; };
 function startServer() {
@@ -30,14 +30,6 @@ function startServer() {
       fs.createReadStream(f).pipe(rsp);
     }).listen(0, '127.0.0.1', () => res({ url: 'http://127.0.0.1:' + srv.address().port, hits, override, close: () => new Promise(r => srv.close(r)) }));
   });
-}
-
-function ensureUnpkg() {
-  const files = { 'maplibre-gl.js': 'https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js', 'maplibre-gl.css': 'https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css' };
-  for (const [n, u] of Object.entries(files)) {
-    const f = path.join(CACHE, n);
-    if (!fs.existsSync(f) || fs.statSync(f).size < 1000) execFileSync('curl', ['-s', '-m', '60', '-o', f, u]);
-  }
 }
 
 /** GET con curl (respeta el proxy del entorno); uso: solo en pruebas EN VIVO */
@@ -103,7 +95,6 @@ const STUB_STYLE = col => ({ version: 8, glyphs: 'https://tiles.openfreemap.org/
  *      net: { routeFail, searchFail (Nominatim), suggestFail/suggestBody (Photon), overpassFail, offline, limit, noSigns, routeDelay }, sw (permitir service worker), realTiles
  */
 async function openApp(browser, base, opt = {}) {
-  ensureUnpkg();
   const ctxOpt = { viewport: opt.viewport || { width: 412, height: 860 }, deviceScaleFactor: 1, colorScheme: opt.scheme || 'light', serviceWorkers: opt.sw ? 'allow' : 'block', locale: 'es-ES', timezoneId: 'Europe/Madrid', hasTouch: !!opt.touch, isMobile: !!opt.mobile };
   if (opt.playwrightGeo) { ctxOpt.geolocation = opt.playwrightGeo; ctxOpt.permissions = ['geolocation']; }
   const ctx = await browser.newContext(ctxOpt);
@@ -117,11 +108,6 @@ async function openApp(browser, base, opt = {}) {
   if (opt.init) await ctx.addInitScript(opt.init);
 
   if (!opt.noMock) {
-    await ctx.route(/unpkg\.com\/maplibre-gl@4\.7\.1\/dist\/maplibre-gl\.(js|css)/, r => {
-      const js = /\.js/.test(r.request().url());
-      r.fulfill({ status: 200, contentType: js ? 'text/javascript' : 'text/css', body: fs.readFileSync(path.join(CACHE, js ? 'maplibre-gl.js' : 'maplibre-gl.css')) });
-    });
-    await ctx.route(/fonts\.(googleapis|gstatic)\.com/, r => r.fulfill({ status: 200, contentType: 'text/css', body: '' }));
     if (!realTiles) {
       await ctx.route(/tiles\.openfreemap\.org\/styles\//, r => r.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(STUB_STYLE(/dark/.test(r.request().url()) ? '#1b2026' : '#e6ebf0')) }));
       await ctx.route(/arcgisonline\.com/, r => r.fulfill({ status: 200, contentType: 'image/png', body: fs.readFileSync(path.join(ROOT, 'icon-192.png')) }));
@@ -214,21 +200,13 @@ async function launch() {
 /** abre buscador → escribe → resultados → clic */
 async function searchAndPick(app, text = 'Atocha') {
   await app.page.fill('#q', text);
-  const row = app.page.locator('#results .row[data-i]', { hasText: text }).first();
+  const esc = text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); // fila cuyo nombre es EXACTAMENTE `text` (Photon también devuelve "Atocha 43")
+  const row = app.page.locator('#results .row[data-i]').filter({ has: app.page.locator('b', { hasText: new RegExp('^' + esc + '$') }) }).first();
   await row.waitFor({ timeout: 8000 }); await row.click();
   await app.page.waitForSelector('#pGo');
 }
 
-/**
- * Interruptor de la Fase 1. `RV_P1=1` activa TODOS los cambios de e2e de la Fase 1; `RV_P1=P1-01,P1-05` solo esos ítems.
- * Sin la variable (línea base de la Fase 0) `p1()` es false y los tests nuevos no se registran (ni como saltados).
- * Uso: `if (lib.p1('P1-01')) test(...)` o `(lib.p1('P1-01') ? nuevo : viejo)(...)`.
- */
-const P1_ENV = (process.env.RV_P1 || '').trim();
-const p1 = id => P1_ENV === '1' || P1_ENV.split(',').map(x => x.trim()).includes(id);
-const p1any = ids => ids.some(p1);
-
 /** test de un bug conocido: falla mientras el bug exista. Con RV_KNOWN=1 se marca como "todo" y no rompe el resultado global */
 const bug = (name, opts, fn) => { const { test } = require('node:test'); if (typeof opts === 'function') { fn = opts; opts = {}; } return test('[BUG] ' + name, process.env.RV_KNOWN === '1' ? { ...opts, todo: 'bug conocido' } : opts, fn); };
 
-module.exports = { p1, p1any, curlJson, bug, until, startServer, launch, openApp, searchAndPick, coordsOf, resample, hav, bearing, routeFx, fixture, SHOTS, ROOT, REAL_TILES };
+module.exports = { curlJson, bug, until, startServer, launch, openApp, searchAndPick, coordsOf, resample, hav, bearing, routeFx, fixture, SHOTS, ROOT, REAL_TILES };
