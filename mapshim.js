@@ -109,8 +109,10 @@
       const m = this.map.m, o = this.o; if (m.getSource(this.id)) return;
       try {
         m.addSource(this.id, { type: 'geojson', data: this._geo() });
-        m.addLayer({ id: this.id, type: 'fill', source: this.id, paint: { 'fill-color': o.color || '#2563ff', 'fill-opacity': o.fillOpacity ?? .2 } });
-        m.addLayer({ id: this.id + 'b', type: 'line', source: this.id, paint: { 'line-color': o.color || '#2563ff', 'line-width': o.weight ?? 1 } });
+        // debajo de las rutas y de las señales de la app, aunque se añada después
+        const before = [...this.map.lines.keys(), 'rv-signs'].find(id => m.getLayer(id));
+        m.addLayer({ id: this.id, type: 'fill', source: this.id, paint: { 'fill-color': o.color || '#2563ff', 'fill-opacity': o.fillOpacity ?? .2 } }, before);
+        m.addLayer({ id: this.id + 'b', type: 'line', source: this.id, paint: { 'line-color': o.color || '#2563ff', 'line-width': o.weight ?? 1 } }, before);
       } catch (e) { console.error(e); }
     }
     _upd() { const s = this.map && this.map.m.getSource(this.id); if (s) s.setData(this._geo()); }

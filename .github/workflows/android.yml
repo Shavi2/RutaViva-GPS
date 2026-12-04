@@ -28,9 +28,11 @@ jobs:
           cp ../movil/package.json ../movil/package-lock.json .
           npm ci
           npm ls --depth=0
-          npx --no-install cap init "RutaViva" com.rutaviva.app --web-dir www
-          # identificación ante Nominatim/OSM: la WebView añade esto a su User-Agent
-          node -e 'const fs=require("fs"),f="capacitor.config.json",c=JSON.parse(fs.readFileSync(f));c.android={...(c.android||{}),appendUserAgent:process.argv[1]};fs.writeFileSync(f,JSON.stringify(c,null,2))' "RutaViva/1.${{ github.run_number }} (+https://github.com/${{ github.repository }})"
+          # configuración escrita a mano (en vez de `cap init`, que podría generar capacitor.config.ts);
+          # appendUserAgent identifica la app ante Nominatim/OSM
+          node -e 'require("fs").writeFileSync("capacitor.config.json", JSON.stringify({ appId: "com.rutaviva.app", appName: "RutaViva", webDir: "www", android: { appendUserAgent: process.argv[1] } }, null, 2))' "RutaViva/1.${{ github.run_number }} (+https://github.com/${{ github.repository }})"
+          if ls capacitor.config.ts capacitor.config.js 2>/dev/null; then echo "::error::Hay otra configuración de Capacitor además de capacitor.config.json"; exit 1; fi
+          grep -q appendUserAgent capacitor.config.json
           cat capacitor.config.json
           npx --no-install cap add android
           npx --no-install capacitor-assets generate --android --iconBackgroundColor '#1f6bff' --splashBackgroundColor '#151a21' || echo "Iconos por defecto"

@@ -1,4 +1,4 @@
-/* RutaViva GPS — controlador: estado, mapa y orquestación (lo carga app.js cuando el mapa existe) */
+/* RutaViva GPS — controlador: estado, mapa y orquestación (lo carga app.js cuando mapa.js ha creado el mapa) */
 import { hav, bearing, angDiff, projSeg } from './geo.js';
 import { fmtDist, fmtVoice, fmtDur, fmtDurV, clock, lower, osmLink, SIGN_NAME, REP_NAME } from './texto.js';
 import { prep, matchPosition, currentStep, voiceCue, signWindow, projectSigns, parseLimit, simPoint, acceptFix, retryDelay } from './navcore.js';
@@ -6,7 +6,7 @@ import { overpass, getRoutes, searchPlaces, suggestPlaces, reverse } from './red
 import { isNative, plugin, speak, esVoices, keepAwake, resumeAwake, shareText } from './voz.js';
 import { createRecorder, createReports } from './extras.js';
 import { LS, settings, saveSettings, places } from './estado.js';
-import { map, dark, styleKey, styleFor } from './app.js';
+import { map, dark, styleKey, styleFor } from './mapa.js';
 import * as ui from './ui.js';
 const { toast, isLand } = ui;
 
