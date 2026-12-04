@@ -607,6 +607,7 @@ ui.bindStatic({
   onSearchInput: v => {
     clearTimeout(sTimer);
     if (v.length < 3) { if (sCtl) sCtl.abort(); showRows(savedRows()); return; }
+    showRows([], v); // la fila «Buscar «texto»» aparece al momento; las sugerencias llegan tras la pausa
     sTimer = setTimeout(() => suggest(v), 350);
   },
   onSearchEnter: v => search(v),
