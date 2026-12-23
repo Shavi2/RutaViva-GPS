@@ -159,9 +159,14 @@ export const SUP = { ventanas: 0, balcones: 1, ladrillo: 2, oficinas: 3, cristal
 const rgb = h => { const n = parseInt(h, 16); return [n >> 16 & 255, n >> 8 & 255, n & 255]; };
 const lista3 = s => s.split(' ').map(rgb);
 const FACHADA = lista3('ecdfc9 e6d2b2 dfc19a f0e9da dccab0 ead9c8 d3a987 cf9874 ece8e0 dad6ce c4a68e f3ecdf e2c5aa ccbba1 e6ceaa d9b7a4 efe3cf cdd1cf'), LADRILLO = lista3('b9775a a9694f c28a69 b06a4c 9c5f49'), CASA = lista3('f4efe6 efe4d0 f7f4ee e9d6b8 f0dcc4 e8c9a4 f2ebdf dfd8cc'), NAVE = lista3('d7dce2 c9d0d8 e0e3e6 bfc8d2 d2d3cf'), VIDRIO = lista3('8ea6bb 7f98ae a6b5c2 7790a6 9aaebb 6f8798');
-const TEJA = lista3('c0704c b56440 cb8159 a95c3d d0936a bd7a57'), AZOTEA = lista3('c9c6be b9a899 d3d0c8 a9aaa8 c4a58f bdbfc1 9fa3a6 d8d2c4'), CUBIERTA = lista3('e2e5e8 cfd4d9 d9d6cf b8c0c8');
+const TEJA = lista3('b9745a b06a50 c08468 a7644c c69277 b47e63 bb8a70'), AZOTEA = lista3('c9c6be bdb0a4 d3d0c8 adaeab c1ac9b bdbfc1 a5a8aa d8d2c4 b9a79b'), CUBIERTA = lista3('dcdfe0 c9cdd0 d6d2c8 b9bfc4 cbbfb0'), PIEDRA = lista3('d9cdb6 cfc4b0 e0d6c3 c8bda8 d6cbbd');
 const elige = (l, r) => l[Math.min(l.length - 1, Math.floor(r * l.length))];
 const COLORES = { white: 'f3f1ec', grey: 'b4b7ba', gray: 'b4b7ba', brown: '9c7458', red: 'b4553f', yellow: 'e8cf8a', beige: 'e6d8bd', orange: 'd9935a', black: '4a4d52', pink: 'e3b9ae', blue: '8fa9c4', green: '9db292', silver: 'c4c9cd', tan: 'd2b48c' };
+/* cuando OpenStreetMap solo dice el material, la tesela trae un color fijo por material (un bloque de cemento sería gris oscuro):
+   se usa como pista del acabado, no como color de la fachada */
+const MATERIAL = { '#6a7880': 'enfoscado', '#dadbdb': 'enfoscado', '#d3c2b0': 'enfoscado', '#b3b0a9': 'enfoscado', '#bd8161': 'ladrillo', '#b4a995': 'piedra', '#9d8b75': 'piedra', '#5a81a0': 'vidrio', '#b7b1a6': 'metal' };
+/* uso del suelo que cambia el tipo de edificio */
+const ZONA = { industrial: 'nave', garages: 'nave', railway: 'nave', retail: 'tienda', school: 'escuela', kindergarten: 'escuela', college: 'escuela', university: 'escuela', hospital: 'escuela' };
 /* building:colour de OpenStreetMap, suavizado para que no desentone */
 function colorOSM(c) { if (typeof c !== 'string') return null; let h = c.trim().toLowerCase(); h = COLORES[h] || (/^#[0-9a-f]{6}$/.test(h) ? h.slice(1) : /^#[0-9a-f]{3}$/.test(h) ? h[1] + h[1] + h[2] + h[2] + h[3] + h[3] : ''); if (!h) return null; const v = rgb(h), g = (v[0] + v[1] + v[2]) / 3; return v.map(x => Math.round((x * .7 + g * .3) * .92 + 18)); }
 
@@ -186,12 +191,12 @@ export function construir(datos, { z, x, y }, op = {}) {
   const T = leerTesela(datos instanceof Uint8Array ? datos : new Uint8Array(datos), CAPAS), E = (T.building || T.landcover || { extent: 4096 }).extent;
   const n = Math.PI - 2 * Math.PI * (y + .5) / 2 ** z, lat = Math.atan(Math.sinh(n)), mu = CIRC * Math.cos(lat) / 2 ** z / E; // metros por unidad
   const B = new Buf(16384), celdas = Array.from({ length: REJ * REJ }, () => ({ a: [], d: [], top: 0 }));
-  const piezas = edificios(T.building, E, mu);
+  const piezas = edificios(T.building, T.landuse, E, mu);
   /* aristas compartidas: la pared entre dos edificios pegados solo se dibuja por encima del más bajo */
   const ar2 = new Map(), clave = (ax, ay, bx, by) => { const a = Math.round(ax + 512) * 8192 + Math.round(ay + 512), b = Math.round(bx + 512) * 8192 + Math.round(by + 512); return a < b ? a * 67108864 + b : b * 67108864 + a; };
   piezas.forEach((p, k) => p.r.forEach(r => { for (let i = 0, m = r.length, j = m - 2; i < m; j = i, i += 2) { const c = clave(r[j], r[j + 1], r[i], r[i + 1]), l = ar2.get(c); if (l) l.push(k); else ar2.set(c, [k]); } }));
   piezas.forEach((p, k) => {
-    const cx = Math.max(0, Math.min(REJ - 1, Math.floor(p.cx / E * REJ))), cy = Math.max(0, Math.min(REJ - 1, Math.floor(p.cy / E * REJ))), cel = celdas[cy * REJ + cx]; cel.top = Math.max(cel.top, p.h + 4);
+    if (p.sitio === true) return; const cx = Math.max(0, Math.min(REJ - 1, Math.floor(p.cx / E * REJ))), cy = Math.max(0, Math.min(REJ - 1, Math.floor(p.cy / E * REJ))), cel = celdas[cy * REJ + cx]; cel.top = Math.max(cel.top, p.h + 4);
     paredes(B, cel.a, p, k, piezas, ar2, clave, E, mu); tejado(B, cel, p, E, mu, op.detalle !== false);
   });
   /* índices: primero lo principal de cada celda y luego sus detalles */
@@ -202,11 +207,19 @@ export function construir(datos, { z, x, y }, op = {}) {
   return { vert: B.b.slice(0, B.n * BYTES), idx, rangos, arb: arb.b, nArb: arb.n, mu, E, nEdif: piezas.length };
 }
 
+const SOBRA = 64; // las teselas traen los edificios completos hasta 64 unidades más allá de su borde
+/* un edificio que cruza el borde lo dibuja entero una sola tesela: la que contiene su centro. true: lo hace la vecina; 'corta': no cabe en ninguna y se recorta */
+function reparto(x0, y0, x1, y1, E) {
+  const lados = []; if (x0 < 0) lados.push([-x0, x1]); if (x1 > E) lados.push([x1 - E, E - x0]); if (y0 < 0) lados.push([-y0, y1]); if (y1 > E) lados.push([y1 - E, E - y0]);
+  if (!lados.length) return false; if (lados.length > 1) return 'corta'; const [f, d] = lados[0], entera = f < SOBRA - 1, enOtra = d < SOBRA - 1;
+  return entera ? enOtra && (f > d || f === d && (x0 < 0 || y0 < 0)) : enOtra ? true : 'corta';
+}
+
 /* reúne las piezas de edificio y las agrupa por el contorno del edificio al que pertenecen (mismo color y estilo) */
-function edificios(capa, E, mu) {
+function edificios(capa, suelo, E, mu) {
   const P = [], cont = []; if (!capa) return P;
   capa.features.forEach((f, k) => {
-    if (f.type !== 3) return; const pr = f.props, plano = pr.hide_3d === true; let ext = null;
+    if (f.type !== 3) return; const pr = f.props, plano = pr.hide_3d === true, mat = MATERIAL[pr.colour] || null; let ext = null;
     for (const g of f.geom) {
       if (g.length < 6) continue; const r = limpiar(g); if (r.length < 6) continue; const a = area2(r);
       if (a > 0) {
@@ -214,8 +227,8 @@ function edificios(capa, E, mu) {
         if (x1 <= 0 || y1 <= 0 || x0 >= E || y0 >= E) continue;
         const m2 = a / 2 * mu * mu, o = { r: [r], m2, cx: (x0 + x1) / 2, cy: (y0 + y1) / 2, b: [x0, y0, x1, y1], id: f.id || Math.round(x0 * 7919 + y0 * 104729 + m2 * 13) + k };
         if (plano) { cont.push(o); ext = o; continue; }
-        const h = Math.min(400, Math.max(2.4, +pr.render_height || 5)), base = Math.max(0, +pr.render_min_height || 0); if (m2 < 1.5 || base >= h) continue;
-        ext = o; o.h = h; o.base = base; o.color = colorOSM(pr.colour); o.corta = x0 < 0 || y0 < 0 || x1 > E || y1 > E; P.push(o);
+        const h0 = +pr.render_height || 0, base = Math.max(0, +pr.render_min_height || 0), h = Math.min(400, Math.max(2.4, h0 || 5)); if (m2 < 1.5 || base >= h) continue;
+        ext = o; o.h = h; o.base = base; o.sin = !base && (!h0 || h0 === 5); o.mat = mat; o.color = mat ? null : colorOSM(pr.colour); o.sitio = reparto(x0, y0, x1, y1, E); o.corta = o.sitio === 'corta'; P.push(o);
       } else if (a < 0 && ext) ext.r.push(r);
     }
   });
@@ -225,18 +238,45 @@ function edificios(capa, E, mu) {
   for (const p of P) {
     let id = p.id, m2 = p.m2, px = 0, py = 0; { const r = p.r[0]; px = (r[0] + r[2] + r[4]) / 3; py = (r[1] + r[3] + r[5]) / 3; if (!dentro(px, py, p.r)) { px = p.cx; py = p.cy; } }
     for (const i of rej.get(Math.max(0, Math.min(G - 1, Math.floor(py / tam))) * G + Math.max(0, Math.min(G - 1, Math.floor(px / tam)))) || []) { const c = cont[i]; if (px >= c.b[0] && px <= c.b[2] && py >= c.b[1] && py <= c.b[3] && dentro(px, py, c.r)) { id = c.id; m2 = c.m2; break; } }
-    p.g = id; let g = grupos.get(id); if (!g) grupos.set(id, g = { m2, h: 0, n: 0 }); g.h = Math.max(g.h, p.h); g.n++; g.m2 = Math.max(g.m2, m2); p.G = g;
+    p.g = id; p.s = Math.imul(id % 2147483647, 2654435761) ^ id % 65521; let g = grupos.get(id); if (!g) grupos.set(id, g = { m2, h: 0, n: 0 }); g.n++; g.m2 = Math.max(g.m2, m2); p.G = g;
   }
+  alturas(P, zonas(suelo), E, mu);
+  for (const p of P) p.G.h = Math.max(p.G.h, p.h);
   for (const p of P) {
-    const s = Math.imul(p.g % 2147483647, 2654435761) ^ p.g % 65521, r1 = azar(s, 1), r2 = azar(s, 2), r3 = azar(s, 3), G2 = p.G; p.s = s; p.sem = Math.floor(azar(s, 4) * 256); p.r3 = r3;
-    p.tipo = p.m2 < 13 && p.h > 6 ? 'caja' : G2.m2 > 1300 && G2.h <= 13 ? 'nave' : G2.h >= 44 ? 'torre' : G2.m2 < 260 && G2.h <= 10 ? 'casa' : 'bloque';
+    const s = p.s, r1 = azar(s, 1), r2 = azar(s, 2), r3 = azar(s, 3), G2 = p.G; p.sem = Math.floor(azar(s, 4) * 256); p.r3 = r3;
+    p.tipo = p.m2 < 13 && p.h > 6 ? 'caja' : p.zona === 'nave' && G2.h <= 14 && G2.m2 > 180 || p.zona !== 'escuela' && !p.casco && G2.m2 > 1300 && G2.h <= 13 ? 'nave' : G2.h >= 44 ? 'torre' : G2.m2 < 260 && G2.h <= 10 ? 'casa' : 'bloque';
     if (p.tipo === 'nave') { p.pared = SUP.nave; p.c = elige(NAVE, r1); p.ct = elige(CUBIERTA, r2); }
-    else if (p.tipo === 'torre') { p.pared = r1 < .62 ? SUP.cristal : SUP.oficinas; p.c = r1 < .62 ? elige(VIDRIO, r2) : elige(FACHADA, r2); p.ct = elige(AZOTEA, r3); }
-    else if (p.tipo === 'casa') { p.pared = SUP.casa; p.c = elige(CASA, r1); p.ct = r2 < .82 ? elige(TEJA, r3) : elige(AZOTEA, r3); p.teja = r2 < .82; }
-    else { p.pared = r1 < .20 ? SUP.ladrillo : r1 < .55 ? SUP.balcones : r1 < .90 ? SUP.ventanas : SUP.oficinas; p.c = r1 < .20 ? elige(LADRILLO, r2) : elige(FACHADA, r2); p.teja = p.m2 < 420 && G2.h < 24 && r3 < .46; p.ct = p.teja ? elige(TEJA, azar(s, 5)) : elige(AZOTEA, azar(s, 5)); }
+    else if (p.tipo === 'torre') { const v = p.mat === 'vidrio' || r1 < .62; p.pared = v ? SUP.cristal : SUP.oficinas; p.c = v ? elige(VIDRIO, r2) : elige(FACHADA, r2); p.ct = elige(AZOTEA, r3); }
+    else if (p.tipo === 'casa') { p.pared = SUP.casa; p.c = elige(CASA, r1); p.teja = r2 < .84; p.ct = p.teja ? elige(TEJA, r3) : elige(AZOTEA, r3); }
+    else {
+      const lad = p.mat ? p.mat === 'ladrillo' : r1 < (p.casco ? .13 : .24); p.pared = p.mat === 'vidrio' ? SUP.cristal : lad ? SUP.ladrillo : r1 < (p.casco ? .72 : .55) ? SUP.balcones : r1 < .92 ? SUP.ventanas : SUP.oficinas;
+      p.c = p.mat === 'vidrio' ? elige(VIDRIO, r2) : lad ? elige(LADRILLO, r2) : p.mat === 'piedra' ? elige(PIEDRA, r2) : elige(FACHADA, r2);
+      p.teja = p.m2 < 1500 && G2.h < 27 && p.zona !== 'tienda' && r3 < (p.casco ? .74 : p.m2 < 420 ? .46 : .22); p.ct = p.teja ? elige(TEJA, azar(s, 5)) : elige(AZOTEA, azar(s, 5));
+    }
     if (p.color) p.c = p.color;
   }
   return P;
+}
+const zonas = capa => (capa ? capa.features : []).filter(f => f.type === 3 && ZONA[f.props.class]).map(f => { let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9; const g = f.geom.filter(r => r.length >= 6); for (const r of g) for (let i = 0; i < r.length; i += 2) { x0 = Math.min(x0, r[i]); x1 = Math.max(x1, r[i]); y0 = Math.min(y0, r[i + 1]); y1 = Math.max(y1, r[i + 1]); } return { z: ZONA[f.props.class], g, b: [x0, y0, x1, y1] }; });
+
+/* Muchos edificios de OpenStreetMap no dicen su altura y la tesela pone 5 m a todos. Se les calcula una creíble con las alturas
+   conocidas de alrededor, lo apretado que está el barrio y el tamaño de las fincas. También marca el casco (manzanas compactas) */
+function alturas(P, Z, E, mu) {
+  const n = Math.max(4, Math.round(E * mu / 110)), t = E / n, R = Array.from({ length: n * n }, () => [0, 0, 0, 0, 0]), lim = v => Math.max(0, Math.min(n - 1, Math.floor(v / t)));
+  for (const p of P) {
+    p.zona = null; for (const z of Z) if (p.cx >= z.b[0] && p.cx <= z.b[2] && p.cy >= z.b[1] && p.cy <= z.b[3] && dentro(p.cx, p.cy, z.g)) { p.zona = z.z; break; }
+    const c = R[lim(p.cy) * n + lim(p.cx)]; if (p.base > 3) continue; c[0] += p.m2; if (p.m2 < 40) continue; c[1]++; c[2] += Math.min(p.m2, 1200); if (!p.sin && p.h < 45) { const w = Math.min(p.m2, 500); c[3] += w; c[4] += w * Math.min(p.h, 26); }
+  }
+  for (const p of P) {
+    const gx = lim(p.cx), gy = lim(p.cy); let A = 0, N = 0, S = 0, W = 0, H = 0, q = 0; for (let x = Math.max(0, gx - 1); x <= Math.min(n - 1, gx + 1); x++) for (let y = Math.max(0, gy - 1); y <= Math.min(n - 1, gy + 1); y++) { const c = R[y * n + x], k = x === gx && y === gy ? 1 : .5; q += k; A += c[0] * k; N += c[1] * k; S += c[2] * k; W += c[3] * k; H += c[4] * k; }
+    const dens = Math.min(.85, A / (q * (t * mu) ** 2)), tam = N ? S / N : 120; p.casco = dens > .33 && tam < 760;
+    if (!p.sin) continue; const r = azar(p.s, 30);
+    if (p.zona === 'nave' || dens < .3 && p.m2 > 1500) { p.h = p.m2 > 220 ? 7 + Math.round(r * 3) : 4.2; continue; }
+    if (p.m2 < 26) { p.h = 2.9; continue; }
+    let pisos = 1.45 + 5.6 * dens * Math.max(.42, Math.min(1.2, tam / 260)); if (W) { const k = Math.min(.8, W / 2600); pisos += ((H / W - .6) / 3.1 - pisos) * k; }
+    if (p.zona === 'escuela') pisos = Math.min(3.4, pisos + .6); if (p.zona === 'tienda') pisos = Math.min(2, pisos); if (p.m2 < 62) pisos = Math.min(pisos, dens > .33 ? 3 : 1.4); else if (p.m2 < 300) pisos = Math.min(pisos, 1.7 + 9 * Math.max(0, dens - .12));
+    pisos = Math.max(1, Math.min(9, Math.round(p.corta ? pisos / 2 : pisos + (r - .5) * 1.9))) * (p.corta ? 2 : 1); p.h = Math.round((pisos * 3.1 + .7) * 10) / 10;
+  }
 }
 
 function paredes(B, out, p, k, P, ar2, clave, E, mu) {
@@ -244,7 +284,7 @@ function paredes(B, out, p, k, P, ar2, clave, E, mu) {
   for (const r of p.r) for (let i = 0, m = r.length, j = m - 2; i < m; j = i, i += 2) {
     const ax = r[j], ay = r[j + 1], bx = r[i], by = r[i + 1], dx = bx - ax, dy = by - ay, l = Math.hypot(dx, dy); if (l < .05) continue;
     /* recorte al cuadrado de la tesela (Liang-Barsky) */
-    let t0 = 0, t1 = 1, fuera = false; for (const [q, w] of [[-dx, ax], [dx, E - ax], [-dy, ay], [dy, E - ay]]) { if (q === 0) { if (w <= 0) fuera = true; } else { const t = w / q; if (q < 0) t0 = Math.max(t0, t); else t1 = Math.min(t1, t); } } if (fuera || t1 - t0 < 1e-6) continue;
+    let t0 = 0, t1 = 1, fuera = false; if (p.corta) for (const [q, w] of [[-dx, ax], [dx, E - ax], [-dy, ay], [dy, E - ay]]) { if (q === 0) { if (w <= 0) fuera = true; } else { const t = w / q; if (q < 0) t0 = Math.max(t0, t); else t1 = Math.min(t1, t); } } if (fuera || t1 - t0 < 1e-6) continue;
     let bot = p.base, vec = false; const l2 = ar2.get(clave(ax, ay, bx, by)); if (l2) for (const o of l2) if (o !== k) { const q = P[o]; if (q.base <= bot + .5 && q.h > bot) { bot = Math.min(p.h, q.h); vec = vec || q.g !== p.g; } }
     if (p.h - bot < .25) continue;
     const L = l * mu, nc = Math.max(1, Math.round(L / ws)), tipo = p.tipo === 'caja' ? SUP.caja : L < 2.1 || vec && azar(p.s, i + 40) < .72 ? SUP.ciega : p.pared, nx = dy / l, ny = dx / l;
@@ -266,13 +306,14 @@ function tejado(B, cel, p, E, mu, detalle) {
   if (p.corta) { // en el borde de la tesela: tapa plana recortada, igual en las dos teselas
     const rs = p.r.map(q => recortar(q, E)).filter(q => q.length); if (rs.length) tapaPlana(B, out, p, rs, h, p.ct, tapa === SUP.teja ? SUP.azotea : tapa, mu); return;
   }
-  if (p.teja && p.r.length === 1 && p.m2 > 14) {
-    if (N === 4 && aDosAguas(B, cel, p, r, mu, detalle)) return;
-    /* planta irregular: faldones inclinados alrededor y una parte alta plana */
-    const per = perimetro(r) * mu, d = Math.min(2.6, p.m2 / per * 1.05), q = N < 26 && d > .7 ? encoger(r, d / mu) : null;
+  if (p.teja && p.m2 > 14) {
+    if (N === 4 && p.r.length === 1 && aDosAguas(B, cel, p, r, mu, detalle)) return;
+    /* planta irregular o con patios: faldones inclinados desde cada borde, lo más anchos que quepan, y una parte alta plana */
+    const per = p.r.reduce((a, q) => a + perimetro(q), 0) * mu, tope = Math.min(p.r.length > 1 ? 3.6 : 6.5, p.m2 / per * 1.9); let q = null, d = 0;
+    if (p.r.reduce((a, v) => a + v.length, 0) < 180) for (d = tope; d > .8; d *= .74) { q = p.r.map(v => encoger(v, d / mu)); if (q.every(v => v) && separados(q)) break; q = null; }
     if (q) {
-      const z1 = h + d * .42; let u = 0; for (let i = 0; i < N; i++) { const j = (i + 1) % N, L = Math.hypot(r[j * 2] - r[i * 2], r[j * 2 + 1] - r[i * 2 + 1]) * mu; cara(B, out, p, [[r[i * 2], r[i * 2 + 1], h, u], [r[j * 2], r[j * 2 + 1], h, u + L], [q[j * 2], q[j * 2 + 1], z1, u + L], [q[i * 2], q[i * 2 + 1], z1, u]], p.ct, SUP.teja, mu); u += L; if (u > 400) u = 0; }
-      tapaPlana(B, out, p, [q], z1, p.ct, SUP.teja, mu); if (detalle) chimenea(B, cel.d, p, [q], z1, mu); return;
+      const z1 = h + d * .42; p.r.forEach((v, w) => { const e = q[w], M = v.length / 2; let u = 0; for (let i = 0; i < M; i++) { const j = (i + 1) % M, L = Math.hypot(v[j * 2] - v[i * 2], v[j * 2 + 1] - v[i * 2 + 1]) * mu; cara(B, out, p, [[v[i * 2], v[i * 2 + 1], h, u], [v[j * 2], v[j * 2 + 1], h, u + L], [e[j * 2], e[j * 2 + 1], z1, u + L], [e[i * 2], e[i * 2 + 1], z1, u]], p.ct, SUP.teja, mu); u += L; if (u > 400) u = 0; } });
+      tapaPlana(B, out, p, q, z1, p.ct, SUP.teja, mu); if (detalle) chimenea(B, cel.d, p, q, z1, mu); return;
     }
   }
   /* azotea con pretil: una tira de borde (0 fuera, 1 dentro) y la tapa */
@@ -282,6 +323,8 @@ function tejado(B, cel, p, E, mu, detalle) {
     tapaPlana(B, out, p, inter, h, p.ct, tapa, mu); if (detalle) azotea(B, cel.d, p, inter, h, mu);
   } else tapaPlana(B, out, p, p.r, h, p.ct, tapa, mu);
 }
+/* ¿siguen los patios separados del borde y entre sí tras inclinar los faldones? */
+function separados(q) { for (let i = 1; i < q.length; i++) for (let k = 0; k < q[i].length; k += 2) { if (!dentro(q[i][k], q[i][k + 1], [q[0]])) return false; for (let j = 1; j < q.length; j++) if (j !== i && dentro(q[i][k], q[i][k + 1], [q[j]])) return false; } for (let i = 1; i < q.length; i++) for (let k = 0; k < q[0].length; k += 2) if (dentro(q[0][k], q[0][k + 1], [q[i]])) return false; return true; }
 const perimetro = r => { let s = 0; for (let i = 0, n = r.length, j = n - 2; i < n; j = i, i += 2) s += Math.hypot(r[i] - r[j], r[i + 1] - r[j + 1]); return s; };
 /* dirección del lado más largo (vector unitario) */
 function ejeLargo(r) { let m = 0, e = [1, 0]; for (let i = 0, n = r.length, j = n - 2; i < n; j = i, i += 2) { const dx = r[i] - r[j], dy = r[i + 1] - r[j + 1], l = Math.hypot(dx, dy); if (l > m) { m = l; e = [dx / l, dy / l]; } } return e; }

@@ -28,8 +28,25 @@ const nav = (scheme, extra = {}) => async ({ open }) => {
 };
 S['mapa-dia'] = mapa('light');
 S['mapa-noche'] = mapa('dark');
-S['nav-dia'] = nav('light');
-S['nav-noche'] = nav('dark');
+S['nav-dia'] = nav('light', { puntos: 40 });
+S['nav-noche'] = nav('dark', { puntos: 40 });
+/* solo números: cómo vienen los edificios en las teselas reales (alturas, colores por material, margen) */
+S['datos'] = async ({ open }) => {
+  const app = await open({ scheme: 'light' }); await app.fix({ ...SOL, speed: 0, heading: 28 });
+  for (const [n, c, z] of [['madrid', [-3.7038, 40.4168], 16], ['tarragona', [1.2445, 41.1189], 16], ['pueblo', [1.1069, 41.3492], 15.5]]) {
+    await cam(app, { center: c, zoom: z, pitch: 45, bearing: 0 }); await settle(app);
+    await app.page.evaluate(async n => {
+      const { leerTesela, construir } = await import('/ciudad-malla.js'), cu = (o, k) => { o[k] = (o[k] || 0) + 1; }, top = o => Object.entries(o).sort((a, b) => b[1] - a[1]).slice(0, 14).map(e => e.join(':')).join(' ');
+      for (const t of window.__map.escena.ciudad.delMapa().slice(0, 3)) {
+        const T = leerTesela(new Uint8Array(t.datos), ['building', 'landuse']), al = {}, co = {}, lu = {}; let x0 = 9e9, x1 = -9e9, N = 0, sin = 0, plano = 0, puntos = 0;
+        for (const f of T.building ? T.building.features : []) { N++; if (f.props.hide_3d) plano++; const h = f.props.render_height; if (h === 5 || !h) sin++; cu(al, h); cu(co, f.props.colour); for (const g of f.geom) { puntos += g.length / 2; for (let i = 0; i < g.length; i += 2) { x0 = Math.min(x0, g[i]); x1 = Math.max(x1, g[i]); } } }
+        for (const f of T.landuse ? T.landuse.features : []) cu(lu, f.props.class);
+        const t0 = performance.now(), g = construir(t.datos, { z: 14, x: t.x, y: t.y }); console.log('RV ' + JSON.stringify({ n, x: t.x, y: t.y, kb: Math.round(t.datos.byteLength / 1024), N, plano, sin, puntos, x0, x1, al: top(al), co: top(co), lu: top(lu), ms: Math.round(performance.now() - t0), tri: g.idx.length / 3, mb: +((g.vert.byteLength + g.idx.byteLength) / 1048576).toFixed(1) }));
+      }
+    }, n);
+  }
+  return app;
+};
 S['nav-horizontal'] = nav('light', { viewport: { width: 860, height: 412 } });
 
 (async () => {
@@ -50,7 +67,7 @@ S['nav-horizontal'] = nav('light', { viewport: { width: 860, height: 412 } });
       log.push(`[${n}] ok ${((Date.now() - t0) / 1000).toFixed(1)} s`);
     } catch (e) { log.push(`[${n}] FALLO ${e.message.split('\n')[0]}`); try { await app.page.screenshot({ path: path.join(OUT, n + '-fallo.png') }); } catch {} }
     if (app) {
-      for (const e of [...new Set([...app.log.pageErrors.map(x => 'PAGEERROR ' + x), ...app.log.errors, ...app.log.warnings, ...app.log.other.filter(x => /^RV/.test(x))])].slice(0, 25)) log.push(`   ${e.slice(0, 260)}`);
+      for (const e of [...new Set([...app.log.pageErrors.map(x => 'PAGEERROR ' + x), ...app.log.errors, ...app.log.warnings, ...app.log.other.filter(x => /^RV/.test(x))])].slice(0, 25)) log.push(`   ${e.slice(0, 900)}`);
       if (app.log.failed.length) log.push('   red: ' + app.log.failed.slice(0, 6).join(' | '));
       await app.close();
     }

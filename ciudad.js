@@ -13,8 +13,14 @@ float h11(float p){ p=fract(p*.1031); p*=p+33.33; p*=p+p; return fract(p); }
 float h21(vec2 p){ vec3 q=fract(vec3(p.xyx)*.1031); q+=dot(q,q.yzx+33.33); return fract((q.x+q.y)*q.z); }
 vec3 cielo(vec3 d){ return mix(uHor,uCen,pow(clamp(d.z,0.,1.),.6)); }
 vec3 conNiebla(vec3 c,float d){ float f=smoothstep(uLejos.x,uLejos.y,d); return mix(c,uNiebla,f*f*(3.-2.*f)*.96); }
-/* deja ver tu vehículo a través de los edificios que lo tapan: tramado que se abre hacia el centro */
-void ventana(){ if(uVeh.z<=0.||1./gl_FragCoord.w>uVeh.w) return; float d=length((gl_FragCoord.xy-uVeh.xy)/vec2(uVeh.z,uVeh.z*1.2)); if(d>=1.) return; ivec2 p=ivec2(gl_FragCoord.xy)&3; int b=((p.x^p.y)&1)*8+((p.y&1)*4)+(((p.x>>1)^(p.y>>1))&1)*2+((p.y>>1)&1); if(smoothstep(.45,1.,d)<(float(b)+.5)/16.) discard; }`;
+/* edificios transparentes donde estorban: los que tapan tu vehículo y los que tapan la calle por la que vas a pasar.
+   Es un tramado que se abre hacia el centro (sin ordenar triángulos ni mezclar capas) */
+uniform vec4 uSeg[6]; uniform vec2 uSegW[6]; uniform int uNSeg; uniform float uRad;
+void ventana(){
+  float a=0.; if(uVeh.z>0.&&1./gl_FragCoord.w<=uVeh.w) a=1.-smoothstep(.45,1.,length((gl_FragCoord.xy-uVeh.xy)/vec2(uVeh.z,uVeh.z*1.2)));
+  for(int i=0;i<6;i++){ if(i>=uNSeg) break; vec2 d=uSeg[i].zw-uSeg[i].xy,q=gl_FragCoord.xy-uSeg[i].xy; float t=clamp(dot(q,d)/max(dot(d,d),1.),0.,1.),w=mix(uSegW[i].x,uSegW[i].y,t); if(gl_FragCoord.w>w*1.012) a=max(a,1.-smoothstep(.55,1.15,length(q-d*t)/(uRad*w))); }
+  if(a<=0.) return; ivec2 p=ivec2(gl_FragCoord.xy)&3; int b=((p.x^p.y)&1)*8+((p.y&1)*4)+(((p.x>>1)^(p.y>>1))&1)*2+((p.y>>1)&1); if(1.-a<(float(b)+.5)/16.) discard;
+}`;
 const VS = COMUN + `
 layout(location=0) in vec4 a0; layout(location=1) in vec2 a1; layout(location=2) in vec4 a2; layout(location=3) in vec4 a3; layout(location=4) in vec4 a4;
 uniform mat4 uM; uniform vec2 uEsc; out vec3 vP; out vec2 vUV; flat out vec2 vH; flat out vec3 vN; flat out vec4 vC; flat out ivec2 vT;
@@ -55,9 +61,9 @@ void main(){
     if(t!=${SUP.cristal}&&t!=${SUP.caja}){ float dz=vH.x-vUV.y,q=fwidth(vUV.y); b=mix(b,min(vC.rgb*1.18+.02,1.),(1.-smoothstep(.42-q,.42+q,dz))*.9); b*=1.-.28*smoothstep(.42-q,.42+q,dz)*(1.-smoothstep(.75,1.25,dz)); if(vH.y<1.) b*=mix(.78,1.,smoothstep(.5-q,.5+q,z)); }
     ao=mix(.55,1.,smoothstep(0.,9.,vP.z))*mix(.86,1.,smoothstep(0.,2.4,z));
     if(uNoche>0.){ /* ventanas encendidas: cada edificio con más o menos gente en casa */
-      float oc=t==${SUP.cristal}?.34:t==${SUP.oficinas}?.26:t==${SUP.nave}?.25:.20+.30*sg; if(calle) oc=.72; if(t==${SUP.ciega}||t==${SUP.caja}) oc=.05;
-      float on=step(r2*.999,oc); vec3 lc=mix(vec3(1.,.58,.23),vec3(1.,.80,.52),h21(c+s*5.)); if(t==${SUP.oficinas}||t==${SUP.cristal}) lc=mix(lc,vec3(.80,.90,1.),.55); if(r>.94) lc=vec3(.35,.55,1.); if(calle) lc=mix(vec3(1.,.72,.40),vec3(1.,.90,.74),sr);
-      float in_=(.50+.75*r)*(calle?1.25:1.)*(1.-per*.75)*(.80+.35*f.y); em=mix(lc*cob*oc*.62,lc*on*win*in_,det)*uNoche; }
+      float oc=t==${SUP.cristal}?.26:t==${SUP.oficinas}?.20:t==${SUP.nave}?.16:.13+.27*sg; if(calle) oc=.60; if(t==${SUP.ciega}||t==${SUP.caja}) oc=.04;
+      float on=step(r2*.999,oc); vec3 lc=mix(vec3(1.,.50,.17),vec3(1.,.70,.38),h21(c+s*5.)); if(t==${SUP.oficinas}||t==${SUP.cristal}) lc=mix(lc,vec3(.74,.86,1.),.5); if(r>.95) lc=vec3(.35,.55,1.); if(calle) lc=mix(vec3(1.,.62,.30),vec3(1.,.84,.64),sr);
+      float in_=(.30+.62*r)*(calle?1.3:1.)*(1.-per*.75)*(.75+.45*f.y); em=mix(lc*cob*oc*.62,lc*on*win*in_,det)*uNoche; }
   } else { /* ---- tejados ---- */
     float dn=.5+.5*sin(vP.x*.71+s)*sin(vP.y*.63+s*2.);
     if(t==${SUP.pretil}){ float k=vUV.x,q=fwidth(k); vec3 bo=min(b*1.12+.03,1.); b=mix(b,b*.62,smoothstep(.30-q,.30+q,k)*(1.-k)*1.2); b=mix(bo,b,smoothstep(.30-q,.30+q,k)*uDet); }
@@ -113,7 +119,7 @@ export class Ciudad {
   /* luz: ambiente(...) de luz.js; nivel: 'alta' | 'media' | 'baja'; teselas(): [{ x, y, datos }] de zoom 14 a la vista (por defecto, las del mapa) */
   constructor({ luz, nivel = 'alta', teselas, obreros } = {}) {
     this.id = 'rv-ciudad'; this.type = 'custom'; this.renderingMode = '3d'; this.luz = luz; this.nivel = nivel; this.teselas = teselas || (() => this.delMapa()); this.nObreros = obreros;
-    this.T = new Map(); this.cola = []; this.enVuelo = 0; this.sec = 0; this.veh = null; this.fallo = null; this.antes = null; this.cuadros = 0;
+    this.T = new Map(); this.cola = []; this.enVuelo = 0; this.sec = 0; this.veh = null; this.camino = null; this.seg = null; this.fallo = null; this.antes = null; this.cuadros = 0;
   }
   onAdd(map, gl) {
     this.map = map; if (this.pE && this.gl === gl) return; // al cambiar de estilo MapLibre la quita y la vuelve a poner: todo sigue en la tarjeta gráfica
@@ -187,7 +193,7 @@ export class Ciudad {
 
   prerender(gl, m) {
     try {
-      if (this.antes) this.antes(m); this.preparar(m); if (!this.lista.length || !this.sombras) return;
+      if (this.antes) this.antes(m); this.preparar(m); this.seg = this.corredor(m); if (!this.lista.length || !this.sombras) return;
       const W = gl.drawingBufferWidth, H = gl.drawingBufferHeight, f = this.nivel === 'alta' ? .6 : .4, w = Math.max(1, Math.round(W * f)), h = Math.max(1, Math.round(H * f));
       gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, this.tx);
       if (w !== this.fw || h !== this.fh) { this.fw = w; this.fh = h; gl.texImage2D(gl.TEXTURE_2D, 0, gl.R8, w, h, 0, gl.RED, gl.UNSIGNED_BYTE, null); for (const [k, v] of [[gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D, k, v); }
@@ -199,10 +205,17 @@ export class Ciudad {
       gl.bindVertexArray(null); gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, W, H);
     } catch (e) { this.fallo = this.fallo || e; console.error(e); }
   }
+  /* tramo de ruta que viene, en píxeles del lienzo: los edificios que lo tapan se vuelven transparentes */
+  corredor(m) {
+    const c = this.camino; if (!c || c.length < 2 || this.nivel === 'baja') return null; const gl = this.gl, W = gl.drawingBufferWidth, H = gl.drawingBufferHeight, n = Math.min(c.length - 1, this.nivel === 'alta' ? 6 : 4), a = new Float32Array(24), w = new Float32Array(12); let k = 0, q = null;
+    for (let i = 0; i <= n; i++) { const p = apply(m, c[i][0], c[i][1], 0), r = p[3] > 1e-3 ? [(p[0] / p[3] * .5 + .5) * W, (p[1] / p[3] * .5 + .5) * H, 1 / p[3]] : null; if (q && r) { a.set([q[0], q[1], r[0], r[1]], k * 4); w.set([q[2], r[2]], k * 2); k++; } q = r; }
+    return k ? { a, w, k, r: 8.5 * mercPerMeter(latOf(c[0][1])) * Math.hypot(m[0], m[4]) * W / 2 } : null;
+  }
   vista(u, l) { const gl = this.gl; gl.uniformMatrix4fv(u.uM, false, l.M); gl.uniform2f(u.uEsc, l.mq, l.k); gl.uniform3f(u.uCam, l.cm[0], l.cm[1], l.cm[2]); gl.uniform2f(u.uLejos, this.lejos[0], this.lejos[1]); }
   ambiente(u) {
     const gl = this.gl, a = this.luz, v = (n, c) => gl.uniform3f(u[n], c[0], c[1], c[2]); v('uSol', a.sol); v('uSolC', a.solC); v('uCieloC', a.cieloC); v('uSueloC', a.sueloC); v('uNiebla', lin(a.niebla)); v('uHor', lin(a.horizonte)); v('uCen', lin(a.cenit)); v('uFarola', lin(a.farola)); gl.uniform1f(u.uNoche, a.noche);
     const q = this.veh; gl.uniform4f(u.uVeh, q ? q[0] : 0, q ? q[1] : 0, q ? q[2] : 0, q ? q[3] : 0);
+    const g = this.seg; gl.uniform1i(u.uNSeg, g ? g.k : 0); if (g) { gl.uniform4fv(u['uSeg[0]'], g.a); gl.uniform2fv(u['uSegW[0]'], g.w); gl.uniform1f(u.uRad, g.r); }
   }
   /* dibuja los trozos visibles juntando los que van seguidos */
   trozos(l, detalles) {
@@ -210,7 +223,7 @@ export class Ciudad {
     r.sort((a, b) => a[0] - b[0]); for (let i = 0; i < r.length;) { let a = r[i][0], n = r[i][1]; i++; while (i < r.length && r[i][0] === a + n) { n += r[i][1]; i++; } gl.drawElements(gl.TRIANGLES, n, gl.UNSIGNED_INT, a * 4); }
   }
   dibujaArboles(sombra) {
-    const gl = this.gl, u = this.pA.u, s = this.luz.sol; let hay = false; for (const l of this.lista) hay = hay || !!l.t.va; if (!hay) return; gl.useProgram(this.pA.p); if (!sombra) this.ambiente(u); else gl.uniform4f(u.uVeh, 0, 0, 0, 0);
+    const gl = this.gl, u = this.pA.u, s = this.luz.sol; let hay = false; for (const l of this.lista) hay = hay || !!l.t.va; if (!hay) return; gl.useProgram(this.pA.p); if (!sombra) this.ambiente(u); else { gl.uniform4f(u.uVeh, 0, 0, 0, 0); gl.uniform1i(u.uNSeg, 0); }
     gl.uniform1f(u.uPlano, sombra ? 1 : 0); for (const l of this.lista) if (l.t.va) { this.vista(u, l); gl.uniform2f(u.uDir, -s[0] / s[2] / l.mq, s[1] / s[2] / l.mq); [0, 1].forEach(k => { if (l.t.nArb[k]) { gl.bindVertexArray(l.t.va[k]); const g = this.arb.rangos[k]; gl.drawElementsInstanced(gl.TRIANGLES, g[1], gl.UNSIGNED_SHORT, g[0] * 2, l.t.nArb[k]); } }); }
   }
   render(gl, m) {

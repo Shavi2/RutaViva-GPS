@@ -5,6 +5,7 @@ import { CapaVehiculo } from './vehiculo.js';
 import { ambiente, sol } from './luz.js';
 import { NOMBRES, PRIMERA_ETIQUETA } from './estilo.js';
 import { ponerIconos } from './iconos.js';
+import { mercX, mercY } from './mate.js';
 import { LS } from './estado.js';
 
 const NIVELES = ['baja', 'media', 'alta'];
@@ -23,14 +24,21 @@ export function nivelAuto() { const g = tarjeta(), v = LS.get('gpu', {}); return
 /* píxeles de lienzo por píxel de pantalla: por encima de 2 no se nota y cuesta el doble */
 export const nitidez = nivel => Math.min(window.devicePixelRatio || 1, nivel === 'alta' ? 2.25 : nivel === 'media' ? 1.75 : 1.5);
 
+/* deja la línea en n puntos quitando los que menos cambian su forma */
+export function resumir(pts, n) {
+  const p = pts.slice(), k = Math.cos(p[0].lat * Math.PI / 180), ar = i => Math.abs((p[i].lng - p[i - 1].lng) * k * (p[i + 1].lat - p[i - 1].lat) - (p[i].lat - p[i - 1].lat) * (p[i + 1].lng - p[i - 1].lng) * k);
+  while (p.length > n) { let m = Infinity, j = 1; for (let i = 1; i < p.length - 1; i++) { const a = ar(i); if (a < m) { m = a; j = i; } } p.splice(j, 1); } return p;
+}
+
 export function crearEscena(map, { settings, auto }) {
-  const m = map.m; let clave = 'normal', nivel = settings.calidad === 'auto' ? auto : settings.calidad, donde = null, hora = 0, navegando = false;
+  const m = map.m; let clave = 'normal', nivel = settings.calidad === 'auto' ? auto : settings.calidad, donde = null, hora = 0, navegando = false, ruta = false;
   const luz = () => { const c = donde || map.getCenter(); return ambiente(clave, sol(hora || Date.now(), c.lat, c.lng)); };
   const ciudad = new Ciudad({ luz: luz(), nivel }), coche = new CapaVehiculo({ op: settings.vehiculo, luz: luz() });
   ciudad.antes = M => { ciudad.veh = coche.calcular(M); };
   /* dónde van las rutas: bajo los edificios, y su copia tenue justo debajo de los textos */
   map.bajoCiudad = () => ['rv-ciudad', 'rv-3d', PRIMERA_ETIQUETA].find(hay); map.bajoTextos = () => hay(PRIMERA_ETIQUETA) ? PRIMERA_ETIQUETA : hay('rv-vehiculo') ? 'rv-vehiculo' : undefined;
   const hay = id => !!m.getLayer(id), encima = () => { const l = [...map.lines.values()].map(l => l.id + 'f').find(hay); return l || (hay(PRIMERA_ETIQUETA) ? PRIMERA_ETIQUETA : undefined); };
+  const comercios = () => { for (const id of ['l-cerca', 'l-farmacia', 'l-dormir']) if (hay(id)) m.setLayoutProperty(id, 'visibility', ruta ? 'none' : 'visible'); };
   function alumbrar() { ciudad.luz = coche.luz = luz(); m.triggerRepaint(); }
   /* edificios en relieve; si la capa propia no puede arrancar, los bloques lisos de MapLibre */
   function poner3D() {
@@ -61,12 +69,16 @@ export function crearEscena(map, { settings, auto }) {
     ciudad, coche, poner3D, alumbrar,
     get nivel() { return nivel; },
     /* antes de volver a dibujar las rutas, tras cargar un estilo */
-    estilo(k) { clave = k; ponerIconos(m, k === 'oscuro'); alumbrar(); poner3D(); },
+    estilo(k) { clave = k; ponerIconos(m, k === 'oscuro'); alumbrar(); poner3D(); comercios(); },
     calidad(v) { settings.calidad = v; cambiarNivel(v === 'auto' ? nivelAuto() : v); },
     /* modo: null | 'car' | 'bike' | 'foot'. En bici y a pie el vehículo cambia solo */
     vehiculo(op, modo) { navegando = !!modo; coche.nav = navegando; if (!modo) coche.freno = 0; coche.poner(Object.assign({}, op, modo === 'bike' ? { modelo: 'bici' } : modo === 'foot' ? { modelo: 'peaton' } : {})); },
+    /* en ruta se esconden los comercios: solo quedan gasolineras, cargadores, metro, hospitales y monumentos */
+    navegar(on) { ruta = on; comercios(); },
     mover(p, ms) { const primero = !donde; donde = { lat: p.lat, lng: p.lng }; coche.mover(p, ms); if (primero) alumbrar(); },
     intermitente: l => coche.intermitente(l),
+    /* tramo de ruta por delante ([{ lat, lng }…], el primero es tu posición): los edificios que lo tapan se transparentan. null = ninguno */
+    camino(pts) { ciudad.camino = pts && pts.length > 1 ? resumir(pts, 7).map(p => [mercX(p.lng), mercY(p.lat)]) : null; },
     get conVehiculo() { return !!coche.p && !coche.fallo; },
     /* ¿se ha tocado el vehículo? p = { lat, lng } del toque */
     tocado(p) { if (!coche.a) return false; const a = m.project([p.lng, p.lat]), b = m.project([coche.a.lng, coche.a.lat]); return Math.hypot(a.x - b.x, a.y - b.y) < 34; },

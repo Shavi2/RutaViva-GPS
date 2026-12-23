@@ -41,11 +41,11 @@ void main(){
   else if(m==19){ b=vec3(.05,.055,.065); bri=1.; f0=.10; rug=.05; emi=vec3(1.,.96,.88)*uLuz.x*.10; }
   float nl=max(dot(N,uSol),0.), nv=max(dot(N,V),.001), cielo=.5+.5*N.z;
   float ao=mix(.42,1.,smoothstep(0.,.55,vL.z)); // el suelo tapa la luz en los bajos
-  vec3 amb=mix(uSueloC,uCieloC,cielo)*ao, dif=b*(1.-met*.72)*(amb+uSolC*nl);
+  vec3 amb=(mix(uSueloC,uCieloC,cielo)+uNoche*(vec3(.10,.115,.16)+vec3(.34,.29,.22)*max(N.z,0.)))*ao, dif=b*(1.-met*.72)*(amb+uSolC*nl); // de noche lo alumbran las farolas: tiene que verse bien
   vec3 R=reflect(-V,N), H=normalize(V+uSol); float F=f0+(1.-f0)*pow(1.-nv,5.), nh=max(dot(N,H),0.);
   vec3 E=entorno(normalize(mix(R,N,rug*.6))), Fm=mix(vec3(F),b*(.85+.15*F)+F*.25,met);
   float e=mix(8.,900.,(1.-rug)*(1.-rug)); vec3 spec=(E*ao+uSolC*pow(nh,e)*(e*.012)*step(.001,nl))*Fm*bri;
-  vec3 c=dif+spec+emi; c=c/(1.+max(max(c.r,c.g),c.b)*.16); // comprime solo las altas luces
+  vec3 c=dif+spec+emi+uNoche*(b*.55+vec3(.03,.045,.08))*pow(1.-nv,2.5)*ao; c=c/(1.+max(max(c.r,c.g),c.b)*.16); // comprime solo las altas luces
   o=vec4(pow(max(c,0.),vec3(1./2.2)),1.);
 }`;
 /* suelo bajo el vehículo: sombra de contacto y, de noche, la luz de los faros */

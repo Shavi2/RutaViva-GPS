@@ -43,8 +43,10 @@ const recorder = createRecorder(map), rec = recorder.rec, reports = createReport
 /* ---------- qué hay abierto (para el botón Atrás) ---------- */
 let resOpen = false, sheetOpen = false;
 const closeResults = () => { resOpen = false; ui.closeResults(); };
-const closeSheet = () => { sheetOpen = false; ui.closeSheet(); };
-const sheet = () => { sheetOpen = true; return ui; }; // sheet().renderX(...) abre la hoja
+const closeSheet = () => { sheetOpen = false; cierraTaller(); ui.closeSheet(); };
+let taller = null; // vista giratoria del garaje, mientras está abierto
+function cierraTaller() { if (taller) { taller.soltar(); taller = null; } }
+const sheet = () => { sheetOpen = true; cierraTaller(); return ui; }; // sheet().renderX(...) abre la hoja
 
 /* ---------- posición ---------- */
 let me = null, last = null, meMk = null, accC = null, follow = true, watchId = null, firstFix = true, justFixed = false, geoDenied = false;
@@ -365,7 +367,7 @@ function startNav(route, dest, mode, simulate) {
   nav = Object.assign(prep(route), { dest, mode, start: Date.now(), reFail: 0, reSeq: 0 });
   reports.resetAlerts(); shown = null;
   ui.renderSpeed({ show: true, kmh: me ? Math.max(0, Math.round((me.speed || 0) * 3.6)) : 0, limit, over: false });
-  closeSheet(); drawNav(); escena.vehiculo(settings.vehiculo, mode);
+  closeSheet(); drawNav(); escena.vehiculo(settings.vehiculo, mode); escena.navegar(true);
   ui.showNav(true);
   follow = true; ui.showRecenter(false); ui.liftUi(true); ui.setVoiceBtn(settings.voice);
   keepAwake(true);
@@ -380,7 +382,7 @@ function startNav(route, dest, mode, simulate) {
 function stopNav(msg) {
   const simulated = !!sim;
   if (sim) { clearInterval(sim.t); sim = null; last = null; } // el primer fijo real tras simular no calcula velocidad con el último simulado
-  nav = null; keepAwake(false); limit = null; limAt = null; escena.intermitente(null); escena.vehiculo(settings.vehiculo, null);
+  nav = null; keepAwake(false); limit = null; limAt = null; escena.intermitente(null); escena.camino(null); escena.vehiculo(settings.vehiculo, null); escena.navegar(false);
   ui.showNav(false); setSigns([]);
   /* fuera de navegación el velocímetro solo se ve en marcha (>= 5 km/h); tras simular, la velocidad simulada no cuenta */
   const kmh = me && !simulated ? Math.max(0, Math.round((me.speed || 0) * 3.6)) : 0;
@@ -406,6 +408,12 @@ async function reroute() {
     if (++N.reFail === 1) toast('No se pudo recalcular. Sigue hacia el destino.');
   } finally { if (seq === N.reSeq) N.rerouting = false; }
 }
+/* puntos de la ruta desde el i hasta `m` metros más allá */
+function porDelante(N, de, i, m) {
+  const o = [de]; let a = de, queda = m;
+  for (; i < N.c.length && queda > 0; i++) { const b = N.c[i], l = hav(a, b); if (l < .5) continue; const k = Math.min(1, queda / l); a = { lat: a.lat + (b.lat - a.lat) * k, lng: a.lng + (b.lng - a.lng) * k }; o.push(a); queda -= l; }
+  return o;
+}
 function navUpdate() {
   const N = nav; if (!N || !me) return;
   const sp = me.speed || 0; N.v = N.v == null || N.v < 2 ? sp : 0.3 * sp + 0.7 * N.v; // velocidad suavizada para los avisos de voz
@@ -425,6 +433,7 @@ function navUpdate() {
   const cue = voiceCue(N, k, dist, s, nx); if (cue) speak(cue.text, cue.urgent);
   { const md = s.maneuver.modifier || '', giro = /turn|end of road|fork|ramp|merge|continue/.test(s.maneuver.type) && !/straight/.test(md), aviso = Math.max(38, (N.v || 0) * 4.5); // intermitente del vehículo antes de girar
     escena.intermitente(giro && dist < aviso ? (/left|uturn/.test(md) ? 'izq' : /right/.test(md) ? 'der' : null) : null); }
+  escena.camino(d <= tol && shown ? porDelante(N, shown, i + 1, 240) : null);
   if (Math.abs(done - (N.pintado || 0)) > Math.max(6, N.total / 4000)) { N.pintado = done; routeLayer.items.forEach(l => l.avance && l.avance(done / N.total)); }
   const remT = N.r.duration * (left / N.total);
   ui.renderNav({
@@ -552,9 +561,7 @@ function menu() {
 let mini = null, miniK = '';
 /* miniaturas de los modelos con tu color (se rehacen solo si cambia el aspecto) */
 function minis() { const v = settings.vehiculo, k = [v.color, v.techo, v.acabado, v.llanta].join(); if (k !== miniK) { miniK = k; try { mini = miniaturas(v); } catch (e) { console.error(e); mini = {}; } } return mini || {}; }
-let taller = null;
 function garaje() {
-  if (taller) { taller.soltar(); taller = null; }
   sheet().renderGaraje({ v: settings.vehiculo, modelos: TIPOS.map(id => ({ id, nombre: NOMBRE[id], img: minis()[id] || '' })), colores: COLORES }, {
     onLienzo: c => { try { taller = new Garaje(c, settings.vehiculo); } catch (e) { console.error(e); } },
     onCambio: (k, x) => {
@@ -607,8 +614,8 @@ ui.bindStatic({
   onSearchEnter: v => search(v),
   onSearchEscape: () => closeResults(),
   onSearchClear: () => showRows(savedRows()),
-  onSheetSwipe: () => { sheetOpen = false; clearPreview(); },
-  onSheetClose: () => { sheetOpen = false; clearPreview(); } // la X de la hoja: igual que el gesto
+  onSheetSwipe: () => { sheetOpen = false; cierraTaller(); clearPreview(); },
+  onSheetClose: () => { sheetOpen = false; cierraTaller(); clearPreview(); } // la X de la hoja: igual que el gesto
 });
 drawFavs(); reports.draw(); ui.liftUi(false);
 ui.set3DBtn(!!settings.d3);
