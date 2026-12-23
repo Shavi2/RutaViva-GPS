@@ -95,7 +95,7 @@ const STUB_STYLE = col => ({ version: 8, glyphs: 'https://tiles.openfreemap.org/
  *      net: { routeFail, searchFail (Nominatim), suggestFail/suggestBody (Photon), overpassFail, offline, limit, noSigns, routeDelay }, sw (permitir service worker), realTiles
  */
 async function openApp(browser, base, opt = {}) {
-  const ctxOpt = { viewport: opt.viewport || { width: 412, height: 860 }, deviceScaleFactor: 1, colorScheme: opt.scheme || 'light', serviceWorkers: opt.sw ? 'allow' : 'block', locale: 'es-ES', timezoneId: 'Europe/Madrid', hasTouch: !!opt.touch, isMobile: !!opt.mobile };
+  const ctxOpt = { viewport: opt.viewport || { width: 412, height: 860 }, deviceScaleFactor: opt.dpr || 1, colorScheme: opt.scheme || 'light', serviceWorkers: opt.sw ? 'allow' : 'block', locale: 'es-ES', timezoneId: 'Europe/Madrid', hasTouch: !!opt.touch, isMobile: !!opt.mobile };
   if (opt.playwrightGeo) { ctxOpt.geolocation = opt.playwrightGeo; ctxOpt.permissions = ['geolocation']; }
   const ctx = await browser.newContext(ctxOpt);
   const net = Object.assign({ limit: 50 }, opt.net || {});

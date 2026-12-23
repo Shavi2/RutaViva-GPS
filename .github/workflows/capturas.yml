@@ -1,0 +1,27 @@
+# Capturas de trabajo de la rama graficos-3d con mapa real; se guardan en la rama capturas-graficos
+name: Capturas de trabajo
+on:
+  push:
+    branches: [graficos-3d]
+concurrency: { group: capturas, cancel-in-progress: true }
+jobs:
+  capturas:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with: { node-version: 22 }
+      - name: Capturas
+        run: |
+          mkdir -p /tmp/pw /tmp/shots && cd /tmp/pw && npm init -y >/dev/null && PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD=1 npm i playwright@1.65.2 >/dev/null
+          cd $GITHUB_WORKSPACE
+          NODE_PATH=/tmp/pw/node_modules RV_SHOTS=/tmp/shots RV_CHROME=$(which google-chrome) node tools/escenas.cjs "$(cat tools/filtro.txt 2>/dev/null)"
+          curl -s https://tiles.openfreemap.org/planet | head -c 900 >> /tmp/shots/registro.txt || true
+          curl -s https://tiles.openfreemap.org/styles/liberty | python3 -c "import json,sys;d=json.load(sys.stdin);print();print('sprite',d['sprite'],'glyphs',d['glyphs'],'fuentes',{k:{a:b for a,b in v.items()} for k,v in d['sources'].items()});print(sorted({str(l.get('layout',{}).get('text-font')) for l in d['layers']}))" >> /tmp/shots/registro.txt || true
+      - name: Guardar en la rama capturas-graficos
+        run: |
+          cd /tmp/shots && git init -q -b capturas-graficos && git add -A
+          git -c user.name=capturas -c user.email=capturas@users.noreply.github.com commit -qm "Capturas de ${{ github.sha }}"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" capturas-graficos
