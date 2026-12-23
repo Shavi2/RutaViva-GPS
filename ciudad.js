@@ -1,6 +1,6 @@
 /* Capa 3D de la ciudad para MapLibre: fachadas con ventanas, tejados, sombras en el suelo y árboles.
    La geometría sale de las mismas teselas que ya ha bajado el mapa y se construye en un hilo aparte (ciudad-obrero.js). */
-import { mul, invert, apply, translation, scaling, clamp, smooth, hex, mercX, mercY, mercPerMeter, latOf } from './mate.js';
+import { mul, invert, apply, translation, scaling, clamp, smooth, mercX, mercY, mercPerMeter, latOf } from './mate.js';
 import { SUP, REJ } from './ciudad-malla.js';
 
 const Z = 14, N14 = 2 ** Z, BYTES = 24;
@@ -96,6 +96,10 @@ const FSA = COMUN + LUZ + `
 in vec3 vP; in vec3 vN; in vec2 vK; out vec4 o; void main(){ ventana(); vec3 N=normalize(vN); float h=vK.y/255.,d=length(uCam-vP); vec3 b=vK.x<.5?vec3(.115,.075,.05):vK.x<1.5?mix(vec3(.075,.17,.045),vec3(.20,.29,.075),h):mix(vec3(.035,.105,.05),vec3(.06,.14,.05),h);
   float nl=max(dot(N,uSol)*.78+.22,0.); vec3 c=b*(mix(uSueloC,uCieloC,.5+.5*N.z)*mix(.55,1.05,smoothstep(1.5,7.5,vP.z))+uSolC*nl*1.05); if(uNoche>0.) c+=b*uFarola*exp(-vP.z/4.)*.8*uNoche; o=vec4(sqrt(clamp(conNiebla(c,d),0.,1.)),1.); }`;
 
+/* sin transparencias: para los trozos que quedan más allá de tu vehículo y de la ruta (la GPU descarta antes lo que no se ve) */
+const FS0 = FS.replace('  ventana();\n', '');
+const MEMORIA = { alta: 190, media: 110, baja: 60 }, TOLERANCIA = { alta: .3, media: .5, baja: .9 }; // MB de geometría y metros de detalle que se pierden en los contornos
+
 function programa(gl, vs, fs, n) {
   const p = gl.createProgram();
   for (const [t, s] of [[gl.VERTEX_SHADER, vs], [gl.FRAGMENT_SHADER, fs]]) { const h = gl.createShader(t); gl.shaderSource(h, s); gl.compileShader(h); if (!gl.getShaderParameter(h, gl.COMPILE_STATUS) && !gl.isContextLost()) throw new Error('sombreador ' + n + ': ' + gl.getShaderInfoLog(h)); gl.attachShader(p, h); gl.deleteShader(h); }
@@ -119,13 +123,13 @@ export class Ciudad {
   /* luz: ambiente(...) de luz.js; nivel: 'alta' | 'media' | 'baja'; teselas(): [{ x, y, datos }] de zoom 14 a la vista (por defecto, las del mapa) */
   constructor({ luz, nivel = 'alta', teselas, obreros } = {}) {
     this.id = 'rv-ciudad'; this.type = 'custom'; this.renderingMode = '3d'; this.luz = luz; this.nivel = nivel; this.teselas = teselas || (() => this.delMapa()); this.nObreros = obreros;
-    this.T = new Map(); this.cola = []; this.enVuelo = 0; this.sec = 0; this.veh = null; this.camino = null; this.seg = null; this.fallo = null; this.antes = null; this.cuadros = 0;
+    this.T = new Map(); this.cola = []; this.enVuelo = 0; this.sec = 0; this.veh = null; this.camino = null; this.seg = null; this.recorte = 1; this.fallo = null; this.antes = null; this.cuadros = 0;
   }
   onAdd(map, gl) {
     this.map = map; if (this.pE && this.gl === gl) return; // al cambiar de estilo MapLibre la quita y la vuelve a poner: todo sigue en la tarjeta gráfica
     this.gl = gl; if (typeof WebGL2RenderingContext === 'undefined' || !(gl instanceof WebGL2RenderingContext)) { this.fallo = new Error('sin WebGL 2'); return; }
     try {
-      this.pE = programa(gl, VS, FS, 'edificios'); this.pS = programa(gl, VSS, FSS, 'sombra'); this.pC = programa(gl, VSC, FSC, 'mezcla'); this.pA = programa(gl, VSA, FSA, 'árboles');
+      this.pE = programa(gl, VS, FS, 'edificios'); this.p0 = programa(gl, VS, FS0, 'edificios lejanos'); this.pS = programa(gl, VSS, FSS, 'sombra'); this.pC = programa(gl, VSC, FSC, 'mezcla'); this.pA = programa(gl, VSA, FSA, 'árboles');
       const a = mallaArbol(); this.arb = a; this.aV = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, this.aV); gl.bufferData(gl.ARRAY_BUFFER, a.v, gl.STATIC_DRAW); this.vacio = gl.createVertexArray();
       this.aI = gl.createBuffer(); gl.bindVertexArray(null); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, this.aI); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, a.idx, gl.STATIC_DRAW); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, null);
       this.fb = gl.createFramebuffer(); this.tx = gl.createTexture(); this.fw = this.fh = 0;
@@ -152,7 +156,7 @@ export class Ciudad {
     while (this.obreros && this.cola.length && this.enVuelo < this.obreros.length) {
       this.cola.sort((a, b) => a.d - b.d); const t = this.cola.shift(); if (!this.T.has(t.id)) continue;
       this.enVuelo++; const b = t.datos.slice(0); t.datos = null; const w = this.obreros[this.sec++ % this.obreros.length];
-      w.postMessage({ id: t.id, datos: b, t: { z: Z, x: t.x, y: t.y }, op: { detalle: this.nivel !== 'baja', arboles: this.nivel === 'alta' ? 2600 : this.nivel === 'media' ? 1200 : 0 } }, [b]);
+      w.postMessage({ id: t.id, datos: b, t: { z: Z, x: t.x, y: t.y }, op: { detalle: this.nivel !== 'baja', tol: TOLERANCIA[this.nivel], arboles: this.nivel === 'alta' ? 2600 : this.nivel === 'media' ? 1200 : 0 } }, [b]);
     }
   }
   subir(t, g) {
@@ -160,7 +164,7 @@ export class Ciudad {
     const at = (i, n, tipo, norma, off) => { gl.enableVertexAttribArray(i); gl.vertexAttribPointer(i, n, tipo, norma, BYTES, off); };
     at(0, 4, gl.SHORT, false, 0); at(1, 2, gl.SHORT, false, 8); at(2, 4, gl.BYTE, true, 12); at(3, 4, gl.UNSIGNED_BYTE, true, 16); at(4, 4, gl.UNSIGNED_BYTE, false, 20);
     gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, t.bi); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, g.idx, gl.STATIC_DRAW); gl.bindVertexArray(null);
-    t.rangos = g.rangos; t.mu = g.mu; t.E = g.E; t.n = g.idx.length; t.nArb = g.nArb; t.nEdif = g.nEdif;
+    t.rangos = g.rangos; t.mu = g.mu; t.E = g.E; t.n = g.idx.length; t.peso = (g.vert.byteLength + g.idx.byteLength + g.arb.byteLength) / 1048576; t.nArb = g.nArb; t.nEdif = g.nEdif;
     if (g.nArb[0] + g.nArb[1]) { t.ba = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, t.ba); gl.bufferData(gl.ARRAY_BUFFER, g.arb, gl.STATIC_DRAW); t.va = [0, 1].map(k => { const v = gl.createVertexArray(); gl.bindVertexArray(v); gl.bindBuffer(gl.ARRAY_BUFFER, this.aV); gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 4, gl.FLOAT, false, 28, 0); gl.enableVertexAttribArray(1); gl.vertexAttribPointer(1, 3, gl.FLOAT, false, 28, 16); gl.bindBuffer(gl.ARRAY_BUFFER, t.ba); gl.enableVertexAttribArray(5); gl.vertexAttribPointer(5, 4, gl.SHORT, false, 8, k ? g.nArb[0] * 8 : 0); gl.vertexAttribDivisor(5, 1); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, this.aI); gl.bindVertexArray(null); return v; }); }
     gl.bindBuffer(gl.ARRAY_BUFFER, null);
   }
@@ -172,7 +176,7 @@ export class Ciudad {
   preparar(m) {
     const map = this.map, zoom = map.getZoom(); this.lista = []; if (!this.pE || this.fallo || zoom < 14.2) return;
     const inv = invert(m); if (!inv) return; const q = apply(inv, 0, 0, 1, 0).map((v, i) => v - inv[12 + i]), cam = [q[0] / q[3], q[1] / q[3], q[2] / q[3]], c = map.getCenter(), cx = mercX(c.lng), cy = mercY(c.lat), pm = mercPerMeter(c.lat);
-    const D = Math.hypot(cam[0] - cx, cam[1] - cy, cam[2]) / pm, alc = clamp(D * (this.nivel === 'baja' ? 2.1 : 3.1), 700, this.nivel === 'alta' ? 3400 : this.nivel === 'media' ? 2500 : 1600);
+    const D = Math.hypot(cam[0] - cx, cam[1] - cy, cam[2]) / pm, alc = this.recorte * clamp(D * (this.nivel === 'baja' ? 2.1 : 3.1), 700, this.nivel === 'alta' ? 3400 : this.nivel === 'media' ? 2500 : 1600);
     this.lejos = [alc * .55, alc]; this.crece = smooth(14.2, 15.2, zoom); const ahora = performance.now(), camM = [cam[0], cam[1]];
     /* las del mapa más las ya construidas (al cambiar de estilo el mapa tarda en volver a tener las suyas) */
     const todas = new Map(); for (const t of this.T.values()) todas.set(t.id, t); for (const o of this.teselas()) if (!todas.has(o.x + '/' + o.y)) todas.set(o.x + '/' + o.y, o);
@@ -183,11 +187,14 @@ export class Ciudad {
       t.uso = ahora; if (!t.vao) continue;
       const lat = latOf((o.y + .5) / N14), pmT = mercPerMeter(lat), e = 1 / (N14 * t.E * 4), al = smooth(0, 1, (ahora - t.t0) / 550), k = Math.max(.02, this.crece * al); if (al < 1) this.map.triggerRepaint();
       const M = mul(m, mul(translation(tx, ty, 0), scaling(e, e, pmT))), mq = t.mu / 4, cm = [(cam[0] - tx) / e * mq, -(cam[1] - ty) / e * mq, cam[2] / pmT];
-      const vis = []; for (let i = 0; i < REJ * REJ; i++) { const r = t.rangos[i]; if (r[1] + r[3] === 0) continue; const w = t.E * 4 / REJ, x0 = i % REJ * w, y0 = Math.floor(i / REJ) * w, mg = 60 / mq; if (!fuera(M, x0 - mg, y0 - mg, x0 + w + mg, y0 + w + mg, r[4] * k)) { const px = clamp(cm[0], x0 * mq, (x0 + w) * mq) - cm[0], py = clamp(-cm[1], y0 * mq, (y0 + w) * mq) + cm[1], ds = Math.hypot(px, py); if (ds < alc) vis.push([i, ds]); } }
+      const vis = []; for (let i = 0; i < REJ * REJ; i++) { const r = t.rangos[i]; if (r[1] + r[3] === 0) continue; const w = t.E * 4 / REJ, x0 = i % REJ * w, y0 = Math.floor(i / REJ) * w, mg = 60 / mq; const cerca = visible(M, x0 - mg, y0 - mg, x0 + w + mg, y0 + w + mg, r[4] * k); if (cerca !== null) { const px = clamp(cm[0], x0 * mq, (x0 + w) * mq) - cm[0], py = clamp(-cm[1], y0 * mq, (y0 + w) * mq) + cm[1], ds = Math.hypot(px, py); if (ds < alc) vis.push([i, ds, cerca]); } }
       vis.sort((a, b) => a[1] - b[1]); this.lista.push({ t, M: new Float32Array(M), cm, k, mq, vis, d });
     }
     this.lista.sort((a, b) => a.d - b.d); this.siguiente();
-    if (this.T.size > 16) { const l = [...this.T.values()].filter(t => t.uso < ahora - 4000 && t.listo).sort((a, b) => a.uso - b.uso); while (this.T.size > 12 && l.length) { const t = l.shift(); this.soltar(t); this.T.delete(t.id); } }
+    /* memoria: primero se sueltan las teselas que hace más que no se ven; si las visibles ya no caben, se acorta la distancia */
+    let suma = 0, enUso = 0; const tope = MEMORIA[this.nivel]; for (const t of this.T.values()) { suma += t.peso || 0; if (t.uso === ahora) enUso += t.peso || 0; }
+    if (suma > tope || this.T.size > 24) for (const t of [...this.T.values()].filter(t => t.uso < ahora - 1500 && t.listo).sort((a, b) => a.uso - b.uso)) { if (suma <= tope * .8 && this.T.size <= 18) break; suma -= t.peso || 0; this.soltar(t); this.T.delete(t.id); }
+    if (enUso > tope) this.recorte = Math.max(.4, this.recorte * .93); else if (enUso < tope * .6 && this.recorte < 1) this.recorte = Math.min(1, this.recorte * 1.004);
   }
   get sombras() { return this.nivel !== 'baja' && this.luz.sombra[3] > 0; }
 
@@ -200,7 +207,7 @@ export class Ciudad {
       gl.bindFramebuffer(gl.FRAMEBUFFER, this.fb); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, this.tx, 0);
       gl.viewport(0, 0, w, h); gl.colorMask(true, true, true, true); gl.disable(gl.SCISSOR_TEST); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT); gl.disable(gl.DEPTH_TEST); gl.disable(gl.STENCIL_TEST); gl.disable(gl.BLEND); gl.disable(gl.CULL_FACE);
       const s = this.luz.sol, u = this.pS.u; gl.useProgram(this.pS.p);
-      for (const l of this.lista) { this.vista(u, l); gl.uniform2f(u.uDir, -s[0] / s[2] / l.mq, s[1] / s[2] / l.mq); gl.bindVertexArray(l.t.vao); this.trozos(l, false); }
+      for (const l of this.lista) { this.vista(u, l); gl.uniform2f(u.uDir, -s[0] / s[2] / l.mq, s[1] / s[2] / l.mq); gl.bindVertexArray(l.t.vao); this.trozos(l, false, v => v[1] < this.lejos[1] * .88); }
       if (this.nivel === 'alta') this.dibujaArboles(true);
       gl.bindVertexArray(null); gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, W, H);
     } catch (e) { this.fallo = this.fallo || e; console.error(e); }
@@ -217,9 +224,9 @@ export class Ciudad {
     const q = this.veh; gl.uniform4f(u.uVeh, q ? q[0] : 0, q ? q[1] : 0, q ? q[2] : 0, q ? q[3] : 0);
     const g = this.seg; gl.uniform1i(u.uNSeg, g ? g.k : 0); if (g) { gl.uniform4fv(u['uSeg[0]'], g.a); gl.uniform2fv(u['uSegW[0]'], g.w); gl.uniform1f(u.uRad, g.r); }
   }
-  /* dibuja los trozos visibles juntando los que van seguidos */
-  trozos(l, detalles) {
-    const gl = this.gl, cerca = this.nivel === 'alta' ? .55 : .3, r = []; for (const [i, d] of l.vis) { const g = l.t.rangos[i], x = detalles && d < this.lejos[1] * cerca; if (g[1] + (x ? g[3] : 0)) r.push([g[0], g[1] + (x ? g[3] : 0)]); }
+  /* dibuja los trozos visibles juntando los que van seguidos. que(trozo) → ¿toca ahora? */
+  trozos(l, detalles, que) {
+    const gl = this.gl, cerca = this.nivel === 'alta' ? .55 : .3, r = []; for (const v of l.vis) { const [i, d] = v; if (que && !que(v)) continue; const g = l.t.rangos[i], x = detalles && d < this.lejos[1] * cerca; if (g[1] + (x ? g[3] : 0)) r.push([g[0], g[1] + (x ? g[3] : 0)]); }
     r.sort((a, b) => a[0] - b[0]); for (let i = 0; i < r.length;) { let a = r[i][0], n = r[i][1]; i++; while (i < r.length && r[i][0] === a + n) { n += r[i][1]; i++; } gl.drawElements(gl.TRIANGLES, n, gl.UNSIGNED_INT, a * 4); }
   }
   dibujaArboles(sombra) {
@@ -235,8 +242,11 @@ export class Ciudad {
         gl.uniform2f(u.uPx, 1 / this.fw, 1 / this.fh); gl.uniform4f(u.uCol, c[0], c[1], c[2], c[3] * this.crece); gl.bindVertexArray(this.vacio); gl.drawArrays(gl.TRIANGLES, 0, 3);
       }
       gl.enable(gl.DEPTH_TEST); gl.depthFunc(gl.LEQUAL); gl.depthMask(true); gl.disable(gl.BLEND); gl.enable(gl.CULL_FACE); gl.cullFace(gl.BACK); gl.frontFace(gl.CW);
-      const u = this.pE.u; gl.useProgram(this.pE.p); this.ambiente(u); gl.uniform1f(u.uDet, this.nivel === 'baja' ? .75 : 1);
-      for (const l of this.lista) { this.vista(u, l); gl.bindVertexArray(l.t.vao); this.trozos(l, this.nivel !== 'baja'); }
+      let w = this.veh ? this.veh[3] : 0; if (this.seg) for (let i = 0; i < this.seg.k * 2; i++) w = Math.max(w, 1 / this.seg.w[i]); // hasta aquí puede haber que abrir hueco
+      for (const [pr, que] of w > 0 ? [[this.pE, v => v[2] < w], [this.p0, v => v[2] >= w]] : [[this.p0, null]]) {
+        const u = pr.u; gl.useProgram(pr.p); this.ambiente(u); gl.uniform1f(u.uDet, this.nivel === 'baja' ? .75 : 1);
+        for (const l of this.lista) if (!que || l.vis.some(que)) { this.vista(u, l); gl.bindVertexArray(l.t.vao); this.trozos(l, this.nivel !== 'baja', que); }
+      }
       gl.disable(gl.CULL_FACE); if (this.nivel !== 'baja') this.dibujaArboles(false);
       gl.bindVertexArray(null); this.cuadros++;
     } catch (e) { this.fallo = e; console.error(e); }
@@ -244,9 +254,8 @@ export class Ciudad {
   /* ¿está todo lo visible construido? (para las capturas y las pruebas) */
   get lista100() { return this.enVuelo === 0 && this.cola.length === 0 && [...this.T.values()].every(t => t.listo && (!t.t0 || performance.now() - t.t0 > 700)); }
 }
-/* ¿queda la caja (en unidades de tesela·4 y metros) fuera de la pantalla? */
-function fuera(M, x0, y0, x1, y1, h) {
-  let a = 0, b = 0, c = 0, d = 0, e = 0; for (let i = 0; i < 8; i++) { const p = apply(M, i & 1 ? x1 : x0, i & 2 ? y1 : y0, i & 4 ? h : 0), w = p[3]; if (p[0] < -w) a++; if (p[0] > w) b++; if (p[1] < -w) c++; if (p[1] > w) d++; if (w <= 0) e++; }
-  return a === 8 || b === 8 || c === 8 || d === 8 || e === 8;
+/* caja en unidades de tesela·4 y metros: null si queda fuera de la pantalla; si no, la distancia de su punto más cercano */
+function visible(M, x0, y0, x1, y1, h) {
+  let a = 0, b = 0, c = 0, d = 0, e = 0, m = Infinity; for (let i = 0; i < 8; i++) { const p = apply(M, i & 1 ? x1 : x0, i & 2 ? y1 : y0, i & 4 ? h : 0), w = p[3]; if (p[0] < -w) a++; if (p[0] > w) b++; if (p[1] < -w) c++; if (p[1] > w) d++; if (w <= 0) e++; if (w < m) m = w; }
+  return a === 8 || b === 8 || c === 8 || d === 8 || e === 8 ? null : m;
 }
-void hex;

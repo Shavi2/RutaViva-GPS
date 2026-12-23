@@ -49,11 +49,17 @@ function sentido() {
 function punta(color) {
   const [c, g] = lienzo(16, 16); g.lineCap = g.lineJoin = 'round'; g.lineWidth = 2.6; g.strokeStyle = color; g.beginPath(); g.moveTo(5.5, 3.5); g.lineTo(10.5, 8); g.lineTo(5.5, 12.5); g.stroke(); return datos(c, g);
 }
+/* charco de luz de una farola sobre la calle */
+function farola() {
+  const [c, g] = lienzo(32, 32), r = g.createRadialGradient(16, 16, 0, 16, 16, 16); r.addColorStop(0, 'rgba(255,214,150,.80)'); r.addColorStop(.12, 'rgba(255,196,116,.55)'); r.addColorStop(.45, 'rgba(255,170,84,.20)'); r.addColorStop(1, 'rgba(255,160,70,0)');
+  g.fillStyle = r; g.fillRect(0, 0, 32, 32); return datos(c, g);
+}
 /* añade a MapLibre los iconos del estilo; se llama cada vez que se carga un estilo */
 export function ponerIconos(m, noche) {
   const pon = (id, img, o) => { try { if (m.hasImage(id)) m.removeImage(id); m.addImage(id, img, Object.assign({ pixelRatio: T }, o)); } catch (e) { console.error(e); } };
   for (const id in LUGAR) pon(id, lugar(LUGAR[id], noche));
   const s = { stretchX: [[8 * T, 14 * T]], stretchY: [[6 * T, 10 * T]], content: [3 * T, 2 * T, 19 * T, 14 * T] };
   pon('rv-escudo-azul', escudo(noche ? '#1c4fb8' : '#1d5fd6', noche ? '#b9c9ea' : '#ffffff'), s); pon('rv-escudo-rojo', escudo(noche ? '#a92a2a' : '#cf2f2f', noche ? '#e3bcbc' : '#ffffff'), s); pon('rv-escudo-naranja', escudo(noche ? '#c78532' : '#ffb03b', noche ? '#5a3a12' : '#8a5a12'), s);
+  if (noche) pon('rv-farola', farola());
   pon('rv-sentido', sentido(), { sdf: true }); pon('rv-punta', punta('rgba(255,255,255,.95)'));
 }

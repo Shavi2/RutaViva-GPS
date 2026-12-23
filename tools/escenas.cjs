@@ -14,16 +14,18 @@ const S = {};
 const mapa = (scheme, extra = {}) => async ({ open }) => {
   const app = await open({ scheme, ...extra });
   await app.fix({ ...(extra.pos || SOL), speed: 0, heading: extra.cam ? extra.cam.bearing : 28 });
+  if (extra.antes) { await app.page.evaluate(u => new Promise(r => { const m = window.__map; m.m.once('style.load', () => setTimeout(r, 500)); m.m.setStyle(u, { diff: false }); }), extra.antes); }
+  if (extra.hora) await app.page.evaluate(t => window.__map.escena.hora(t), extra.hora);
   await cam(app, extra.cam || { center: [-3.7038, 40.4168], zoom: 16.6, pitch: 58, bearing: 28 });
   await settle(app); return app;
 };
 const nav = (scheme, extra = {}) => async ({ open }) => {
   const app = await open({ scheme, ...extra });
-  await app.fix({ lat: route[0].lat, lng: route[0].lng, speed: 0, heading: 0 });
+  const pts = lib.resample(route, 15).slice(extra.desde || 0); await app.fix({ lat: pts[0].lat, lng: pts[0].lng, speed: 0, heading: pts[0].heading });
   await lib.searchAndPick(app); await app.page.click('#pGo'); await app.page.waitForSelector('#go'); await app.page.waitForTimeout(800);
   if (extra.plan) { await settle(app); return app; }
   await app.page.click('#go'); await app.page.waitForSelector('#navTop:not(.hide)');
-  await app.drive(lib.resample(route, 15).slice(0, extra.puntos || 14), { speed: 12, ms: 350 });
+  await app.drive(pts.slice(0, extra.puntos || 14), { speed: 12, ms: 350 });
   await app.page.waitForTimeout(1500); await settle(app); return app;
 };
 S['mapa-dia'] = mapa('light');
@@ -50,7 +52,20 @@ S['datos'] = async ({ open }) => {
   }
   return app;
 };
-S['nav-horizontal'] = nav('light', { viewport: { width: 860, height: 412 } });
+S['nav-horizontal'] = nav('light', { viewport: { width: 860, height: 412 }, puntos: 40 });
+S['nav-horizontal-noche'] = nav('dark', { viewport: { width: 860, height: 412 }, puntos: 40 });
+const LIB = 'https://tiles.openfreemap.org/styles/', PLANO = { center: [-3.6925, 40.4155], zoom: 15.4, pitch: 0, bearing: 0 }, d2 = { d3: false };
+S['plano-antes'] = mapa('light', { cam: PLANO, settings: d2, antes: LIB + 'liberty' });
+S['plano-dia'] = mapa('light', { cam: PLANO, settings: d2 });
+S['plano-noche'] = mapa('dark', { cam: PLANO, settings: d2 });
+S['ciudad-dia'] = mapa('light', { cam: { center: [1.23, 41.13], zoom: 12.6, pitch: 0, bearing: 0 } });
+S['region-noche'] = mapa('dark', { cam: { center: [1.4, 41.4], zoom: 8.6, pitch: 0, bearing: 0 } });
+S['atardecer'] = mapa('light', { hora: Date.parse('2026-06-20T18:35:00Z'), cam: { center: [-3.6936, 40.4193], zoom: 16.4, pitch: 62, bearing: -20 }, pos: { lat: 40.4193, lng: -3.6936 } });
+const coche = (scheme, vehiculo, desde, extra) => nav(scheme, { settings: { vehiculo }, desde, puntos: 5, ...extra });
+S['veh-deportivo'] = coche('light', { modelo: 'deportivo', color: '#f5b70a', franjas: true }, 62);
+S['veh-moto'] = coche('light', { modelo: 'moto', color: '#d4141c' }, 62);
+S['veh-furgoneta'] = coche('dark', { modelo: 'furgoneta', color: '#f4f5f7' }, 62);
+S['garaje'] = async ({ open }) => { const app = await mapa('light')({ open }); await app.page.click('#menuB'); await app.page.click('#mVeh'); await app.page.waitForTimeout(1500); return app; };
 
 (async () => {
   const filtro = process.argv[2] ? new RegExp(process.argv[2]) : null;

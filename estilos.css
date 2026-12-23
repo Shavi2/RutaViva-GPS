@@ -21,6 +21,7 @@ body{background:var(--bg);color:var(--ink);font:16px/1.45 Inter,system-ui,sans-s
 .maplibregl-map{background:var(--bg2);font-family:inherit}
 .maplibregl-ctrl-bottom-right{bottom:calc(var(--bot) + 0px);transition:bottom .28s cubic-bezier(.2,.8,.2,1)}
 .maplibregl-ctrl-attrib{font-size:10px}
+:root[data-tema=oscuro] .maplibregl-ctrl-attrib{background:rgba(19,28,46,.8);color:#a0b2d1}:root[data-tema=oscuro] .maplibregl-ctrl-attrib a{color:#c4d2e8}:root[data-tema=oscuro] .maplibregl-ctrl-attrib-button{background-color:rgba(160,178,209,.75)}
 .maplibregl-ctrl-attrib-inner{line-height:14px}
 .rw{display:flex;align-items:center;border-bottom:1px solid var(--line)}.rw:last-child{border:0}.rw .row{flex:1;border:0}
 .goB{flex:none;width:44px;height:44px;margin-right:12px;border-radius:50%;background:var(--tBlue);color:var(--blueTxt);display:grid;place-items:center;transition:background .15s}
@@ -55,7 +56,7 @@ svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke
 .chip{flex:none;display:flex;align-items:center;gap:6px;height:44px;padding:0 14px;border-radius:22px;box-shadow:0 2px 10px rgba(16,24,40,.12);font-size:14px;font-weight:600;transition:transform .12s}
 .chip:active{transform:scale(.96)}
 .chip.q{background:var(--blue);color:#fff}.chip.q svg.i{color:#fff}
-.chip svg.i{width:18px;height:18px;color:var(--blue)}
+.chip svg.i{width:18px;height:18px;color:var(--blueTxt)}
 #results{margin-top:8px;border-radius:20px;box-shadow:var(--sh);max-height:62vh;overflow:auto;background:var(--bg);animation:pop .18s ease-out}
 @keyframes pop{from{opacity:0;transform:translateY(-6px)}}
 .row{display:flex;gap:12px;align-items:center;width:100%;text-align:left;padding:10px 16px;border-bottom:1px solid var(--line);min-height:62px}
@@ -116,7 +117,7 @@ h2{font-size:22px;line-height:1.15;margin:0 0 4px;font-weight:800;letter-spacing
 .seg{display:flex;background:var(--bg2);border-radius:14px;padding:4px;margin-bottom:14px}
 .seg button{flex:1;min-height:44px;border-radius:11px;font-weight:600;font-size:14px;display:flex;gap:6px;align-items:center;justify-content:center;color:var(--mute)}
 .seg button.on{background:var(--bg);box-shadow:0 1px 4px rgba(16,24,40,.14);color:var(--ink)}
-.seg button.on svg{color:var(--blue)}
+.seg button.on svg{color:var(--blueTxt)}
 .rt{display:flex;align-items:center;gap:14px;width:100%;text-align:left;padding:14px 16px 14px 12px;border-radius:16px;border:2px solid var(--line);margin-bottom:8px;transition:border-color .15s,background .15s}
 .rt.on{border-color:var(--blue);background:rgba(37,99,255,.07)}
 .rt big{font-size:22px;font-weight:800;white-space:nowrap;letter-spacing:-.01em}.rt small{color:var(--mute);font-size:13px}

@@ -80,6 +80,8 @@ export function estilo(clave) {
   capa('fronteras', 'line', 'boundary', { filter: ['all', ['<=', ['get', 'admin_level'], 4], ['!=', ['get', 'maritime'], 1]], paint: { 'line-color': C.limite, 'line-width': lin(3, .5, 8, 1.6), 'line-dasharray': [3, 2], 'line-opacity': ['match', ['get', 'admin_level'], [2], .9, .45] } });
   /* planta de los edificios: mapa plano y zooms lejanos (de cerca los tapa el relieve) */
   capa('edificios', 'fill', 'building', { minzoom: 13, paint: { 'fill-color': C.planta, 'fill-outline-color': C.plantaB, 'fill-opacity': lin(13, 0, 14, .9) } });
+  if (n) capa('farolas-luz', 'symbol', 'transportation', { minzoom: 15.5, filter: ['all', linea, via, ['!=', br, 'tunnel']],
+    layout: { 'symbol-placement': 'line', 'symbol-spacing': 58, 'icon-image': 'rv-farola', 'icon-size': exp(1.8, 15.5, .7, 17, 1.5, 19, 4.4), 'icon-rotation-alignment': 'map', 'icon-pitch-alignment': 'map', 'icon-allow-overlap': true, 'icon-ignore-placement': true, 'icon-padding': 0 }, paint: { 'icon-opacity': lin(15.5, 0, 16.2, .85) } });
   capa('sentido', 'symbol', 'transportation', { minzoom: 16, filter: ['all', linea, ['match', ['to-string', ['get', 'oneway']], ['1', '-1'], true, false], en('primary', 'secondary', 'tertiary', 'minor', 'service', 'trunk')],
     layout: { 'symbol-placement': 'line', 'symbol-spacing': 130, 'icon-image': 'rv-sentido', 'icon-size': lin(16, .55, 18, 1), 'icon-rotate': ['match', ['to-string', ['get', 'oneway']], '-1', 180, 0], 'icon-rotation-alignment': 'map', 'icon-pitch-alignment': 'map', 'icon-allow-overlap': true, 'icon-ignore-placement': true, 'icon-padding': 0 }, paint: { 'icon-color': C.sentido, 'icon-opacity': lin(16, 0, 16.5, n ? .55 : .8) } });
 
