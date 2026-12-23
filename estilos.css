@@ -80,7 +80,7 @@ body.fabsTight #fabs .fab:not(#locB),body.fabsTight #fabs .fgrp{display:none}
 #recenter{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(var(--bot) + 140px);z-index:16;box-shadow:var(--sh);border-radius:16px;padding:12px 20px;font-weight:700;display:flex;gap:8px;align-items:center}
 
 /* hoja inferior */
-#sheet{position:fixed;left:0;right:0;bottom:0;z-index:30;background:var(--bg);border-radius:28px 28px 0 0;box-shadow:0 -10px 40px rgba(16,24,40,.18);padding:10px 20px calc(var(--bot) + 20px);max-height:74vh;overflow:auto;max-width:640px;margin:auto;transition:transform .28s cubic-bezier(.2,.8,.2,1)}
+#sheet{position:fixed;left:0;right:0;bottom:0;z-index:30;background:var(--bg);border-radius:28px 28px 0 0;box-shadow:0 -10px 40px rgba(16,24,40,.18);padding:10px 20px calc(var(--bot) + 20px);max-height:74vh;overflow:auto;max-width:640px;margin:auto;transition:transform .28s cubic-bezier(.2,.8,.2,1);contain:paint;opacity:.999} /* contain y opacity: sin ellos, al tener desplazamiento o un lienzo dentro, Chromium da la hoja por opaca y deja en blanco el mapa de detrás o sus esquinas */
 #sheet.closed{transform:translateY(110%)}
 .grab{width:40px;height:5px;border-radius:3px;background:var(--line);margin:0 auto 12px}
 /* cerrar: #shX en todas las hojas; la de rutas trae su propio #cx con el mismo aspecto (id congelado) */
@@ -157,6 +157,7 @@ select{font:inherit;font-size:15px;color:var(--ink);background:var(--bg2);border
 .gEsc{position:sticky;top:-10px;z-index:1;margin:6px -20px 0;padding:0 20px;background:var(--bg)}
 #gL{display:block;width:100%;height:176px;border-radius:20px;background:#dfe5ec;background:radial-gradient(ellipse 75% 60% at 50% 62%,#f6f8fb,#cfd8e2);touch-action:pan-y;cursor:grab}
 #gL:active{cursor:grabbing}
+:root[data-tema=oscuro] #gL{background:#2a3954;background:radial-gradient(ellipse 75% 60% at 50% 62%,#4a5c7c,#1b2640)}
 .gMod{display:flex;gap:8px;overflow-x:auto;margin:12px -20px 0;padding:0 20px 4px;scrollbar-width:none}.gMod::-webkit-scrollbar{display:none}
 .gMod button{flex:none;width:96px;padding:6px 4px 9px;border-radius:16px;border:2px solid transparent;background:var(--bg2);font-size:13px;font-weight:600;text-align:center}
 .gMod img{display:block;width:84px;height:52px;object-fit:contain;margin:0 auto 2px}.gMod button.on{border-color:var(--blue);color:var(--blueTxt)}
@@ -168,7 +169,7 @@ select{font:inherit;font-size:15px;color:var(--ink);background:var(--bg2);border
 /* tipo de mapa con miniaturas */
 .styles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:16px}
 .sty{display:flex;flex-direction:column;gap:8px;font-weight:600;font-size:14px;text-align:left}
-.sty i{display:block;height:86px;border-radius:16px;border:3px solid transparent;box-shadow:inset 0 0 0 1px rgba(0,0,0,.08)}
+.sty i{display:block;height:86px;border-radius:16px;border:3px solid transparent;background-origin:border-box!important;box-shadow:inset 0 0 0 1px rgba(0,0,0,.08)}
 .sty.on i{border-color:var(--blue)}.sty.on{color:var(--blueTxt)}
 
 /* navegación */

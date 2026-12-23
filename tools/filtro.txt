@@ -1,1 +1,1 @@
-^(mapa-noche|tarragona-noche|plano|ciudad|region|atardecer|veh|nav-horizontal)
+^(plano|garaje|menu|veh|nav|ruta)

@@ -86,13 +86,17 @@ const INIT = `(() => {
   try { Object.defineProperty(navigator, 'clipboard', { value: { writeText: t => { window.__clip.push(t); return Promise.resolve(); } }, configurable: true }); } catch {}
 })();`;
 
-const STUB_STYLE = col => ({ version: 8, glyphs: 'https://tiles.openfreemap.org/fonts/{fontstack}/{range}.pbf', sources: {}, layers: [{ id: 'bg', type: 'background', paint: { 'background-color': col } }] });
+/** teselas simuladas: la app lleva su propio estilo y solo pide el TileJSON y las teselas. Vacías, o una ciudad inventada (opt.ciudad) para probar el 3D sin red */
+const TILEJSON = JSON.stringify({ tilejson: '3.0.0', tiles: ['https://tiles.openfreemap.org/planet/prueba/{z}/{x}/{y}.pbf'], minzoom: 0, maxzoom: 14 });
+let ciudad = null;
+const teselaCiudad = async () => { if (!ciudad) { const { codificar, ciudadFalsa } = await import('./unit/mvt.js'); ciudad = Buffer.from(codificar(ciudadFalsa())); } return ciudad; };
 
 /**
  * Abre la app con red simulada.
  * opt: viewport, scheme('light'|'dark'), hash, real (no GPS falso, usa el de Playwright), geo {lat,lng,speed,heading},
  *      realGeo (sin GPS falso: usa la geolocalización real de Chromium, p.ej. permiso denegado),
- *      net: { routeFail, searchFail (Nominatim), suggestFail/suggestBody (Photon), overpassFail, offline, limit, noSigns, routeDelay }, sw (permitir service worker), realTiles
+ *      ciudad: true → teselas con una ciudad inventada (edificios, calles, parque), para probar el 3D sin red
+ *      net: { tilesFail (teselas caídas), routeFail, searchFail (Nominatim), suggestFail/suggestBody (Photon), overpassFail, offline, limit, noSigns, routeDelay }, sw (permitir service worker), realTiles
  */
 async function openApp(browser, base, opt = {}) {
   const ctxOpt = { viewport: opt.viewport || { width: 412, height: 860 }, deviceScaleFactor: opt.dpr || 1, colorScheme: opt.scheme || 'light', serviceWorkers: opt.sw ? 'allow' : 'block', locale: 'es-ES', timezoneId: 'Europe/Madrid', hasTouch: !!opt.touch, isMobile: !!opt.mobile };
@@ -109,9 +113,11 @@ async function openApp(browser, base, opt = {}) {
 
   if (!opt.noMock) {
     if (!realTiles) {
-      await ctx.route(/tiles\.openfreemap\.org\/styles\//, r => r.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(STUB_STYLE(/dark/.test(r.request().url()) ? '#1b2026' : '#e6ebf0')) }));
       await ctx.route(/arcgisonline\.com/, r => r.fulfill({ status: 200, contentType: 'image/png', body: fs.readFileSync(path.join(ROOT, 'icon-192.png')) }));
-      await ctx.route(/tiles\.openfreemap\.org\/(planet|natural_earth|fonts|sprites)/, r => r.fulfill({ status: 204, body: '' }));
+      const cors = { 'Access-Control-Allow-Origin': '*' };
+      await ctx.route(/tiles\.openfreemap\.org\/fonts\//, r => r.fulfill({ status: 200, headers: cors, contentType: 'application/x-protobuf', body: Buffer.alloc(0) }));
+      await ctx.route(/tiles\.openfreemap\.org\/planet$/, r => net.offline ? r.abort('failed') : r.fulfill({ status: 200, headers: cors, contentType: 'application/json', body: TILEJSON }));
+      await ctx.route(/tiles\.openfreemap\.org\/planet\/prueba\//, async r => { if (net.offline || net.tilesFail) return r.abort('failed'); r.fulfill({ status: 200, headers: cors, contentType: 'application/x-protobuf', body: opt.ciudad && /\/14\/\d+\/\d+\.pbf$/.test(r.request().url()) ? await teselaCiudad() : Buffer.alloc(0) }); });
     }
     await ctx.route(/routing\.openstreetmap\.de/, async r => {
       const u = r.request().url(); counts.routeCalls++; log.osrm.push({ url: u, t: Date.now() });
