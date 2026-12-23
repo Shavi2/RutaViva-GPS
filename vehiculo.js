@@ -199,6 +199,11 @@ export class CapaVehiculo {
     const dpr = w / Math.max(1, map.getContainer().clientWidth); this.f = { mvp, base, giro, cam, quieto: q.quieto, t };
     return [(p[0] / p[3] * .5 + .5) * w, (p[1] / p[3] * .5 + .5) * h, Math.max(38, px * 1.05) * dpr, p[3] * .997];
   }
+  /* luz de los faros en el suelo. Va en su propia capa, debajo de los nombres y las señales, para no lavarles el color */
+  faros(gl, m) {
+    if (!this.p || this.fallo || !this.luz.noche) return; if (!this.f) this.calcular(m); const haz = .85 * clamp((this.map.getZoom() - 14) / 1.8, 0, 1); if (!this.f || haz < .02) return; // de lejos el haz taparía medio mapa
+    gl.disable(gl.STENCIL_TEST); gl.enable(gl.DEPTH_TEST); gl.depthFunc(gl.LEQUAL); this.p.suelo(1, this.f.mvp, this.luz, haz);
+  }
   render(gl, m) {
     if (!this.p || this.fallo) return; if (!this.f) this.calcular(m); const f = this.f; this.f = null; if (!f) return;
     try {
@@ -206,7 +211,6 @@ export class CapaVehiculo {
       const s = L.sol, k = .9; // la sombra se desplaza un poco en contra del sol (en el sistema del vehículo)
       const sx = -s[0] / s[2] * k, sy = -s[1] / s[2] * k, c = Math.cos(-f.giro), n = Math.sin(-f.giro), h = this.p.g.alto * .28, d = [(sx * c - sy * n) * h, (sx * n + sy * c) * h];
       gl.disable(gl.STENCIL_TEST); gl.enable(gl.DEPTH_TEST); gl.depthFunc(gl.LEQUAL);
-      const haz = noche * .85 * clamp((this.map.getZoom() - 14) / 1.8, 0, 1); if (haz > .02) this.p.suelo(1, f.mvp, L, haz); // de lejos el haz taparía medio mapa
       this.p.suelo(0, f.mvp, L, noche ? .75 : .55, d);
       gl.depthMask(true); gl.clear(gl.DEPTH_BUFFER_BIT); this.p.pintar({ mvp: f.mvp, giro: f.giro, cam: f.cam, luz: L, luces });
       if (!f.quieto) this.repinta(); else if (this.inter) { clearTimeout(this.tp); this.tp = setTimeout(() => this.repinta(), 60); }

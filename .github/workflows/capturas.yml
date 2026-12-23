@@ -20,7 +20,7 @@ jobs:
           NODE_PATH=/tmp/pw/node_modules RV_SHOTS=/tmp/shots RV_CHROME=$(which google-chrome) node tools/escenas.cjs "$(cat tools/filtro.txt 2>/dev/null)"
           # la app tal y como estaba (main), con las mismas escenas, para comparar
           if [ -s tools/filtro-antes.txt ]; then
-            git fetch -q --depth 1 origin main && git worktree add -q /tmp/antes FETCH_HEAD && cp tools/escenas.cjs /tmp/antes/tools/ && mkdir -p /tmp/shots/antes
+            git fetch -q --depth 1 origin main && git worktree add -q /tmp/antes FETCH_HEAD && cp tools/escenas.cjs /tmp/antes/tools/ && sed -i 's/deviceScaleFactor: 1/deviceScaleFactor: opt.dpr || 1/' /tmp/antes/tests/lib.cjs && mkdir -p /tmp/shots/antes
             cd /tmp/antes && NODE_PATH=/tmp/pw/node_modules RV_SHOTS=/tmp/shots/antes RV_CHROME=$(which google-chrome) node tools/escenas.cjs "$(cat $GITHUB_WORKSPACE/tools/filtro-antes.txt)"
           fi
       - name: Guardar en la rama capturas-graficos

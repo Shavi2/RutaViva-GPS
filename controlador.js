@@ -57,8 +57,8 @@ function smoothHeading(p) {
   if (hx == null) { hx = Math.cos(r); hy = Math.sin(r); } else { hx = 0.7 * hx + 0.3 * Math.cos(r); hy = 0.7 * hy + 0.3 * Math.sin(r); }
   hdg = (Math.atan2(hy, hx) * 180 / Math.PI + 360) % 360;
 }
-/* zoom en navegación: coche de 17,3 (parado) a 15,1 (120 km/h); bici y a pie 18,2 */
-const navZoom = () => nav.mode !== 'car' ? 18.2 : 17.3 - 2.2 * Math.min(1, Math.max(0, (me && me.speed || 0) * 3.6) / 120);
+/* zoom en navegación: coche de 17,3 (parado) a 15,1 (120 km/h), y se acerca un poco al llegar a cada giro; bici y a pie 18,2 */
+const navZoom = () => nav.mode !== 'car' ? 18.2 : 17.3 - 2.2 * Math.min(1, Math.max(0, (me && me.speed || 0) * 3.6) / 120) + (nav.aGiro < 220 ? .55 * (1 - nav.aGiro / 220) : 0);
 function onPos(p) {
   const c = p.coords;
   const cur = { lat: c.latitude, lng: c.longitude, acc: c.accuracy || 0, t: p.timestamp || Date.now(), speed: c.speed, heading: c.heading };
@@ -382,7 +382,7 @@ function startNav(route, dest, mode, simulate) {
 function stopNav(msg) {
   const simulated = !!sim;
   if (sim) { clearInterval(sim.t); sim = null; last = null; } // el primer fijo real tras simular no calcula velocidad con el último simulado
-  nav = null; keepAwake(false); limit = null; limAt = null; escena.intermitente(null); escena.camino(null); escena.vehiculo(settings.vehiculo, null); escena.navegar(false);
+  nav = null; keepAwake(false); limit = null; limAt = null; escena.intermitente(null); escena.camino(null); escena.giro(null); escena.vehiculo(settings.vehiculo, null); escena.navegar(false);
   ui.showNav(false); setSigns([]);
   /* fuera de navegación el velocímetro solo se ve en marcha (>= 5 km/h); tras simular, la velocidad simulada no cuenta */
   const kmh = me && !simulated ? Math.max(0, Math.round((me.speed || 0) * 3.6)) : 0;
@@ -408,7 +408,17 @@ async function reroute() {
     if (++N.reFail === 1) toast('No se pudo recalcular. Sigue hacia el destino.');
   } finally { if (seq === N.reSeq) N.rerouting = false; }
 }
-/* puntos de la ruta desde el i hasta `m` metros más allá */
+/* trozo de la ruta entre dos distancias (m) desde la salida */
+function tramo(N, a, b) {
+  const o = [];
+  for (let i = 1; i < N.c.length; i++) {
+    const u = N.cum[i - 1], v = N.cum[i], p = N.c[i - 1], q = N.c[i]; if (v <= a) continue; if (u >= b) break;
+    const f = x => { const k = v > u ? Math.min(1, Math.max(0, (x - u) / (v - u))) : 0; return { lat: p.lat + (q.lat - p.lat) * k, lng: p.lng + (q.lng - p.lng) * k }; };
+    if (!o.length) o.push(f(a)); o.push(f(b));
+  }
+  return o;
+}
+/* puntos de la ruta desde `de` hasta `m` metros más allá */
 function porDelante(N, de, i, m) {
   const o = [de]; let a = de, queda = m;
   for (; i < N.c.length && queda > 0; i++) { const b = N.c[i], l = hav(a, b); if (l < .5) continue; const k = Math.min(1, queda / l); a = { lat: a.lat + (b.lat - a.lat) * k, lng: a.lng + (b.lng - a.lng) * k }; o.push(a); queda -= l; }
@@ -433,6 +443,10 @@ function navUpdate() {
   const cue = voiceCue(N, k, dist, s, nx); if (cue) speak(cue.text, cue.urgent);
   { const md = s.maneuver.modifier || '', giro = /turn|end of road|fork|ramp|merge|continue/.test(s.maneuver.type) && !/straight/.test(md), aviso = Math.max(38, (N.v || 0) * 4.5); // intermitente del vehículo antes de girar
     escena.intermitente(giro && dist < aviso ? (/left|uturn/.test(md) ? 'izq' : /right/.test(md) ? 'der' : null) : null); }
+  N.aGiro = s.maneuver.type === 'arrive' ? Infinity : dist;
+  if (N.giroK !== k + '/' + N.gen) { // flecha blanca sobre la ruta en el próximo giro; en las rotondas, hasta la salida
+    N.giroK = k + '/' + N.gen; const rot = /round|rotary/.test(s.maneuver.type) && nx ? Math.min(nx.at, s.at + 120) : s.at; escena.giro(s.maneuver.type === 'arrive' || s.maneuver.type === 'depart' ? null : tramo(N, s.at - 24, rot + 24));
+  }
   escena.camino(d <= tol && shown ? porDelante(N, shown, i + 1, 240) : null);
   if (Math.abs(done - (N.pintado || 0)) > Math.max(6, N.total / 4000)) { N.pintado = done; routeLayer.items.forEach(l => l.avance && l.avance(done / N.total)); }
   const remT = N.r.duration * (left / N.total);
@@ -445,14 +459,14 @@ function navUpdate() {
 }
 /* señales de tráfico en la ruta (datos OpenStreetMap): distancia de aviso y ajuste que las activa */
 const SIGN = { signals: [150, 'signals'], stop: [120, 'stop'], give_way: [120, 'stop'], camera: [500, 'camera'], rail: [300, 'rail'], crossing: [70, 'crossing'] };
-/* dibujo: una sola fuente GeoJSON con una capa de círculos (sin marcadores DOM) */
+/* dibujo: una sola fuente GeoJSON con una capa de iconos (sin marcadores DOM) */
 let signData = { type: 'FeatureCollection', features: [] };
 function addSignLayer() {
   const m = map.m;
   try {
     if (!m.getSource('rv-signs')) m.addSource('rv-signs', { type: 'geojson', data: signData });
-    if (!m.getLayer('rv-signs')) m.addLayer({ id: 'rv-signs', type: 'circle', source: 'rv-signs',
-      paint: { 'circle-radius': 7, 'circle-color': ['get', 'color'], 'circle-stroke-color': '#fff', 'circle-stroke-width': 2 } }, m.getLayer('rv-vehiculo') ? 'rv-vehiculo' : undefined);
+    if (!m.getLayer('rv-signs')) m.addLayer({ id: 'rv-signs', type: 'symbol', source: 'rv-signs', minzoom: 12,
+      layout: { 'icon-image': ['concat', 'rv-s-', ['get', 'type']], 'icon-size': ['interpolate', ['linear'], ['zoom'], 13, .62, 16, .92, 18, 1.15], 'icon-allow-overlap': true, 'icon-ignore-placement': true } }, m.getLayer('rv-vehiculo') ? 'rv-vehiculo' : undefined);
   } catch (e) { console.error(e); }
 }
 function setSigns(list) {

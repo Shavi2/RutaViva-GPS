@@ -1,1 +1,1 @@
-^(plano|garaje|menu|veh|nav|ruta)
+^(plano|nav-|ruta-noche)

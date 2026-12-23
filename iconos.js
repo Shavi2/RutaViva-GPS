@@ -54,6 +54,22 @@ function farola() {
   const [c, g] = lienzo(32, 32), r = g.createRadialGradient(16, 16, 0, 16, 16, 16); r.addColorStop(0, 'rgba(255,214,150,.80)'); r.addColorStop(.12, 'rgba(255,196,116,.55)'); r.addColorStop(.45, 'rgba(255,170,84,.20)'); r.addColorStop(1, 'rgba(255,160,70,0)');
   g.fillStyle = r; g.fillRect(0, 0, 32, 32); return datos(c, g);
 }
+/* señales de tráfico sobre la ruta, con la forma de las de verdad */
+const SENAL = {
+  signals(g) { caja(g, 7, 1.5, 12, 23, 4.5, '#1c2532'); [['#ff4b3e', 6.6], ['#ffc12e', 13], ['#2fd07a', 19.4]].forEach(([c, y]) => { g.fillStyle = c; g.beginPath(); g.arc(13, y, 2.5, 0, 7); g.fill(); }); },
+  stop(g) { const p = new Path2D(); for (let i = 0; i < 8; i++) { const a = Math.PI / 8 + i * Math.PI / 4, x = 13 + Math.cos(a) * 11.6, y = 13 + Math.sin(a) * 11.6; if (i) p.lineTo(x, y); else p.moveTo(x, y); } p.closePath(); relleno(g, p, '#d9261c'); g.fillStyle = '#fff'; g.font = '800 7.4px system-ui, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('STOP', 13, 13.4); },
+  give_way(g) { triangulo(g, 13, 24, 1); },
+  rail(g) { triangulo(g, 13, 2, -1); g.strokeStyle = '#1c2532'; g.lineWidth = 2; g.beginPath(); g.moveTo(9.8, 13); g.lineTo(16.2, 19.6); g.moveTo(16.2, 13); g.lineTo(9.8, 19.6); g.stroke(); },
+  crossing(g) { caja(g, 2, 2, 22, 22, 5, '#1f62e0'); g.fillStyle = '#fff'; g.beginPath(); g.moveTo(13, 5.4); g.lineTo(21, 20); g.lineTo(5, 20); g.closePath(); g.fill(); g.fillStyle = g.strokeStyle = '#1c2532'; g.beginPath(); g.arc(13.2, 10.4, 1.35, 0, 7); g.fill(); g.lineWidth = 1.5; g.beginPath(); g.moveTo(13.1, 11.8); g.lineTo(12.8, 14.8); g.lineTo(11, 18); g.moveTo(12.8, 14.8); g.lineTo(14.8, 18); g.moveTo(11, 13.6); g.lineTo(13, 12.6); g.lineTo(15, 13.8); g.stroke(); },
+  camera(g) { caja(g, 2, 2, 22, 22, 7, '#6b3df5'); g.strokeStyle = '#fff'; g.lineWidth = 1.9; g.strokeRect(6, 9, 14, 9.6); g.beginPath(); g.arc(13, 13.8, 2.7, 0, 7); g.moveTo(10, 8.6); g.lineTo(11.2, 6.8); g.lineTo(14.8, 6.8); g.lineTo(16, 8.6); g.stroke(); }
+};
+function relleno(g, p, color) { g.save(); g.shadowColor = 'rgba(8,16,34,.45)'; g.shadowBlur = 2.4 * T; g.shadowOffsetY = T; g.lineJoin = 'round'; g.lineWidth = 3; g.strokeStyle = '#fff'; g.stroke(p); g.restore(); g.fillStyle = color; g.fill(p); }
+function caja(g, x, y, w, h, r, color) { const p = new Path2D(); p.moveTo(x + r, y); p.arcTo(x + w, y, x + w, y + h, r); p.arcTo(x + w, y + h, x, y + h, r); p.arcTo(x, y + h, x, y, r); p.arcTo(x, y, x + w, y, r); p.closePath(); relleno(g, p, color); }
+function triangulo(g, x, punta, s) { const p = new Path2D(), b = punta - s * 20.5; p.moveTo(x, punta); p.lineTo(x + 11.4, b); p.lineTo(x - 11.4, b); p.closePath(); relleno(g, p, '#d9261c'); g.save(); g.translate(x, b + s * 6.6); g.scale(.56, .56); g.translate(-x, -(b + s * 6.6)); g.fillStyle = '#fff'; g.fill(p); g.restore(); }
+/* punta de la flecha blanca que marca el próximo giro (mira hacia arriba) */
+function cabeza() {
+  const [c, g] = lienzo(30, 30), p = new Path2D(); p.moveTo(15, 4); p.lineTo(26, 21.5); p.lineTo(4, 21.5); p.closePath(); g.lineJoin = 'round'; g.lineWidth = 5; g.strokeStyle = '#0f3fae'; g.stroke(p); g.lineWidth = 2; g.strokeStyle = g.fillStyle = '#fff'; g.stroke(p); g.fill(p); return datos(c, g);
+}
 /* añade a MapLibre los iconos del estilo; se llama cada vez que se carga un estilo */
 export function ponerIconos(m, noche) {
   const pon = (id, img, o) => { try { if (m.hasImage(id)) m.removeImage(id); m.addImage(id, img, Object.assign({ pixelRatio: T }, o)); } catch (e) { console.error(e); } };
@@ -61,5 +77,6 @@ export function ponerIconos(m, noche) {
   const s = { stretchX: [[8 * T, 14 * T]], stretchY: [[6 * T, 10 * T]], content: [3 * T, 2 * T, 19 * T, 14 * T] };
   pon('rv-escudo-azul', escudo(noche ? '#1c4fb8' : '#1d5fd6', noche ? '#b9c9ea' : '#ffffff'), s); pon('rv-escudo-rojo', escudo(noche ? '#a92a2a' : '#cf2f2f', noche ? '#e3bcbc' : '#ffffff'), s); pon('rv-escudo-naranja', escudo(noche ? '#c78532' : '#ffb03b', noche ? '#5a3a12' : '#8a5a12'), s);
   if (noche) pon('rv-farola', farola());
-  pon('rv-sentido', sentido(), { sdf: true }); pon('rv-punta', punta('rgba(255,255,255,.95)'));
+  for (const t in SENAL) { const [c, g] = lienzo(26, 26); SENAL[t](g); pon('rv-s-' + t, datos(c, g)); }
+  pon('rv-cabeza', cabeza()); pon('rv-sentido', sentido(), { sdf: true }); pon('rv-punta', punta('rgba(255,255,255,.95)'));
 }

@@ -379,7 +379,7 @@ function setIcon(i) { const h = maniobra(i.type, i.modifier, i.exit), el = $('#n
 export function renderNav(vm) {
   setIcon(vm.icon); $('#nDist').textContent = vm.distText; setNavText(vm.text);
   const nn = $('#nNext');
-  if (vm.next) { nn.classList.remove('hide'); nn.innerHTML = `<svg class="i" viewBox="0 0 24 24" aria-hidden="true">${maniobra(vm.next.type, vm.next.modifier)}</svg>Después: ${esc(vm.next.text)}`; }
+  if (vm.next) { nn.classList.remove('hide'); nn.innerHTML = `<svg class="i" viewBox="0 0 24 24" aria-hidden="true">${maniobra(vm.next.type, vm.next.modifier)}</svg><span class="tx">Después: ${esc(vm.next.text)}</span>`; }
   else nn.classList.add('hide');
   $('#nProg').style.width = Math.min(100, vm.progress * 100).toFixed(1) + '%';
   if (vm.sign !== undefined) {

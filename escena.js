@@ -24,6 +24,7 @@ export function nivelAuto() { const g = tarjeta(), v = LS.get('gpu', {}); return
 /* píxeles de lienzo por píxel de pantalla: por encima de 2 no se nota y cuesta el doble */
 export const nitidez = nivel => Math.min(window.devicePixelRatio || 1, nivel === 'alta' ? 2.25 : nivel === 'media' ? 1.75 : 1.5);
 
+const rumbo = (a, b) => Math.atan2((b.lng - a.lng) * Math.cos(a.lat * Math.PI / 180), b.lat - a.lat) * 180 / Math.PI;
 /* deja la línea en n puntos quitando los que menos cambian su forma */
 export function resumir(pts, n) {
   const p = pts.slice(), k = Math.cos(p[0].lat * Math.PI / 180), ar = i => Math.abs((p[i].lng - p[i - 1].lng) * k * (p[i + 1].lat - p[i - 1].lat) - (p[i].lat - p[i - 1].lat) * (p[i + 1].lng - p[i - 1].lng) * k);
@@ -34,6 +35,7 @@ export function crearEscena(map, { settings, auto }) {
   const m = map.m; let clave = 'normal', nivel = settings.calidad === 'auto' ? auto : settings.calidad, donde = null, hora = 0, navegando = false, ruta = false;
   const luz = () => { const c = donde || map.getCenter(); return ambiente(clave, sol(hora || Date.now(), c.lat, c.lng)); };
   const ciudad = new Ciudad({ luz: luz(), nivel }), coche = new CapaVehiculo({ op: settings.vehiculo, luz: luz() });
+  const faros = { id: 'rv-faros', type: 'custom', renderingMode: '3d', render: (gl, M) => coche.faros(gl, M) };
   ciudad.antes = M => { ciudad.veh = coche.calcular(M); };
   /* dónde van las rutas: bajo los edificios, y su copia tenue justo debajo de los textos */
   map.bajoCiudad = () => ['rv-ciudad', 'rv-3d', PRIMERA_ETIQUETA].find(hay); map.bajoTextos = () => hay(PRIMERA_ETIQUETA) ? PRIMERA_ETIQUETA : hay('rv-vehiculo') ? 'rv-vehiculo' : undefined;
@@ -50,9 +52,23 @@ export function crearEscena(map, { settings, auto }) {
       const bloques = on && vect && !!ciudad.fallo;
       if (bloques && !hay('rv-3d')) m.addLayer({ id: 'rv-3d', type: 'fill-extrusion', source: 'openmaptiles', 'source-layer': 'building', minzoom: 14, filter: ['!=', ['get', 'hide_3d'], true], paint: { 'fill-extrusion-color': clave === 'oscuro' ? '#3a475c' : '#e4dccf', 'fill-extrusion-opacity': .9, 'fill-extrusion-height': ['interpolate', ['linear'], ['zoom'], 14, 0, 15.5, ['coalesce', ['get', 'render_height'], 8]], 'fill-extrusion-base': ['coalesce', ['get', 'render_min_height'], 0] } }, encima());
       else if (!bloques && hay('rv-3d')) m.removeLayer('rv-3d');
-      if (!coche.fallo && !hay('rv-vehiculo')) m.addLayer(coche);
+      if (!coche.fallo) { if (hay('rv-faros')) m.moveLayer('rv-faros', encima()); else m.addLayer(faros, encima()); if (!hay('rv-vehiculo')) m.addLayer(coche); }
     } catch (e) { console.error(e); }
   }
+  /* flecha blanca sobre la ruta en el próximo giro; por encima de los edificios, para que se vea siempre */
+  let flecha = null; const EXP = (...p) => ['interpolate', ['exponential', 1.6], ['zoom'], ...p];
+  function ponGiro() {
+    if (!m.style || !m.style._loaded) return;
+    try {
+      const f = flecha ? [{ type: 'Feature', properties: { r: flecha.rumbo }, geometry: { type: 'LineString', coordinates: flecha.c } }, { type: 'Feature', properties: { r: flecha.rumbo }, geometry: { type: 'Point', coordinates: flecha.c[flecha.c.length - 1] } }] : [], data = { type: 'FeatureCollection', features: f }, src = m.getSource('rv-giro');
+      if (src) src.setData(data); else if (flecha) m.addSource('rv-giro', { type: 'geojson', data }); else return;
+      const w = k => EXP(14, 4.4 * k, 16.5, 6.6 * k, 18, 12 * k, 20, 27 * k), linea = { 'line-join': 'round', 'line-cap': 'round' }, solo = t => ['==', ['geometry-type'], t];
+      for (const l of [{ id: 'rv-giro-b', type: 'line', filter: solo('LineString'), layout: linea, paint: { 'line-color': '#0f3fae', 'line-width': w(1.55) } }, { id: 'rv-giro-l', type: 'line', filter: solo('LineString'), layout: linea, paint: { 'line-color': '#ffffff', 'line-width': w(1) } },
+        { id: 'rv-giro-p', type: 'symbol', filter: solo('Point'), layout: { 'icon-image': 'rv-cabeza', 'icon-size': EXP(14, .58, 16.5, .86, 18, 1.55, 20, 3.5), 'icon-rotate': ['get', 'r'], 'icon-rotation-alignment': 'map', 'icon-pitch-alignment': 'map', 'icon-allow-overlap': true, 'icon-ignore-placement': true } }])
+        if (hay(l.id)) m.moveLayer(l.id, map.bajoTextos()); else m.addLayer(Object.assign({ source: 'rv-giro', minzoom: 14 }, l), map.bajoTextos());
+    } catch (e) { console.error(e); }
+  }
+  map.on('styleload', ponGiro);
   /* si la capa falla en marcha (memoria, controlador gráfico…), se cambia a los bloques lisos */
   let avisado = false; m.on('render', () => { if (ciudad.fallo && !avisado) { avisado = true; setTimeout(poner3D, 0); } medir(); });
   /* calidad automática: si el mapa va a tirones un buen rato, baja un nivel y lo recuerda */
@@ -73,6 +89,8 @@ export function crearEscena(map, { settings, auto }) {
     calidad(v) { settings.calidad = v; cambiarNivel(v === 'auto' ? nivelAuto() : v); },
     /* modo: null | 'car' | 'bike' | 'foot'. En bici y a pie el vehículo cambia solo */
     vehiculo(op, modo) { navegando = !!modo; coche.nav = navegando; if (!modo) coche.freno = 0; coche.poner(Object.assign({}, op, modo === 'bike' ? { modelo: 'bici' } : modo === 'foot' ? { modelo: 'peaton' } : {})); },
+    /* pts: tramo de la ruta que cubre el giro ([{ lat, lng }…]); null lo quita */
+    giro(pts) { flecha = pts && pts.length > 1 ? { c: pts.map(p => [p.lng, p.lat]), rumbo: rumbo(pts[pts.length - 2], pts[pts.length - 1]) } : null; ponGiro(); },
     /* en ruta se esconden los comercios: solo quedan gasolineras, cargadores, metro, hospitales y monumentos */
     navegar(on) { ruta = on; comercios(); },
     mover(p, ms) { const primero = !donde; donde = { lat: p.lat, lng: p.lng }; coche.mover(p, ms); if (primero) alumbrar(); },
