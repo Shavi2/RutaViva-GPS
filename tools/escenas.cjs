@@ -7,7 +7,7 @@ const OUT = lib.SHOTS, log = [];
 const SOL = { lat: 40.4168, lng: -3.7038 };
 const route = lib.coordsOf('car');
 const idle = (app, ms = 20000) => app.page.evaluate(ms => new Promise(r => { const m = window.__map.m, t = setTimeout(() => r(false), ms); const ok = () => { clearTimeout(t); r(true); }; m.once('idle', ok); m.triggerRepaint(); }), ms);
-const settle = async app => { const a = await idle(app); await app.page.waitForTimeout(1200); await app.page.evaluate(async () => { if (window.__rv3d && window.__rv3d.listo) await window.__rv3d.listo(); }); await app.page.waitForTimeout(400); return a; };
+const settle = async app => { const a = await idle(app); await app.page.waitForTimeout(1200); await app.page.evaluate(async () => { const e = window.__map.escena; if (e) await e.listo(40000); }); await app.page.waitForTimeout(400); return a; };
 const cam = (app, c) => app.page.evaluate(c => window.__map.m.jumpTo(c), c);
 
 const S = {};
@@ -42,7 +42,10 @@ S['nav-horizontal'] = nav('light', { viewport: { width: 860, height: 412 } });
     if (filtro && !filtro.test(n)) continue;
     const t0 = Date.now(); let app;
     try {
-      app = await f({ open: o => lib.openApp(browser, srv.url, { realTiles: true, dpr: 2, ...o }).then(a => (app = a)) });
+      app = await f({ open: o => {
+        const set = Object.assign({ calidad: 'alta', style: o.scheme === 'dark' ? 'oscuro' : 'normal' }, o.settings);
+        return lib.openApp(browser, srv.url, { realTiles: true, dpr: 2, init: `if(!localStorage.getItem('rv_settings'))localStorage.setItem('rv_settings',${JSON.stringify(JSON.stringify(set))})`, ...o }).then(a => (app = a));
+      } });
       await app.page.screenshot({ path: path.join(OUT, n + '.png') });
       log.push(`[${n}] ok ${((Date.now() - t0) / 1000).toFixed(1)} s`);
     } catch (e) { log.push(`[${n}] FALLO ${e.message.split('\n')[0]}`); try { await app.page.screenshot({ path: path.join(OUT, n + '-fallo.png') }); } catch {} }

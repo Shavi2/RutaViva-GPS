@@ -1,24 +1,7 @@
 /* Tu vehículo en 3D: colores, dibujo con WebGL 2 (lo usan el mapa y el garaje) y vista previa giratoria. */
-import { mul, scaling, rotZ, perspective, lookAt, hex, mix, clamp } from './mate.js';
-import { construirVehiculo, TIPOS } from './vehiculo-malla.js';
-export { TIPOS };
-
-export const COLORES = [['Azul RutaViva', '#1f5cff'], ['Rojo', '#d5161f'], ['Blanco', '#f2f4f6'], ['Negro', '#14171c'], ['Plata', '#aeb6c0'], ['Grafito', '#4a525e'], ['Verde', '#0f7a4d'], ['Turquesa', '#12a5b0'], ['Amarillo', '#f5b70a'], ['Naranja', '#f2600c'], ['Rosa', '#e2559a'], ['Morado', '#6a35d6']];
-export const DEFECTO = { modelo: 'compacto', color: '#1f5cff', techo: '', acabado: 'brillo', llanta: 'radios', franjas: false, aleron: false, baca: false, techoSolar: true, matricula: 'RUTAVIVA', tam: 1 };
-const HEX = /^#[0-9a-f]{6}$/i;
-/* deja solo valores conocidos (lo guardado puede ser viejo o estar tocado) */
-export function limpiarVehiculo(v) {
-  const o = Object.assign({}, DEFECTO), q = v && typeof v === 'object' ? v : {};
-  if (TIPOS.includes(q.modelo)) o.modelo = q.modelo;
-  if (HEX.test(q.color)) o.color = q.color.toLowerCase();
-  if (q.techo === '' || HEX.test(q.techo)) o.techo = q.techo;
-  if (['brillo', 'metal', 'mate'].includes(q.acabado)) o.acabado = q.acabado;
-  if (['radios', 'multi', 'aero'].includes(q.llanta)) o.llanta = q.llanta;
-  for (const k of ['franjas', 'aleron', 'baca', 'techoSolar']) if (typeof q[k] === 'boolean') o[k] = q[k];
-  if (typeof q.matricula === 'string') o.matricula = q.matricula.toUpperCase().replace(/[^A-Z0-9ÑÇ -]/g, '').slice(0, 9);
-  if ([.8, 1, 1.3].includes(q.tam)) o.tam = q.tam;
-  return o;
-}
+import { mul, invert, apply, translation, scaling, rotZ, perspective, lookAt, hex, mix, clamp, mercX, mercY, mercPerMeter } from './mate.js';
+import { construirVehiculo } from './vehiculo-malla.js';
+import { TIPOS } from './vehiculo-op.js';
 
 const VS = `#version 300 es
 layout(location=0) in vec3 aP; layout(location=1) in vec3 aN; layout(location=2) in float aM; layout(location=3) in vec2 aT;
@@ -182,4 +165,49 @@ export function miniaturas(op, w = 168, h = 104) {
   }
   p.soltar(); const x = gl.getExtension('WEBGL_lose_context'); if (x) x.loseContext(); return out;
 }
-void scaling; void mix; void clamp;
+
+/* largo en pantalla (píxeles) de cada modelo a tamaño normal */
+const LARGO = { compacto: 60, berlina: 66, suv: 64, deportivo: 65, furgoneta: 72, pickup: 74, moto: 46, bici: 44, peaton: 27, flecha: 50 };
+const difRumbo = (a, b) => ((b - a) % 360 + 540) % 360 - 180;
+
+/* capa del mapa con tu vehículo: se desliza entre un punto del GPS y el siguiente, con faros, frenos e intermitentes */
+export class CapaVehiculo {
+  constructor({ op, luz }) { this.id = 'rv-vehiculo'; this.type = 'custom'; this.renderingMode = '3d'; this.op = op; this.luz = luz; this.de = null; this.a = null; this.t0 = 0; this.dur = 0; this.inter = null; this.freno = 0; this.fallo = null; this.p = null; this.visible = true; this.nav = false; }
+  onAdd(map, gl) { this.map = map; if (this.p && this.gl === gl && !this.perdido) return; this.gl = gl; this.perdido = false; try { this.p = new Pintor(gl); this.p.poner(this.op); } catch (e) { this.p = null; this.fallo = e; console.error(e); } }
+  onRemove() { /* se conserva para volver a añadirla al cambiar de estilo */ }
+  repinta() { if (this.map) this.map.triggerRepaint(); }
+  poner(op) { this.op = op; if (this.p) try { this.p.poner(op); } catch (e) { this.fallo = e; console.error(e); } this.repinta(); }
+  /* nueva posición: llega a ella en `ms` (0 = salta). rumbo null = conserva el anterior */
+  mover({ lng, lat, rumbo, vel = 0 }, ms = 0) {
+    const ya = this.pose(performance.now()), r = rumbo == null || isNaN(rumbo) ? (ya ? ya.rumbo : 0) : rumbo;
+    if (this.a) { const dv = vel - this.a.vel; if (dv < -.9 || vel < .4 && this.nav) this.freno = 1; else if (dv > .3 || vel > 1) this.freno = 0; }
+    const lejos = ya && (Math.abs(ya.lat - lat) > .002 || Math.abs(ya.lng - lng) > .003); // salto grande: sin animación
+    this.de = ya && !lejos ? ya : { lng, lat, rumbo: r }; this.a = { lng, lat, rumbo: this.de.rumbo + difRumbo(this.de.rumbo, r), vel }; this.t0 = performance.now(); this.dur = lejos || !ya ? 0 : ms; this.repinta();
+  }
+  pose(t) {
+    if (!this.a) return null; const k = this.dur ? clamp((t - this.t0) / this.dur, 0, 1) : 1, d = this.de, a = this.a, g = this.dur ? clamp((t - this.t0) / Math.min(this.dur, 600), 0, 1) : 1;
+    return { lng: mix(d.lng, a.lng, k), lat: mix(d.lat, a.lat, k), rumbo: mix(d.rumbo, a.rumbo, g * g * (3 - 2 * g)), quieto: k >= 1 };
+  }
+  intermitente(lado) { if (this.inter !== lado) { this.inter = lado; this.ti = performance.now(); this.repinta(); } }
+  /* matrices de este cuadro; devuelve [x, y, radio, distancia] en píxeles del lienzo para abrir la ventana entre edificios */
+  calcular(m) {
+    const t = performance.now(), q = this.pose(t); this.f = null; if (!q || !this.p || !this.p.g || !this.visible) return null;
+    const map = this.map, z = map.getZoom(), g = this.p.g, mpp = Math.cos(q.lat * Math.PI / 180) * 40075016.686 / (512 * 2 ** z), px = (LARGO[this.op.modelo] || 60) * (this.op.tam || 1) * mix(.78, 1, clamp((z - 12) / 3, 0, 1)), k = Math.max(1, px * mpp / g.largo), pm = mercPerMeter(q.lat);
+    const giro = Math.PI / 2 - q.rumbo * Math.PI / 180, x = mercX(q.lng), y = mercY(q.lat), W = mul(translation(x, y, 0), scaling(pm * k, -pm * k, pm * k)), base = mul(m, W), mvp = mul(base, rotZ(giro)), inv = invert(m); if (!inv) return null;
+    const c = apply(inv, 0, 0, 1, 0).map((v, i) => v - inv[12 + i]), cam = [(c[0] / c[3] - x) / (pm * k), -(c[1] / c[3] - y) / (pm * k), c[2] / c[3] / (pm * k)], p = apply(base, 0, 0, g.alto * .45), gl = this.gl, w = gl.drawingBufferWidth, h = gl.drawingBufferHeight; if (p[3] <= 0) return null;
+    const dpr = w / Math.max(1, map.getContainer().clientWidth); this.f = { mvp, base, giro, cam, quieto: q.quieto, t };
+    return [(p[0] / p[3] * .5 + .5) * w, (p[1] / p[3] * .5 + .5) * h, Math.max(38, px * 1.05) * dpr, p[3] * .997];
+  }
+  render(gl, m) {
+    if (!this.p || this.fallo) return; if (!this.f) this.calcular(m); const f = this.f; this.f = null; if (!f) return;
+    try {
+      const L = this.luz, noche = L.noche, on = this.inter && (f.t - this.ti) % 760 < 400 ? 1 : 0, ambos = this.inter === 'ambos', luces = [noche ? 1 : .30, this.freno, on * (this.inter === 'izq' || ambos ? 1 : 0), on * (this.inter === 'der' || ambos ? 1 : 0)];
+      const s = L.sol, k = .9; // la sombra se desplaza un poco en contra del sol (en el sistema del vehículo)
+      const sx = -s[0] / s[2] * k, sy = -s[1] / s[2] * k, c = Math.cos(-f.giro), n = Math.sin(-f.giro), h = this.p.g.alto * .28, d = [(sx * c - sy * n) * h, (sx * n + sy * c) * h];
+      gl.disable(gl.STENCIL_TEST); gl.enable(gl.DEPTH_TEST); gl.depthFunc(gl.LEQUAL);
+      if (noche) this.p.suelo(1, f.mvp, L, .85); this.p.suelo(0, f.mvp, L, noche ? .75 : .55, d);
+      gl.depthMask(true); gl.clear(gl.DEPTH_BUFFER_BIT); this.p.pintar({ mvp: f.mvp, giro: f.giro, cam: f.cam, luz: L, luces });
+      if (!f.quieto) this.repinta(); else if (this.inter) { clearTimeout(this.tp); this.tp = setTimeout(() => this.repinta(), 60); }
+    } catch (e) { this.fallo = e; console.error(e); }
+  }
+}

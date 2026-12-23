@@ -6,39 +6,30 @@ import { overpass, getRoutes, searchPlaces, suggestPlaces, reverse } from './red
 import { isNative, plugin, speak, esVoices, keepAwake, resumeAwake, shareText } from './voz.js';
 import { createRecorder, createReports } from './extras.js';
 import { LS, settings, saveSettings, places } from './estado.js';
-import { map, dark, styleKey, styleFor } from './mapa.js';
-import { NOMBRES } from './estilo.js';
-import { ponerIconos } from './iconos.js';
+import { map, dark, styleKey, styleFor, mirarSol, auto } from './mapa.js';
+import { crearEscena } from './escena.js';
+import { Garaje, miniaturas } from './vehiculo.js';
+import { TIPOS, NOMBRE, COLORES, limpiarVehiculo } from './vehiculo-op.js';
 import * as ui from './ui.js';
 const { toast, isLand } = ui;
 
 /* ---------- mapa ---------- */
+const PITCH = 58; // inclinación al navegar en 3D
 let curStyle = styleKey();
-function applyStyle() { const k = styleKey(); if (k === curStyle) return; curStyle = k; map.m.setStyle(styleFor(k), { diff: false }); }
+function applyStyle() { const k = styleKey(); ui.setTheme(k === 'satelite' ? null : k === 'oscuro'); if (k === curStyle) return; curStyle = k; map.m.setStyle(styleFor(k), { diff: false }); }
+ui.setTheme(curStyle === 'satelite' ? null : curStyle === 'oscuro');
 dark.addEventListener('change', applyStyle);
-function apply3D() {
-  const m = map.m; if (!m.isStyleLoaded || !m.getStyle()) return;
-  NOMBRES.forEach((ids, i) => ids.forEach(id => { if (m.getLayer(id)) m.setLayoutProperty(id, 'visibility', !!i === !!settings.d3 ? 'visible' : 'none'); }));
-  const ext = m.getStyle().layers.filter(l => l.type === 'fill-extrusion');
-  ext.forEach(l => m.setLayoutProperty(l.id, 'visibility', settings.d3 ? 'visible' : 'none'));
-  if (settings.d3 && !ext.length && m.getSource('openmaptiles')) {
-    const dk = curStyle === 'oscuro';
-    try {
-      m.addLayer({ id: 'rv-3d', type: 'fill-extrusion', source: 'openmaptiles', 'source-layer': 'building', minzoom: 14,
-        filter: ['!=', ['get', 'hide_3d'], true],
-        paint: { 'fill-extrusion-color': dk ? '#3a475c' : '#dfe3e9', 'fill-extrusion-opacity': .9,
-          'fill-extrusion-height': ['interpolate', ['linear'], ['zoom'], 14, 0, 15.5, ['coalesce', ['get', 'render_height'], 8]],
-          'fill-extrusion-base': ['coalesce', ['get', 'render_min_height'], 0] } },
-        m.getStyle().layers.find(l => l.type === 'symbol')?.id);
-    } catch (e) { console.error(e); }
-  }
-}
-const onStyle = () => { if (curStyle !== 'satelite') ponerIconos(map.m, curStyle === 'oscuro'); apply3D(); addSignLayer(); drawArrow(); };
+const noche = () => curStyle === 'oscuro';
+const escena = map.escena = crearEscena(map, { settings, auto });
+map.on('estilo', () => escena.estilo(curStyle));
+const onStyle = () => { escena.poner3D(); addSignLayer(); drawArrow(); ui.vehicle3D(escena.conVehiculo); };
 map.on('styleload', onStyle);
+/* de noche oscurece solo (estilo «Automático»): se mira al tener posición y cada minuto */
+const vigilarSol = () => { if (me) mirarSol(me); if (settings.style === 'auto') applyStyle(); };
+setInterval(vigilarSol, 60000);
 function set3D(on) {
-  settings.d3 = on; saveSettings(); apply3D();
-  map.m.easeTo({ pitch: on ? (nav ? 55 : 45) : 0, duration: 600 });
-  if (on && map.getZoom() < 15.5 && !nav) map.m.easeTo({ zoom: 16, pitch: 45, duration: 800 });
+  settings.d3 = on; saveSettings(); escena.poner3D();
+  if (on && map.getZoom() < 15.5 && !nav) map.m.easeTo({ zoom: 16, pitch: 50, duration: 800 }); else map.m.easeTo({ pitch: on ? (nav ? PITCH : 50) : 0, duration: 600 });
   ui.set3DBtn(on);
 }
 /* última vista: como mucho una escritura cada 5 s y ninguna navegando */
@@ -64,8 +55,8 @@ function smoothHeading(p) {
   if (hx == null) { hx = Math.cos(r); hy = Math.sin(r); } else { hx = 0.7 * hx + 0.3 * Math.cos(r); hy = 0.7 * hy + 0.3 * Math.sin(r); }
   hdg = (Math.atan2(hy, hx) * 180 / Math.PI + 360) % 360;
 }
-/* zoom en navegación: coche de 17 (parado) a 15 (120 km/h); bici y a pie 18 */
-const navZoom = () => nav.mode !== 'car' ? 18 : 17 - 2 * Math.min(1, Math.max(0, (me && me.speed || 0) * 3.6) / 120);
+/* zoom en navegación: coche de 17,3 (parado) a 15,1 (120 km/h); bici y a pie 18,2 */
+const navZoom = () => nav.mode !== 'car' ? 18.2 : 17.3 - 2.2 * Math.min(1, Math.max(0, (me && me.speed || 0) * 3.6) / 120);
 function onPos(p) {
   const c = p.coords;
   const cur = { lat: c.latitude, lng: c.longitude, acc: c.accuracy || 0, t: p.timestamp || Date.now(), speed: c.speed, heading: c.heading };
@@ -79,12 +70,13 @@ function onPos(p) {
     meMk = L.marker([me.lat, me.lng], { icon: L.divIcon({ className: '', html: ui.markerHtml('me'), iconSize: [34, 34] }), zIndexOffset: 1000, interactive: false }).addTo(map);
     accC = L.circle([me.lat, me.lng], { radius: me.acc, color: '#1f6bff', weight: 1, fillOpacity: .08, interactive: false }).addTo(map);
   } else { meMk.setLatLng([me.lat, me.lng]); accC.setLatLng([me.lat, me.lng]).setRadius(me.acc); }
-  drawArrow();
-  if (firstFix) { firstFix = false; justFixed = true; map.m.jumpTo({ center: [me.lng, me.lat], zoom: 16, pitch: settings.d3 ? 45 : 0 }); }
+  drawArrow(); const primera = firstFix;
+  if (firstFix) { firstFix = false; justFixed = true; map.m.jumpTo({ center: [me.lng, me.lat], zoom: 16.2, pitch: settings.d3 ? 50 : 0 }); vigilarSol(); }
   if (f.feed) smoothHeading(me);
   shown = null;
   const wasNav = nav;
   if (f.feed && nav) navUpdate(); // puede ajustar la flecha a la ruta (shown) o terminar la navegación
+  { const p = (nav && shown) || me; escena.mover({ lat: p.lat, lng: p.lng, rumbo: me.heading, vel: me.speed || 0 }, primera ? 0 : 950); }
   if (follow && !justFixed && !(wasNav && !nav)) followView(nav ? navZoom() : map.getZoom());
   justFixed = false;
   if (!f.feed) return;
@@ -105,7 +97,7 @@ function followView(z) {
   const at = (nav && shown) || me;
   const o = { center: [at.lng, at.lat], zoom: z, duration: 950, easing: t => t,
     padding: nav ? (isLand() ? { left: 310, top: H * 0.3, right: 0, bottom: 0 } : { top: H * 0.42, bottom: 0, left: 0, right: 0 }) : { top: 0, bottom: 0, left: 0, right: 0 } };
-  if (nav) { o.pitch = settings.d3 ? 55 : 0; if (hdg != null && (me.speed || 0) > 0.8) o.bearing = hdg; }
+  if (nav) { o.pitch = settings.d3 ? PITCH : 0; if (hdg != null && (me.speed || 0) > 0.8) o.bearing = hdg; }
   map.m.easeTo(o);
 }
 let permWatched = false;
@@ -280,7 +272,7 @@ map.on('contextmenu', async e => {
   showPlace(p);
   const r = await reverse(p); if (place === p) { Object.assign(p, r); showPlace(p); }
 });
-map.on('click', () => { closeResults(); });
+map.on('click', e => { if (!nav && !resOpen && escena.tocado(e.latlng)) { garaje(); return; } closeResults(); });
 function drawFavs() {
   favLayer.clearLayers(); renderChips();
   places().forEach(p => {
@@ -329,16 +321,20 @@ async function planRoute(dest, mode) {
   if (plan !== P || seq !== navSeq) return; // otra petición más nueva (cambio de modo, Ir ahora…)
   P.routes = rs; renderPlan();
 }
+/* la ruta: resplandor de noche, borde, línea con flechas y una copia tenue que se ve a través de los edificios */
+function lineaRuta(ll, w, hecho) {
+  const h = hecho ? { hecho: () => noche() ? '#3b4c6b' : '#a9b6c8' } : {};
+  L.polyline(ll, { color: () => noche() ? '#0a2a66' : '#0f3fae', weight: w * 1.5, ruta: true, resplandor: () => noche() && '#2f8dff', ...(hecho ? { hecho: () => noche() ? '#1c2942' : '#8593a8' } : {}) }).addTo(routeLayer);
+  return L.polyline(ll, { color: () => noche() ? '#4aa3ff' : '#2468ff', weight: w, ruta: true, fantasma: .34, flechas: true, ...h }).addTo(routeLayer);
+}
 function drawPlan() {
   routeLayer.clearLayers();
   plan.routes.forEach((r, i) => {
     if (i === plan.sel) return;
-    L.polyline(r.geometry.coordinates.map(([a, b]) => [b, a]), { color: '#8a97a8', weight: 7, opacity: .8 }).on('click', () => { plan.sel = i; renderPlan(); }).addTo(routeLayer);
+    L.polyline(r.geometry.coordinates.map(([a, b]) => [b, a]), { color: () => noche() ? '#6f83a6' : '#8a97a8', weight: 7, opacity: .85, ruta: true, fantasma: .3 }).on('click', () => { plan.sel = i; renderPlan(); }).addTo(routeLayer);
   });
   const r = plan.routes[plan.sel], ll = r.geometry.coordinates.map(([a, b]) => [b, a]);
-  L.polyline(ll, { color: '#0b3fa8', weight: 11, opacity: .9 }).addTo(routeLayer);
-  const main = L.polyline(ll, { color: "#2563ff", weight: 7 }).addTo(routeLayer);
-  return main;
+  return lineaRuta(ll, 7);
 }
 function renderPlan() {
   const main = drawPlan();
@@ -362,15 +358,14 @@ let nav = null, sim = null;
 function drawNav() {
   routeLayer.clearLayers(); pinLayer.clearLayers();
   const ll = nav.c.map(p => [p.lat, p.lng]);
-  L.polyline(ll, { color: '#0b3fa8', weight: 12, opacity: .9 }).addTo(routeLayer);
-  L.polyline(ll, { color: "#2563ff", weight: 8 }).addTo(routeLayer);
+  lineaRuta(ll, 8, true);
   L.marker([nav.dest.lat, nav.dest.lng], { icon: L.divIcon({ className: '', html: ui.markerHtml('pin'), iconSize: [34, 34], iconAnchor: [17, 34] }) }).addTo(pinLayer);
 }
 function startNav(route, dest, mode, simulate) {
   nav = Object.assign(prep(route), { dest, mode, start: Date.now(), reFail: 0, reSeq: 0 });
   reports.resetAlerts(); shown = null;
   ui.renderSpeed({ show: true, kmh: me ? Math.max(0, Math.round((me.speed || 0) * 3.6)) : 0, limit, over: false });
-  closeSheet(); drawNav();
+  closeSheet(); drawNav(); escena.vehiculo(settings.vehiculo, mode);
   ui.showNav(true);
   follow = true; ui.showRecenter(false); ui.liftUi(true); ui.setVoiceBtn(settings.voice);
   keepAwake(true);
@@ -385,13 +380,13 @@ function startNav(route, dest, mode, simulate) {
 function stopNav(msg) {
   const simulated = !!sim;
   if (sim) { clearInterval(sim.t); sim = null; last = null; } // el primer fijo real tras simular no calcula velocidad con el último simulado
-  nav = null; keepAwake(false); limit = null; limAt = null;
+  nav = null; keepAwake(false); limit = null; limAt = null; escena.intermitente(null); escena.vehiculo(settings.vehiculo, null);
   ui.showNav(false); setSigns([]);
   /* fuera de navegación el velocímetro solo se ve en marcha (>= 5 km/h); tras simular, la velocidad simulada no cuenta */
   const kmh = me && !simulated ? Math.max(0, Math.round((me.speed || 0) * 3.6)) : 0;
   ui.renderSpeed({ show: kmh >= 5, kmh, limit: null, over: false });
   routeLayer.clearLayers(); pinLayer.clearLayers(); ui.liftUi(false);
-  map.m.easeTo({ bearing: 0, pitch: settings.d3 ? 45 : 0, padding: { top: 0, bottom: 0, left: 0, right: 0 }, duration: 800 });
+  map.m.easeTo({ bearing: 0, pitch: settings.d3 ? 50 : 0, padding: { top: 0, bottom: 0, left: 0, right: 0 }, duration: 800 });
   if (msg) toast(msg);
 }
 function arrive() { speak('Has llegado a tu destino. ' + (nav.dest.name && nav.dest.name !== 'Punto del mapa' ? nav.dest.name : ''), true); const d = nav.dest; stopNav('Has llegado a ' + d.name); }
@@ -428,10 +423,13 @@ function navUpdate() {
   const { k, s, dist, nx } = currentStep(N, done);
   const sign = signsUpdate(done);
   const cue = voiceCue(N, k, dist, s, nx); if (cue) speak(cue.text, cue.urgent);
+  { const md = s.maneuver.modifier || '', giro = /turn|end of road|fork|ramp|merge|continue/.test(s.maneuver.type) && !/straight/.test(md), aviso = Math.max(38, (N.v || 0) * 4.5); // intermitente del vehículo antes de girar
+    escena.intermitente(giro && dist < aviso ? (/left|uturn/.test(md) ? 'izq' : /right/.test(md) ? 'der' : null) : null); }
+  if (Math.abs(done - (N.pintado || 0)) > Math.max(6, N.total / 4000)) { N.pintado = done; routeLayer.items.forEach(l => l.avance && l.avance(done / N.total)); }
   const remT = N.r.duration * (left / N.total);
   ui.renderNav({
-    icon: { type: s.maneuver.type, modifier: s.maneuver.modifier }, distText: fmtDist(dist), text: s.text,
-    next: nx && nx.at - s.at < 400 && nx.maneuver.type !== 'arrive' ? { text: lower(nx.text), modifier: nx.maneuver.modifier } : null,
+    icon: { type: s.maneuver.type, modifier: s.maneuver.modifier, exit: s.maneuver.exit }, distText: fmtDist(dist), text: s.text,
+    next: nx && nx.at - s.at < 400 && nx.maneuver.type !== 'arrive' ? { text: lower(nx.text), type: nx.maneuver.type, modifier: nx.maneuver.modifier } : null,
     progress: done / N.total, sign,
     etaText: clock(new Date(Date.now() + remT * 1000)), remText: fmtDur(remT) + ' · ' + fmtDist(left)
   });
@@ -445,7 +443,7 @@ function addSignLayer() {
   try {
     if (!m.getSource('rv-signs')) m.addSource('rv-signs', { type: 'geojson', data: signData });
     if (!m.getLayer('rv-signs')) m.addLayer({ id: 'rv-signs', type: 'circle', source: 'rv-signs',
-      paint: { 'circle-radius': 7, 'circle-color': ['get', 'color'], 'circle-stroke-color': '#fff', 'circle-stroke-width': 2 } });
+      paint: { 'circle-radius': 7, 'circle-color': ['get', 'color'], 'circle-stroke-color': '#fff', 'circle-stroke-width': 2 } }, m.getLayer('rv-vehiculo') ? 'rv-vehiculo' : undefined);
   } catch (e) { console.error(e); }
 }
 function setSigns(list) {
@@ -525,8 +523,10 @@ function menu() {
     rec: { on: rec.on, lenText: rec.pts.length ? fmtDist(recorder.length()) : null, hasPts: !!rec.pts.length },
     places: pl.map(p => ({ kind: p.kind, name: p.name, addr: p.addr })),
     voice: { on: settings.voice, names: vs.length > 1 && !plugin('TextToSpeech') ? vs.map(v => v.name) : null, sel: settings.voiceName, rate: settings.rate },
-    signs: settings.signs, limitVoice: settings.limitVoice, tolls: false
+    signs: settings.signs, limitVoice: settings.limitVoice, tolls: false,
+    vehiculo: { nombre: NOMBRE[settings.vehiculo.modelo], img: minis()[settings.vehiculo.modelo] || '' }
   }, {
+    onGaraje: () => garaje(),
     onGoPlace: i => planRoute(pl[i]),
     onRemovePlace: i => { const x = pl[i]; LS.set('places', places().filter(p => p.id !== x.id)); drawFavs(); menu(); },
     onPark: () => {
@@ -548,8 +548,25 @@ function menu() {
     onReport: () => reportGrid()
   });
 }
+/* ---------- garaje: tu vehículo ---------- */
+let mini = null, miniK = '';
+/* miniaturas de los modelos con tu color (se rehacen solo si cambia el aspecto) */
+function minis() { const v = settings.vehiculo, k = [v.color, v.techo, v.acabado, v.llanta].join(); if (k !== miniK) { miniK = k; try { mini = miniaturas(v); } catch (e) { console.error(e); mini = {}; } } return mini || {}; }
+let taller = null;
+function garaje() {
+  if (taller) { taller.soltar(); taller = null; }
+  sheet().renderGaraje({ v: settings.vehiculo, modelos: TIPOS.map(id => ({ id, nombre: NOMBRE[id], img: minis()[id] || '' })), colores: COLORES }, {
+    onLienzo: c => { try { taller = new Garaje(c, settings.vehiculo); } catch (e) { console.error(e); } },
+    onCambio: (k, x) => {
+      const v = settings.vehiculo = limpiarVehiculo(Object.assign({}, settings.vehiculo, { [k]: x })); saveSettings();
+      escena.vehiculo(v, nav ? nav.mode : null); if (taller && taller.vivo) taller.poner(v);
+      return ['color', 'techo', 'acabado', 'llanta'].includes(k) ? minis() : null;
+    }
+  });
+}
 function layers() {
-  sheet().renderLayers({ style: settings.style, d3: settings.d3 }, {
+  sheet().renderLayers({ style: settings.style, d3: settings.d3, calidad: settings.calidad, nivel: escena.nivel }, {
+    onCalidad: v => { escena.calidad(v); saveSettings(); return escena.nivel; },
     onStyle: k => { settings.style = k; saveSettings(); applyStyle(); closeSheet(); },
     on3D: b => set3D(b)
   });
@@ -627,4 +644,4 @@ document.addEventListener('visibilitychange', () => {
 });
 window.addEventListener('pagehide', () => recorder.flush());
 window.addEventListener('resize', () => { ui.liftUi(); map.invalidateSize(); if (follow && me) followView(map.getZoom()); });
-if (map.ready) onStyle(); // el estilo pudo cargarse antes de que llegara este módulo
+if (map.ready) { escena.estilo(curStyle); onStyle(); } // el estilo pudo cargarse antes de que llegara este módulo

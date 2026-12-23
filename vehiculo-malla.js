@@ -344,7 +344,6 @@ function flecha() {
   return G.salida({ largo: 4.2, ancho: 3.3, alto: 1.05, luces: null });
 }
 
-export const TIPOS = ['compacto', 'berlina', 'suv', 'deportivo', 'furgoneta', 'pickup', 'moto', 'flecha'];
 /* op: { modelo, llanta: 'radios'|'multi'|'aero', franjas, aleron, baca, techoSolar }. 'bici' y 'peaton' se usan solos al ir en bici o a pie */
 export function construirVehiculo(op) {
   const m = op.modelo;

@@ -1,1 +1,1 @@
-^mapa
+^(mapa|nav-dia|nav-noche)

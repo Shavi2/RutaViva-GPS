@@ -118,5 +118,7 @@ export function estilo(clave) {
     sky: n ? { 'sky-color': '#050a18', 'horizon-color': '#22335c', 'fog-color': '#0f1a31', 'sky-horizon-blend': .75, 'horizon-fog-blend': .6, 'fog-ground-blend': .8 } : { 'sky-color': '#6db2ec', 'horizon-color': '#e3eef8', 'fog-color': '#dfe9f3', 'sky-horizon-blend': .7, 'horizon-fog-blend': .6, 'fog-ground-blend': .8 }
   };
 }
+/* los edificios en relieve van justo debajo de la primera capa de textos */
+export const PRIMERA_ETIQUETA = 't-rio';
 /* capas de nombres de calle según el modo: [visibles en plano, visibles en 3D] */
 export const NOMBRES = [['t-calle', 't-via'], ['t-calle-3d', 't-via-3d']];

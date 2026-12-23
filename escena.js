@@ -1,0 +1,77 @@
+/* Escena 3D del mapa: junta la ciudad (ciudad.js), tu vehículo (vehiculo.js), la luz (luz.js) y el nivel de gráficos.
+   El controlador solo le dice dónde estás, qué estilo hay puesto y qué has elegido en los ajustes. */
+import { Ciudad } from './ciudad.js';
+import { CapaVehiculo } from './vehiculo.js';
+import { ambiente, sol } from './luz.js';
+import { NOMBRES, PRIMERA_ETIQUETA } from './estilo.js';
+import { ponerIconos } from './iconos.js';
+import { LS } from './estado.js';
+
+const NIVELES = ['baja', 'media', 'alta'];
+/* gráficos que aguanta el dispositivo según su tarjeta y su memoria. 'baja': sin GPU, Raspberry Pi y móviles muy antiguos */
+export function nivelPara(gpu, memoria) {
+  let n = 2; if (/SwiftShader|llvmpipe|softpipe|Software|Basic Render|V3D|VideoCore|Mali-[4T]|Adreno[^0-9]*(3|4)\d\d|Adreno[^0-9]*50[0-9]|PowerVR.*(SGX|GE8|Rogue G)|Vivante|Tegra 3/i.test(gpu)) n = 0;
+  else if (/Mali-G(31|51|52|57)|Adreno[^0-9]*(5\d\d|60\d|61\d)|PowerVR|Intel.*(HD|UHD) Graphics [456]\d\d?\b/i.test(gpu)) n = 1;
+  if (memoria && memoria <= 2) n = 0; else if (memoria && memoria <= 3) n = Math.min(n, 1);
+  return NIVELES[n];
+}
+function tarjeta() {
+  try { const gl = document.createElement('canvas').getContext('webgl2'); if (!gl) return ''; const e = gl.getExtension('WEBGL_debug_renderer_info'), r = String(gl.getParameter(e ? e.UNMASKED_RENDERER_WEBGL : gl.RENDERER) || ''); const x = gl.getExtension('WEBGL_lose_context'); if (x) x.loseContext(); return r; } catch { return ''; }
+}
+/* nivel automático: el que toca por tarjeta, o el que se aprendió al ver que iba a tirones */
+export function nivelAuto() { const g = tarjeta(), v = LS.get('gpu', {}); return v.g === g && NIVELES.includes(v.nivel) ? v.nivel : nivelPara(g, navigator.deviceMemory); }
+/* píxeles de lienzo por píxel de pantalla: por encima de 2 no se nota y cuesta el doble */
+export const nitidez = nivel => Math.min(window.devicePixelRatio || 1, nivel === 'alta' ? 2.25 : nivel === 'media' ? 1.75 : 1.5);
+
+export function crearEscena(map, { settings, auto }) {
+  const m = map.m; let clave = 'normal', nivel = settings.calidad === 'auto' ? auto : settings.calidad, donde = null, hora = 0, navegando = false;
+  const luz = () => { const c = donde || map.getCenter(); return ambiente(clave, sol(hora || Date.now(), c.lat, c.lng)); };
+  const ciudad = new Ciudad({ luz: luz(), nivel }), coche = new CapaVehiculo({ op: settings.vehiculo, luz: luz() });
+  ciudad.antes = M => { ciudad.veh = coche.calcular(M); };
+  /* dónde van las rutas: bajo los edificios, y su copia tenue justo debajo de los textos */
+  map.bajoCiudad = () => ['rv-ciudad', 'rv-3d', PRIMERA_ETIQUETA].find(hay); map.bajoTextos = () => hay(PRIMERA_ETIQUETA) ? PRIMERA_ETIQUETA : hay('rv-vehiculo') ? 'rv-vehiculo' : undefined;
+  const hay = id => !!m.getLayer(id), encima = () => { const l = [...map.lines.values()].map(l => l.id + 'f').find(hay); return l || (hay(PRIMERA_ETIQUETA) ? PRIMERA_ETIQUETA : undefined); };
+  function alumbrar() { ciudad.luz = coche.luz = luz(); m.triggerRepaint(); }
+  /* edificios en relieve; si la capa propia no puede arrancar, los bloques lisos de MapLibre */
+  function poner3D() {
+    if (!m.getStyle || !m.style || !m.style._loaded) return; const on = !!settings.d3, vect = !!m.getSource('openmaptiles');
+    NOMBRES.forEach((ids, i) => ids.forEach(id => { if (hay(id)) m.setLayoutProperty(id, 'visibility', !!i === on ? 'visible' : 'none'); }));
+    try {
+      if (on && vect && !ciudad.fallo) { if (!hay('rv-ciudad')) m.addLayer(ciudad, encima()); }
+      else { if (hay('rv-ciudad')) m.removeLayer('rv-ciudad'); if (!on) ciudad.vaciar(); }
+      const bloques = on && vect && !!ciudad.fallo;
+      if (bloques && !hay('rv-3d')) m.addLayer({ id: 'rv-3d', type: 'fill-extrusion', source: 'openmaptiles', 'source-layer': 'building', minzoom: 14, filter: ['!=', ['get', 'hide_3d'], true], paint: { 'fill-extrusion-color': clave === 'oscuro' ? '#3a475c' : '#e4dccf', 'fill-extrusion-opacity': .9, 'fill-extrusion-height': ['interpolate', ['linear'], ['zoom'], 14, 0, 15.5, ['coalesce', ['get', 'render_height'], 8]], 'fill-extrusion-base': ['coalesce', ['get', 'render_min_height'], 0] } }, encima());
+      else if (!bloques && hay('rv-3d')) m.removeLayer('rv-3d');
+      if (!coche.fallo && !hay('rv-vehiculo')) m.addLayer(coche);
+    } catch (e) { console.error(e); }
+  }
+  /* si la capa falla en marcha (memoria, controlador gráfico…), se cambia a los bloques lisos */
+  let avisado = false; m.on('render', () => { if (ciudad.fallo && !avisado) { avisado = true; setTimeout(poner3D, 0); } medir(); });
+  /* calidad automática: si el mapa va a tirones un buen rato, baja un nivel y lo recuerda */
+  let ult = 0, media = 0, n = 0;
+  function medir() {
+    const t = performance.now(), dt = t - ult; ult = t; if (settings.calidad !== 'auto' || document.hidden) return; if (dt > 400) { n = 0; media = 0; return; }
+    n++; media += (dt - media) / Math.min(n, 45); if (n < 130 || media < 46) return; n = 0; media = 0;
+    const i = NIVELES.indexOf(nivel); if (i > 0) { LS.set('gpu', { g: tarjeta(), nivel: NIVELES[i - 1] }); cambiarNivel(NIVELES[i - 1]); }
+  }
+  function cambiarNivel(v) { if (v === nivel) return; nivel = v; ciudad.nivel = v; ciudad.rehacer(); m.setPixelRatio(nitidez(v)); }
+  m.on('webglcontextrestored', () => { ciudad.perder(); coche.p = null; coche.fallo = null; const gl = m.painter.context.gl; ciudad.onAdd(m, gl); coche.onAdd(m, gl); m.triggerRepaint(); });
+  setInterval(alumbrar, 180000); // el sol se mueve
+  return {
+    ciudad, coche, poner3D, alumbrar,
+    get nivel() { return nivel; },
+    /* antes de volver a dibujar las rutas, tras cargar un estilo */
+    estilo(k) { clave = k; ponerIconos(m, k === 'oscuro'); alumbrar(); poner3D(); },
+    calidad(v) { settings.calidad = v; cambiarNivel(v === 'auto' ? nivelAuto() : v); },
+    /* modo: null | 'car' | 'bike' | 'foot'. En bici y a pie el vehículo cambia solo */
+    vehiculo(op, modo) { navegando = !!modo; coche.nav = navegando; if (!modo) coche.freno = 0; coche.poner(Object.assign({}, op, modo === 'bike' ? { modelo: 'bici' } : modo === 'foot' ? { modelo: 'peaton' } : {})); },
+    mover(p, ms) { const primero = !donde; donde = { lat: p.lat, lng: p.lng }; coche.mover(p, ms); if (primero) alumbrar(); },
+    intermitente: l => coche.intermitente(l),
+    get conVehiculo() { return !!coche.p && !coche.fallo; },
+    /* ¿se ha tocado el vehículo? p = { lat, lng } del toque */
+    tocado(p) { if (!coche.a) return false; const a = m.project([p.lng, p.lat]), b = m.project([coche.a.lng, coche.a.lat]); return Math.hypot(a.x - b.x, a.y - b.y) < 34; },
+    /* para capturas y pruebas: fija la hora de la luz y espera a que la ciudad visible esté construida */
+    hora(t) { hora = t; alumbrar(); },
+    listo: (max = 30000) => new Promise(ok => { const t0 = Date.now(), f = () => { m.triggerRepaint(); if (Date.now() - t0 > max || !hay('rv-ciudad') || ciudad.fallo || ciudad.cuadros > 0 && ciudad.lista100 && m.areTilesLoaded()) ok(!ciudad.fallo); else setTimeout(f, 120); }; f(); })
+  };
+}

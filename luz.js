@@ -22,7 +22,7 @@ const dir = (az, alt) => [Math.sin(az) * Math.cos(alt), Math.cos(az) * Math.cos(
    Las sombras se quedan siempre legibles: la altura del sol se limita a 30°–58°. */
 export function ambiente(clave, s) {
   if (clave === 'oscuro') return {
-    noche: 1, sol: dir(140 * rad, 50 * rad), solC: [.30, .38, .62], cieloC: [.20, .27, .47], sueloC: [.34, .27, .21],
+    noche: 1, sol: dir(140 * rad, 50 * rad), solC: [.060, .085, .165], cieloC: [.048, .070, .145], sueloC: [.050, .046, .060],
     niebla: hex('#0f1a31'), cenit: hex('#050a18'), horizonte: hex('#22335c'), sombra: [.01, .02, .06, .5], farola: hex('#ffb765'), calido: 0
   };
   const alto = s && s.alt > 5 * rad, az = alto ? s.az : 232 * rad, alt = alto ? clamp(s.alt, 30 * rad, 58 * rad) : 44 * rad;
