@@ -13,7 +13,7 @@ const cam = (app, c) => app.page.evaluate(c => window.__map.m.jumpTo(c), c);
 const S = {};
 const mapa = (scheme, extra = {}) => async ({ open }) => {
   const app = await open({ scheme, ...extra });
-  await app.fix({ ...SOL, speed: 0, heading: 28 });
+  await app.fix({ ...(extra.pos || SOL), speed: 0, heading: extra.cam ? extra.cam.bearing : 28 });
   await cam(app, extra.cam || { center: [-3.7038, 40.4168], zoom: 16.6, pitch: 58, bearing: 28 });
   await settle(app); return app;
 };
@@ -28,12 +28,14 @@ const nav = (scheme, extra = {}) => async ({ open }) => {
 };
 S['mapa-dia'] = mapa('light');
 S['mapa-noche'] = mapa('dark');
+S['tarragona-dia'] = mapa('light', { cam: { center: [1.2572, 41.1160], zoom: 16.3, pitch: 60, bearing: -35 }, pos: { lat: 41.1160, lng: 1.2572 } });
+S['tarragona-noche'] = mapa('dark', { cam: { center: [1.2572, 41.1160], zoom: 16.3, pitch: 60, bearing: -35 }, pos: { lat: 41.1160, lng: 1.2572 } });
 S['nav-dia'] = nav('light', { puntos: 40 });
 S['nav-noche'] = nav('dark', { puntos: 40 });
 /* solo números: cómo vienen los edificios en las teselas reales (alturas, colores por material, margen) */
 S['datos'] = async ({ open }) => {
   const app = await open({ scheme: 'light' }); await app.fix({ ...SOL, speed: 0, heading: 28 });
-  for (const [n, c, z] of [['madrid', [-3.7038, 40.4168], 16], ['tarragona', [1.2445, 41.1189], 16], ['pueblo', [1.1069, 41.3492], 15.5]]) {
+  for (const [n, c, z] of [['madrid', [-3.7038, 40.4168], 16], ['tarragona', [1.2445, 41.1189], 16], ['montblanc', [1.1614, 41.3766], 15.5]]) {
     await cam(app, { center: c, zoom: z, pitch: 45, bearing: 0 }); await settle(app);
     await app.page.evaluate(async n => {
       const { leerTesela, construir } = await import('/ciudad-malla.js'), cu = (o, k) => { o[k] = (o[k] || 0) + 1; }, top = o => Object.entries(o).sort((a, b) => b[1] - a[1]).slice(0, 14).map(e => e.join(':')).join(' ');
@@ -41,7 +43,8 @@ S['datos'] = async ({ open }) => {
         const T = leerTesela(new Uint8Array(t.datos), ['building', 'landuse']), al = {}, co = {}, lu = {}; let x0 = 9e9, x1 = -9e9, N = 0, sin = 0, plano = 0, puntos = 0;
         for (const f of T.building ? T.building.features : []) { N++; if (f.props.hide_3d) plano++; const h = f.props.render_height; if (h === 5 || !h) sin++; cu(al, h); cu(co, f.props.colour); for (const g of f.geom) { puntos += g.length / 2; for (let i = 0; i < g.length; i += 2) { x0 = Math.min(x0, g[i]); x1 = Math.max(x1, g[i]); } } }
         for (const f of T.landuse ? T.landuse.features : []) cu(lu, f.props.class);
-        const t0 = performance.now(), g = construir(t.datos, { z: 14, x: t.x, y: t.y }); console.log('RV ' + JSON.stringify({ n, x: t.x, y: t.y, kb: Math.round(t.datos.byteLength / 1024), N, plano, sin, puntos, x0, x1, al: top(al), co: top(co), lu: top(lu), ms: Math.round(performance.now() - t0), tri: g.idx.length / 3, mb: +((g.vert.byteLength + g.idx.byteLength) / 1048576).toFixed(1) }));
+        const m = [.15, .3, .5, .8, 1.2].map(tol => { const t0 = performance.now(), g = construir(t.datos, { z: 14, x: t.x, y: t.y }, { tol }); let a = 0, b = 0; for (const r of g.rangos) { a += r[1] / 3; b += r[3] / 3; } return [tol, Math.round(performance.now() - t0) + 'ms', a, b, ((g.vert.byteLength + g.idx.byteLength) / 1048576).toFixed(1) + 'MB', g.nEdif].join('/'); });
+        console.log('RV ' + JSON.stringify({ n, x: t.x, y: t.y, kb: Math.round(t.datos.byteLength / 1024), N, plano, sin, puntos, x0, x1, al: top(al), co: top(co), lu: top(lu), m }));
       }
     }, n);
   }

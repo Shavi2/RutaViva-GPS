@@ -1,1 +1,1 @@
-^(mapa|nav-dia|nav-noche|datos)
+^(mapa|nav-dia|tarragona|datos)

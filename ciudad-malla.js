@@ -161,14 +161,14 @@ const lista3 = s => s.split(' ').map(rgb);
 const FACHADA = lista3('ecdfc9 e6d2b2 dfc19a f0e9da dccab0 ead9c8 d3a987 cf9874 ece8e0 dad6ce c4a68e f3ecdf e2c5aa ccbba1 e6ceaa d9b7a4 efe3cf cdd1cf'), LADRILLO = lista3('b9775a a9694f c28a69 b06a4c 9c5f49'), CASA = lista3('f4efe6 efe4d0 f7f4ee e9d6b8 f0dcc4 e8c9a4 f2ebdf dfd8cc'), NAVE = lista3('d7dce2 c9d0d8 e0e3e6 bfc8d2 d2d3cf'), VIDRIO = lista3('8ea6bb 7f98ae a6b5c2 7790a6 9aaebb 6f8798');
 const TEJA = lista3('b9745a b06a50 c08468 a7644c c69277 b47e63 bb8a70'), AZOTEA = lista3('c9c6be bdb0a4 d3d0c8 adaeab c1ac9b bdbfc1 a5a8aa d8d2c4 b9a79b'), CUBIERTA = lista3('dcdfe0 c9cdd0 d6d2c8 b9bfc4 cbbfb0'), PIEDRA = lista3('d9cdb6 cfc4b0 e0d6c3 c8bda8 d6cbbd');
 const elige = (l, r) => l[Math.min(l.length - 1, Math.floor(r * l.length))];
-const COLORES = { white: 'f3f1ec', grey: 'b4b7ba', gray: 'b4b7ba', brown: '9c7458', red: 'b4553f', yellow: 'e8cf8a', beige: 'e6d8bd', orange: 'd9935a', black: '4a4d52', pink: 'e3b9ae', blue: '8fa9c4', green: '9db292', silver: 'c4c9cd', tan: 'd2b48c' };
+const COLORES = { white: 'f3f1ec', grey: 'b4b7ba', gray: 'b4b7ba', brown: '9c7458', red: 'b4553f', yellow: 'e8cf8a', beige: 'e6d8bd', orange: 'd9935a', black: '4a4d52', pink: 'e3b9ae', blue: '8fa9c4', green: '9db292', silver: 'c4c9cd', tan: 'd2b48c', cream: 'f3e9cf', ivory: 'f5f1e2', wheat: 'ecd9b4', salmon: 'e2a78f', ochre: 'd3a35c', gold: 'dcc27a', maroon: '8e4a40', darkred: '95483b', sandybrown: 'dcae7c', peachpuff: 'f0d3ba', lightyellow: 'f3ecc9', lightgrey: 'd0d3d5', lightgray: 'd0d3d5', darkgrey: '7f8488', darkgray: '7f8488', lightbrown: 'c39f80' };
 /* cuando OpenStreetMap solo dice el material, la tesela trae un color fijo por material (un bloque de cemento sería gris oscuro):
    se usa como pista del acabado, no como color de la fachada */
 const MATERIAL = { '#6a7880': 'enfoscado', '#dadbdb': 'enfoscado', '#d3c2b0': 'enfoscado', '#b3b0a9': 'enfoscado', '#bd8161': 'ladrillo', '#b4a995': 'piedra', '#9d8b75': 'piedra', '#5a81a0': 'vidrio', '#b7b1a6': 'metal' };
 /* uso del suelo que cambia el tipo de edificio */
 const ZONA = { industrial: 'nave', garages: 'nave', railway: 'nave', retail: 'tienda', school: 'escuela', kindergarten: 'escuela', college: 'escuela', university: 'escuela', hospital: 'escuela' };
 /* building:colour de OpenStreetMap, suavizado para que no desentone */
-function colorOSM(c) { if (typeof c !== 'string') return null; let h = c.trim().toLowerCase(); h = COLORES[h] || (/^#[0-9a-f]{6}$/.test(h) ? h.slice(1) : /^#[0-9a-f]{3}$/.test(h) ? h[1] + h[1] + h[2] + h[2] + h[3] + h[3] : ''); if (!h) return null; const v = rgb(h), g = (v[0] + v[1] + v[2]) / 3; return v.map(x => Math.round((x * .7 + g * .3) * .92 + 18)); }
+function colorOSM(c) { if (typeof c !== 'string') return null; let h = c.trim().toLowerCase().replace(/[\s_-]/g, ''); h = COLORES[h] || (/^#[0-9a-f]{6}$/.test(h) ? h.slice(1) : /^#[0-9a-f]{3}$/.test(h) ? h[1] + h[1] + h[2] + h[2] + h[3] + h[3] : ''); if (!h) return null; const v = rgb(h), g = (v[0] + v[1] + v[2]) / 3; return v.map(x => Math.round((x * .7 + g * .3) * .92 + 18)); }
 
 const BYTES = 24, ES = 4; // bytes por vértice; subdivisiones de la unidad de tesela
 class Buf { // búfer entrelazado que crece solo
@@ -191,7 +191,7 @@ export function construir(datos, { z, x, y }, op = {}) {
   const T = leerTesela(datos instanceof Uint8Array ? datos : new Uint8Array(datos), CAPAS), E = (T.building || T.landcover || { extent: 4096 }).extent;
   const n = Math.PI - 2 * Math.PI * (y + .5) / 2 ** z, lat = Math.atan(Math.sinh(n)), mu = CIRC * Math.cos(lat) / 2 ** z / E; // metros por unidad
   const B = new Buf(16384), celdas = Array.from({ length: REJ * REJ }, () => ({ a: [], d: [], top: 0 }));
-  const piezas = edificios(T.building, T.landuse, E, mu);
+  const piezas = edificios(T.building, T.landuse, E, mu, x * E, y * E, (op.tol || .3) / mu);
   /* aristas compartidas: la pared entre dos edificios pegados solo se dibuja por encima del más bajo */
   const ar2 = new Map(), clave = (ax, ay, bx, by) => { const a = Math.round(ax + 512) * 8192 + Math.round(ay + 512), b = Math.round(bx + 512) * 8192 + Math.round(by + 512); return a < b ? a * 67108864 + b : b * 67108864 + a; };
   piezas.forEach((p, k) => p.r.forEach(r => { for (let i = 0, m = r.length, j = m - 2; i < m; j = i, i += 2) { const c = clave(r[j], r[j + 1], r[i], r[i + 1]), l = ar2.get(c); if (l) l.push(k); else ar2.set(c, [k]); } }));
@@ -216,16 +216,16 @@ function reparto(x0, y0, x1, y1, E) {
 }
 
 /* reúne las piezas de edificio y las agrupa por el contorno del edificio al que pertenecen (mismo color y estilo) */
-function edificios(capa, suelo, E, mu) {
+function edificios(capa, suelo, E, mu, X0, Y0, tol) {
   const P = [], cont = []; if (!capa) return P;
-  capa.features.forEach((f, k) => {
+  capa.features.forEach(f => {
     if (f.type !== 3) return; const pr = f.props, plano = pr.hide_3d === true, mat = MATERIAL[pr.colour] || null; let ext = null;
     for (const g of f.geom) {
-      if (g.length < 6) continue; const r = limpiar(g); if (r.length < 6) continue; const a = area2(r);
+      if (g.length < 6) continue; const r = limpiar(g, tol); if (r.length < 6) continue; const a = area2(r);
       if (a > 0) {
         ext = null; let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9; for (let i = 0; i < r.length; i += 2) { x0 = Math.min(x0, r[i]); x1 = Math.max(x1, r[i]); y0 = Math.min(y0, r[i + 1]); y1 = Math.max(y1, r[i + 1]); }
         if (x1 <= 0 || y1 <= 0 || x0 >= E || y0 >= E) continue;
-        const m2 = a / 2 * mu * mu, o = { r: [r], m2, cx: (x0 + x1) / 2, cy: (y0 + y1) / 2, b: [x0, y0, x1, y1], id: f.id || Math.round(x0 * 7919 + y0 * 104729 + m2 * 13) + k };
+        const m2 = a / 2 * mu * mu, o = { r: [r], m2, cx: (x0 + x1) / 2, cy: (y0 + y1) / 2, b: [x0, y0, x1, y1], id: Math.floor(azar(X0 + x0, Y0 + y0) * 2147483646) + 1 }; // la tesela junta en un elemento todos los edificios de igual altura y color: su id no sirve
         if (plano) { cont.push(o); ext = o; continue; }
         const h0 = +pr.render_height || 0, base = Math.max(0, +pr.render_min_height || 0), h = Math.min(400, Math.max(2.4, h0 || 5)); if (m2 < 1.5 || base >= h) continue;
         ext = o; o.h = h; o.base = base; o.sin = !base && (!h0 || h0 === 5); o.mat = mat; o.color = mat ? null : colorOSM(pr.colour); o.sitio = reparto(x0, y0, x1, y1, E); o.corta = o.sitio === 'corta'; P.push(o);
