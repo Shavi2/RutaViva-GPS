@@ -52,9 +52,9 @@ void main(){
 const VS2 = `#version 300 es
 layout(location=0) in vec2 aQ; uniform mat4 uMVP; uniform vec4 uCaja; out vec2 vQ; void main(){ vQ=mix(uCaja.xy,uCaja.zw,aQ); gl_Position=uMVP*vec4(vQ,.012,1.); }`;
 const FS2 = `#version 300 es
-precision highp float; in vec2 vQ; out vec4 o; uniform vec4 uDim; uniform vec4 uSomb; uniform vec4 uFaro; uniform int uQue;
+precision highp float; in vec2 vQ; out vec4 o; uniform vec4 uDim; uniform vec4 uSomb; uniform vec4 uFaro; uniform int uQue; uniform float uTri;
 void main(){
-  if(uQue==0){ vec2 q=uDim.xy-abs(vQ-uDim.zw), s=smoothstep(vec2(-.62),vec2(.34),q); float a=s.x*s.y; o=vec4(uSomb.rgb,1.)*(a*a*uSomb.a); }
+  if(uQue==0){ vec2 v=vQ-uDim.zw,q=uDim.xy-abs(v); if(uTri>.5) q.y=uDim.y*clamp((uDim.x-v.x)/(2.*uDim.x),0.,1.)-abs(v.y); vec2 s=smoothstep(vec2(-.62),vec2(.34),q); float a=s.x*s.y; o=vec4(uSomb.rgb,1.)*(a*a*uSomb.a); }
   else { vec3 c=vec3(0.); for(int s=-1;s<=1;s+=2){ if(uFaro.y<.01&&s<0) continue; vec2 p=vQ-vec2(uFaro.x,uFaro.y*float(s)); float x=p.x; if(x<=0.) continue; float w=.35+x*.30, y=p.y/w; float a=exp(-y*y*1.5)*smoothstep(0.,1.6,x)*exp(-x*uFaro.w)*1.5; c+=vec3(1.,.93,.78)*a*.5; } c*=uFaro.z; o=vec4(c,max(c.r,max(c.g,c.b))*.55); } // casi aditivo
 }`;
 
@@ -113,7 +113,7 @@ export class Pintor {
     const gl = this.gl, { p, u } = this.b, g = this.g; if (!g || que && !g.luces) return;
     gl.useProgram(p); gl.uniformMatrix4fv(u.uMVP, false, new Float32Array(mvp)); gl.uniform1i(u.uQue, que);
     const a = g.largo / 2, b = g.ancho / 2;
-    if (!que) { gl.uniform4f(u.uCaja, -a - 1.2, -b - 1.2, a + 1.2, b + 1.2); gl.uniform4f(u.uDim, a, b, despl[0], despl[1]); gl.uniform4f(u.uSomb, 0, .01, .03, fuerza); }
+    if (!que) { gl.uniform4f(u.uCaja, -a - 1.2, -b - 1.2, a + 1.2, b + 1.2); gl.uniform4f(u.uDim, a, b, despl[0], despl[1]); gl.uniform4f(u.uSomb, 0, .01, .03, fuerza); gl.uniform1f(u.uTri, this.op.modelo === 'flecha' ? 1 : 0); }
     else { const l = g.luces; gl.uniform4f(u.uCaja, l.x, -9, l.x + 26, 9); gl.uniform4f(u.uFaro, l.x, l.y, fuerza, .14); }
     gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); gl.depthMask(false); gl.disable(gl.CULL_FACE);
     gl.bindVertexArray(this.q); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); gl.bindVertexArray(null); gl.depthMask(true);
@@ -126,6 +126,7 @@ export class Pintor {
 export const ESTUDIO = { noche: 0, sol: [.42, .50, .76], solC: [.95, .93, .90], cieloC: [.62, .66, .74], sueloC: [.30, .31, .34], horizonte: [.62, .66, .72], cenit: [.40, .45, .54] };
 
 /* encuadre de tres cuartos: devuelve { mvp, cam } para un lienzo de proporción `asp` */
+const GIRO = m => m === 'flecha' ? 2.62 : .72, ALTO = m => m === 'flecha' ? .72 : .28; // la flecha se ve mejor desde atrás y desde arriba
 export function encuadre(g, asp, giro, alt = .30, zoom = 1) {
   const r = Math.max(g.largo * .5, g.alto * .9), fov = .46, d = (r * 1.12 + .35) / Math.tan(fov / 2) / Math.min(1.9, asp) * 1.32 / zoom + r * .4, z = g.alto * .44;
   const eye = [Math.cos(alt) * d, 0, z + Math.sin(alt) * d], V = lookAt(eye, [0, 0, z], [0, 0, 1]), P = perspective(fov, asp, .3, 90);
@@ -136,7 +137,7 @@ export function encuadre(g, asp, giro, alt = .30, zoom = 1) {
 export class Garaje {
   constructor(lienzo, op) {
     const gl = lienzo.getContext('webgl2', { antialias: true, alpha: true, premultipliedAlpha: true }); if (!gl) throw new Error('sin WebGL 2');
-    this.c = lienzo; this.gl = gl; this.p = new Pintor(gl); this.giro = .72; this.vel = 0; this.vivo = true; this.quieto = false; this.p.poner(op);
+    this.c = lienzo; this.gl = gl; this.p = new Pintor(gl); this.giro = GIRO(op.modelo); this.vivo = true; this.quieto = false; this.p.poner(op);
     let x0 = null; const fin = () => { x0 = null; };
     lienzo.addEventListener('pointerdown', e => { x0 = e.clientX; this.quieto = true; try { lienzo.setPointerCapture(e.pointerId); } catch { /* puntero ya soltado */ } });
     lienzo.addEventListener('pointermove', e => { if (x0 == null) return; this.giro += (e.clientX - x0) * .012; x0 = e.clientX; this.dibujar(); });
@@ -145,12 +146,12 @@ export class Garaje {
     const paso = t => { if (!this.vivo) return; if (!lienzo.isConnected) { this.soltar(); return; } if (!this.quieto && !this.lento) { this.giro += (this.t ? Math.min(60, t - this.t) : 16) * .00022; this.dibujar(); } this.t = t; requestAnimationFrame(paso); };
     this.dibujar(); requestAnimationFrame(paso);
   }
-  poner(op) { this.p.poner(op); this.dibujar(); }
+  poner(op) { if ((op.modelo === 'flecha') !== (this.p.op.modelo === 'flecha')) this.giro = GIRO(op.modelo); this.p.poner(op); this.dibujar(); }
   dibujar() {
     const { c, gl, p } = this, k = Math.min(window.devicePixelRatio || 1, 2), w = Math.max(1, Math.round(c.clientWidth * k)), h = Math.max(1, Math.round(c.clientHeight * k)); if (gl.isContextLost()) return;
     if (c.width !== w || c.height !== h) { c.width = w; c.height = h; }
     gl.viewport(0, 0, w, h); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
-    const e = encuadre(p.g, w / h, this.giro); p.suelo(0, e.mvp, ESTUDIO, .55); p.pintar({ mvp: e.mvp, giro: this.giro, cam: e.cam, luz: ESTUDIO, luces: [.35, 0, 0, 0], estudio: 1 });
+    const e = encuadre(p.g, w / h, this.giro, ALTO(p.op.modelo)); p.suelo(0, e.mvp, ESTUDIO, .55); p.pintar({ mvp: e.mvp, giro: this.giro, cam: e.cam, luz: ESTUDIO, luces: [.35, 0, 0, 0], estudio: 1 });
   }
   soltar() { if (!this.vivo) return; this.vivo = false; this.p.soltar(); const x = this.gl.getExtension('WEBGL_lose_context'); if (x) x.loseContext(); }
 }
@@ -161,13 +162,13 @@ export function miniaturas(op, w = 168, h = 104) {
   const p = new Pintor(gl);
   for (const m of TIPOS) {
     p.poner(Object.assign({}, op, { modelo: m, baca: false, franjas: false })); gl.viewport(0, 0, w, h); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
-    const e = encuadre(p.g, w / h, .72, m === 'flecha' ? .62 : .28, 1.12); p.suelo(0, e.mvp, ESTUDIO, .5); p.pintar({ mvp: e.mvp, giro: .72, cam: e.cam, luz: ESTUDIO, luces: [.35, 0, 0, 0], estudio: 1 }); out[m] = c.toDataURL('image/png');
+    const r = GIRO(m), e = encuadre(p.g, w / h, r, ALTO(m), 1.12); p.suelo(0, e.mvp, ESTUDIO, .5); p.pintar({ mvp: e.mvp, giro: r, cam: e.cam, luz: ESTUDIO, luces: [.35, 0, 0, 0], estudio: 1 }); out[m] = c.toDataURL('image/png');
   }
   p.soltar(); const x = gl.getExtension('WEBGL_lose_context'); if (x) x.loseContext(); return out;
 }
 
 /* largo en pantalla (píxeles) de cada modelo a tamaño normal */
-const LARGO = { compacto: 60, berlina: 66, suv: 64, deportivo: 65, furgoneta: 72, pickup: 74, moto: 46, bici: 44, peaton: 27, flecha: 50 };
+const LARGO = { compacto: 60, berlina: 66, suv: 64, deportivo: 65, furgoneta: 72, pickup: 74, moto: 52, bici: 48, peaton: 30, flecha: 50 };
 const difRumbo = (a, b) => ((b - a) % 360 + 540) % 360 - 180;
 
 /* capa del mapa con tu vehículo: se desliza entre un punto del GPS y el siguiente, con faros, frenos e intermitentes */
@@ -205,7 +206,8 @@ export class CapaVehiculo {
       const s = L.sol, k = .9; // la sombra se desplaza un poco en contra del sol (en el sistema del vehículo)
       const sx = -s[0] / s[2] * k, sy = -s[1] / s[2] * k, c = Math.cos(-f.giro), n = Math.sin(-f.giro), h = this.p.g.alto * .28, d = [(sx * c - sy * n) * h, (sx * n + sy * c) * h];
       gl.disable(gl.STENCIL_TEST); gl.enable(gl.DEPTH_TEST); gl.depthFunc(gl.LEQUAL);
-      if (noche) this.p.suelo(1, f.mvp, L, .85); this.p.suelo(0, f.mvp, L, noche ? .75 : .55, d);
+      const haz = noche * .85 * clamp((this.map.getZoom() - 14) / 1.8, 0, 1); if (haz > .02) this.p.suelo(1, f.mvp, L, haz); // de lejos el haz taparía medio mapa
+      this.p.suelo(0, f.mvp, L, noche ? .75 : .55, d);
       gl.depthMask(true); gl.clear(gl.DEPTH_BUFFER_BIT); this.p.pintar({ mvp: f.mvp, giro: f.giro, cam: f.cam, luz: L, luces });
       if (!f.quieto) this.repinta(); else if (this.inter) { clearTimeout(this.tp); this.tp = setTimeout(() => this.repinta(), 60); }
     } catch (e) { this.fallo = e; console.error(e); }
