@@ -38,8 +38,8 @@ export function crearEscena(map, { settings, auto }) {
   const faros = { id: 'rv-faros', type: 'custom', renderingMode: '3d', render: (gl, M) => coche.faros(gl, M) };
   ciudad.antes = M => { ciudad.veh = coche.calcular(M); };
   /* dónde van las rutas: bajo los edificios, y su copia tenue justo debajo de los textos */
-  map.bajoCiudad = () => ['rv-ciudad', 'rv-3d', PRIMERA_ETIQUETA].find(hay); map.bajoTextos = () => hay(PRIMERA_ETIQUETA) ? PRIMERA_ETIQUETA : hay('rv-vehiculo') ? 'rv-vehiculo' : undefined;
-  const hay = id => !!m.getLayer(id), encima = () => { const l = [...map.lines.values()].map(l => l.id + 'f').find(hay); return l || (hay(PRIMERA_ETIQUETA) ? PRIMERA_ETIQUETA : undefined); };
+  map.bajoCiudad = () => ['rv-ciudad', 'rv-3d', 'rv-faros', PRIMERA_ETIQUETA, 'rv-signs', 'rv-vehiculo'].find(hay); map.bajoTextos = () => [PRIMERA_ETIQUETA, 'rv-signs', 'rv-vehiculo'].find(hay); // en satélite no hay ni ciudad ni textos
+  const hay = id => !!m.getLayer(id), encima = () => [...map.lines.values()].map(l => l.id + 'f').find(hay) || map.bajoTextos();
   const comercios = () => { for (const id of ['l-cerca', 'l-farmacia', 'l-dormir']) if (hay(id)) m.setLayoutProperty(id, 'visibility', ruta ? 'none' : 'visible'); };
   function alumbrar() { ciudad.luz = coche.luz = luz(); m.triggerRepaint(); }
   /* edificios en relieve; si la capa propia no puede arrancar, los bloques lisos de MapLibre */

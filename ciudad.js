@@ -109,13 +109,16 @@ function programa(gl, vs, fs, n) {
 }
 const lin = c => c.map(x => x * x);
 
-/* malla de los árboles: [x, y, z, material] + normal. Dos especies seguidas: copa redonda y ciprés */
+/* malla de los árboles: [x, y, z, material] + normal. Copa redonda y ciprés, cada uno de cerca y de lejos (muchos menos triángulos) */
 function mallaArbol() {
   const v = [], idx = [], rangos = [];
   const bola = (cx, cy, cz, rx, rz, m, nu, nv, g = 0) => { const b = v.length / 7; for (let j = 0; j <= nv; j++) for (let i = 0; i <= nu; i++) { const a = i / nu * 2 * Math.PI, t = (j / nv - .5) * Math.PI, k = Math.cos(t), w = 1 + g * Math.sin(a * 3 + j * 2.1) * k; v.push(cx + rx * w * Math.cos(a) * k, cy + rx * w * Math.sin(a) * k, cz + rz * Math.sin(t), m, Math.cos(a) * k, Math.sin(a) * k, Math.sin(t)); } for (let j = 0; j < nv; j++) for (let i = 0; i < nu; i++) { const a = b + j * (nu + 1) + i, c = a + nu + 1; idx.push(a, a + 1, c + 1, a, c + 1, c); } };
-  const tronco = (r, h) => { const b = v.length / 7; for (let i = 0; i <= 5; i++) { const a = i / 5 * 2 * Math.PI, x = Math.cos(a), y = Math.sin(a); v.push(x * r, y * r, 0, 0, x, y, 0, x * r * .7, y * r * .7, h, 0, x, y, 0); } for (let i = 0; i < 5; i++) { const a = b + i * 2; idx.push(a, a + 2, a + 3, a, a + 3, a + 1); } };
-  tronco(.26, 3.2); bola(0, 0, 5.3, 2.7, 2.5, 1, 9, 6, .07); bola(1.15, .5, 6.5, 1.75, 1.6, 1, 8, 5, .06); bola(-.95, -.75, 6.1, 1.85, 1.6, 1, 8, 5, .06); rangos.push([0, idx.length]);
-  const i0 = idx.length; tronco(.18, 1.6); bola(0, 0, 5.2, 1.12, 4.5, 2, 8, 7, .04); rangos.push([i0, idx.length - i0]);
+  const tronco = (r, h, n = 5) => { const b = v.length / 7; for (let i = 0; i <= n; i++) { const a = i / n * 2 * Math.PI, x = Math.cos(a), y = Math.sin(a); v.push(x * r, y * r, 0, 0, x, y, 0, x * r * .7, y * r * .7, h, 0, x, y, 0); } for (let i = 0; i < n; i++) { const a = b + i * 2; idx.push(a, a + 2, a + 3, a, a + 3, a + 1); } };
+  const especie = f => { const i0 = idx.length; f(); rangos.push([i0, idx.length - i0]); };
+  especie(() => { tronco(.26, 3.2); bola(0, 0, 5.3, 2.7, 2.5, 1, 9, 6, .07); bola(1.15, .5, 6.5, 1.75, 1.6, 1, 8, 5, .06); bola(-.95, -.75, 6.1, 1.85, 1.6, 1, 8, 5, .06); });
+  especie(() => { tronco(.18, 1.6); bola(0, 0, 5.2, 1.12, 4.5, 2, 8, 7, .04); });
+  especie(() => { tronco(.28, 3.2, 3); bola(0, 0, 5.6, 2.95, 2.75, 1, 5, 3, .05); });
+  especie(() => bola(0, 0, 5, 1.2, 4.6, 2, 4, 3));
   return { v: new Float32Array(v), idx: new Uint16Array(idx), rangos };
 }
 
@@ -164,11 +167,11 @@ export class Ciudad {
     const at = (i, n, tipo, norma, off) => { gl.enableVertexAttribArray(i); gl.vertexAttribPointer(i, n, tipo, norma, BYTES, off); };
     at(0, 4, gl.SHORT, false, 0); at(1, 2, gl.SHORT, false, 8); at(2, 4, gl.BYTE, true, 12); at(3, 4, gl.UNSIGNED_BYTE, true, 16); at(4, 4, gl.UNSIGNED_BYTE, false, 20);
     gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, t.bi); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, g.idx, gl.STATIC_DRAW); gl.bindVertexArray(null);
-    t.rangos = g.rangos; t.mu = g.mu; t.E = g.E; t.n = g.idx.length; t.peso = (g.vert.byteLength + g.idx.byteLength + g.arb.byteLength) / 1048576; t.nArb = g.nArb; t.nEdif = g.nEdif;
-    if (g.nArb[0] + g.nArb[1]) { t.ba = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, t.ba); gl.bufferData(gl.ARRAY_BUFFER, g.arb, gl.STATIC_DRAW); t.va = [0, 1].map(k => { const v = gl.createVertexArray(); gl.bindVertexArray(v); gl.bindBuffer(gl.ARRAY_BUFFER, this.aV); gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 4, gl.FLOAT, false, 28, 0); gl.enableVertexAttribArray(1); gl.vertexAttribPointer(1, 3, gl.FLOAT, false, 28, 16); gl.bindBuffer(gl.ARRAY_BUFFER, t.ba); gl.enableVertexAttribArray(5); gl.vertexAttribPointer(5, 4, gl.SHORT, false, 8, k ? g.nArb[0] * 8 : 0); gl.vertexAttribDivisor(5, 1); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, this.aI); gl.bindVertexArray(null); return v; }); }
+    t.rangos = g.rangos; t.mu = g.mu; t.E = g.E; t.n = g.idx.length; t.peso = (g.vert.byteLength + g.idx.byteLength + g.arb.byteLength) / 1048576; t.nArb = g.nArb; t.celArb = g.celArb; t.nEdif = g.nEdif;
+    if (g.nArb[0] + g.nArb[1]) { t.ba = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, t.ba); gl.bufferData(gl.ARRAY_BUFFER, g.arb, gl.STATIC_DRAW); t.va = gl.createVertexArray(); gl.bindVertexArray(t.va); gl.bindBuffer(gl.ARRAY_BUFFER, this.aV); gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 4, gl.FLOAT, false, 28, 0); gl.enableVertexAttribArray(1); gl.vertexAttribPointer(1, 3, gl.FLOAT, false, 28, 16); gl.enableVertexAttribArray(5); gl.vertexAttribDivisor(5, 1); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, this.aI); gl.bindVertexArray(null); }
     gl.bindBuffer(gl.ARRAY_BUFFER, null);
   }
-  soltar(t) { const gl = this.gl; if (t.vao) { gl.deleteVertexArray(t.vao); gl.deleteBuffer(t.bv); gl.deleteBuffer(t.bi); t.vao = null; } if (t.va) { t.va.forEach(v => gl.deleteVertexArray(v)); gl.deleteBuffer(t.ba); t.va = null; } }
+  soltar(t) { const gl = this.gl; if (t.vao) { gl.deleteVertexArray(t.vao); gl.deleteBuffer(t.bv); gl.deleteBuffer(t.bi); t.vao = null; } if (t.va) { gl.deleteVertexArray(t.va); gl.deleteBuffer(t.ba); t.va = null; } }
   /* rehace la geometría (al cambiar la calidad) */
   rehacer() { this.vaciar(); this.fw = 0; if (this.map) this.map.triggerRepaint(); }
 
@@ -231,7 +234,16 @@ export class Ciudad {
   }
   dibujaArboles(sombra) {
     const gl = this.gl, u = this.pA.u, s = this.luz.sol; let hay = false; for (const l of this.lista) hay = hay || !!l.t.va; if (!hay) return; gl.useProgram(this.pA.p); if (!sombra) this.ambiente(u); else { gl.uniform4f(u.uVeh, 0, 0, 0, 0); gl.uniform1i(u.uNSeg, 0); }
-    gl.uniform1f(u.uPlano, sombra ? 1 : 0); for (const l of this.lista) if (l.t.va) { this.vista(u, l); gl.uniform2f(u.uDir, -s[0] / s[2] / l.mq, s[1] / s[2] / l.mq); [0, 1].forEach(k => { if (l.t.nArb[k]) { gl.bindVertexArray(l.t.va[k]); const g = this.arb.rangos[k]; gl.drawElementsInstanced(gl.TRIANGLES, g[1], gl.UNSIGNED_SHORT, g[0] * 2, l.t.nArb[k]); } }); }
+    gl.uniform1f(u.uPlano, sombra ? 1 : 0); const cerca = this.nivel === 'alta' ? 380 : 200, tope = this.lejos[1] * (sombra ? .6 : .97);
+    for (const l of this.lista) if (l.t.va) {
+      this.vista(u, l); gl.uniform2f(u.uDir, -s[0] / s[2] / l.mq, s[1] / s[2] / l.mq); gl.bindVertexArray(l.t.va); gl.bindBuffer(gl.ARRAY_BUFFER, l.t.ba);
+      for (let k = 0; k < 2; k++) for (const lejos of sombra ? [1] : [0, 1]) {
+        /* trozos visibles de esta especie, con la malla de cerca o de lejos, juntando los que van seguidos */
+        const r = l.vis.filter(v => v[1] < tope && (sombra || (v[1] < cerca ? 0 : 1) === lejos)).map(v => l.t.celArb[k][v[0]]).filter(c => c && c[1]).sort((a, b) => a[0] - b[0]), g = this.arb.rangos[k + lejos * 2];
+        for (let i = 0; i < r.length;) { let [a, n] = r[i++]; while (i < r.length && r[i][0] === a + n) n += r[i++][1]; gl.vertexAttribPointer(5, 4, gl.SHORT, false, 8, a * 8); gl.drawElementsInstanced(gl.TRIANGLES, g[1], gl.UNSIGNED_SHORT, g[0] * 2, n); }
+      }
+    }
+    gl.bindBuffer(gl.ARRAY_BUFFER, null);
   }
   render(gl, m) {
     if (!this.lista || !this.lista.length || this.fallo) return;

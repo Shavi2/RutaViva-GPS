@@ -203,8 +203,8 @@ export function construir(datos, { z, x, y }, op = {}) {
   let total = 0; for (const c of celdas) total += c.a.length + c.d.length;
   const idx = new Uint32Array(total), rangos = []; let q = 0;
   for (const c of celdas) { const r = [q, c.a.length, 0, c.d.length, c.top]; idx.set(c.a, q); q += c.a.length; r[2] = q; idx.set(c.d, q); q += c.d.length; rangos.push(r); }
-  const arb = op.arboles === 0 ? { b: new Int16Array(0), n: [0, 0] } : arboles(T, piezas, E, mu, z, x, y, op.arboles || 2600);
-  return { vert: B.b.slice(0, B.n * BYTES), idx, rangos, arb: arb.b, nArb: arb.n, mu, E, nEdif: piezas.length };
+  const arb = op.arboles === 0 ? { b: new Int16Array(0), n: [0, 0], cel: [] } : arboles(T, piezas, E, mu, z, x, y, op.arboles || 2600);
+  return { vert: B.b.slice(0, B.n * BYTES), idx, rangos, arb: arb.b, nArb: arb.n, celArb: arb.cel, mu, E, nEdif: piezas.length };
 }
 
 const SOBRA = 64; // las teselas traen los edificios completos hasta 64 unidades más allá de su borde
@@ -269,12 +269,12 @@ function alturas(P, Z, E, mu) {
   }
   for (const p of P) {
     const gx = lim(p.cx), gy = lim(p.cy); let A = 0, N = 0, S = 0, W = 0, H = 0, q = 0; for (let x = Math.max(0, gx - 1); x <= Math.min(n - 1, gx + 1); x++) for (let y = Math.max(0, gy - 1); y <= Math.min(n - 1, gy + 1); y++) { const c = R[y * n + x], k = x === gx && y === gy ? 1 : .5; q += k; A += c[0] * k; N += c[1] * k; S += c[2] * k; W += c[3] * k; H += c[4] * k; }
-    const dens = Math.min(.85, A / (q * (t * mu) ** 2)), tam = N ? S / N : 120; p.casco = dens > .33 && tam < 760;
+    const area = (t * mu) ** 2, dens = Math.min(.85, A / (q * area)), propia = Math.min(.85, R[gy * n + gx][0] / area), tam = N ? S / N : 120; p.casco = dens > .33 && tam < 760;
     if (!p.sin) continue; const r = azar(p.s, 30);
     if (p.zona === 'nave' || dens < .3 && p.m2 > 1500) { p.h = p.m2 > 220 ? 7 + Math.round(r * 3) : 4.2; continue; }
     if (p.m2 < 26) { p.h = 2.9; continue; }
     let pisos = 1.45 + 5.6 * dens * Math.max(.42, Math.min(1.2, tam / 260)); if (W) { const k = Math.min(.8, W / 2600); pisos += ((H / W - .6) / 3.1 - pisos) * k; }
-    if (p.zona === 'escuela') pisos = Math.min(3.4, pisos + .6); if (p.zona === 'tienda') pisos = Math.min(2, pisos); if (p.m2 < 62) pisos = Math.min(pisos, dens > .33 ? 3 : 1.4); else if (p.m2 < 300) pisos = Math.min(pisos, 1.7 + 9 * Math.max(0, dens - .12));
+    if (p.zona === 'escuela') pisos = Math.min(3.4, pisos + .6); if (p.zona === 'tienda') pisos = Math.min(2, pisos); if (p.m2 < 62) pisos = Math.min(pisos, dens > .33 ? 3 : 1.4); else if (p.m2 < 300) pisos = Math.min(pisos, 1.7 + 9 * Math.max(0, propia - .12)); // casas sueltas: bajas aunque al lado haya bloques
     pisos = Math.max(1, Math.min(9, Math.round(p.corta ? pisos / 2 : pisos + (r - .5) * 1.9))) * (p.corta ? 2 : 1); p.h = Math.round((pisos * 3.1 + .7) * 10) / 10;
   }
 }
@@ -369,13 +369,13 @@ function azotea(B, out, p, rs, h, mu) {
 
 /* ---------- árboles ---------- */
 /* en bosques, parques y jardines, sin pisar calles, agua ni edificios. Repetible: cada punto sale de su posición en el mundo.
-   Devuelve Int16 [x·4, y·4, escala·100, matiz] por árbol: primero los de copa redonda, luego los cipreses y pinos. */
+   Devuelve Int16 [x·4, y·4, escala·100, matiz] por árbol: primero los de copa redonda, luego los cipreses y pinos, cada especie por trozos. */
 const ANCHOS = { motorway: 13, trunk: 11, primary: 9, secondary: 8, tertiary: 7, minor: 5.5, service: 4, path: 2.4, track: 3, rail: 5, transit: 4 };
 function arboles(T, P, E, mu, z, tx, ty, max) {
   const zonas = [], pon = (f, paso, ci) => { const rs = f.geom.filter(g => g.length >= 6); if (rs.length) zonas.push([rs, paso, ci]); };
   for (const f of (T.landcover || { features: [] }).features) if (f.type === 3) { const s = f.props.subclass; if (f.props.class === 'wood') pon(f, 9.5, .45); else if (s === 'park' || s === 'garden' || s === 'village_green') pon(f, 14, .18); else if (s === 'grass' || s === 'recreation_ground') pon(f, 24, .1); }
   for (const f of (T.landuse || { features: [] }).features) if (f.type === 3 && f.props.class === 'cemetery') pon(f, 15, .95);
-  if (!zonas.length) return { b: new Int16Array(0), n: [0, 0] };
+  if (!zonas.length) return { b: new Int16Array(0), n: [0, 0], cel: [] };
   /* rejilla con las calles y los edificios para no plantar encima */
   const G = 64, tam = E / G, rej = Array.from({ length: G * G }, () => null), mete = (x0, y0, x1, y1, o) => { for (let gx = Math.max(0, Math.floor(x0 / tam)); gx <= Math.min(G - 1, Math.floor(x1 / tam)); gx++) for (let gy = Math.max(0, Math.floor(y0 / tam)); gy <= Math.min(G - 1, Math.floor(y1 / tam)); gy++) { const k = gy * G + gx; (rej[k] || (rej[k] = [])).push(o); } };
   for (const f of (T.transportation || { features: [] }).features) { const w = ANCHOS[f.props.class]; if (!w || f.props.brunnel === 'tunnel') continue; const m = (w / 2 + 2) / mu; if (f.type === 2) for (const g of f.geom) for (let i = 2; i < g.length; i += 2) mete(Math.min(g[i], g[i - 2]) - m, Math.min(g[i + 1], g[i - 1]) - m, Math.max(g[i], g[i - 2]) + m, Math.max(g[i + 1], g[i - 1]) + m, [0, g[i - 2], g[i - 1], g[i], g[i + 1], m]); }
@@ -392,6 +392,9 @@ function arboles(T, P, E, mu, z, tx, ty, max) {
       const c = azar(gx + 7, gy + 3); (c < ci ? alt : red).push([Math.round(x * ES), Math.round(y * ES), Math.round((.78 + azar(gx + 1, gy) * .55) * 100), Math.floor(azar(gx, gy + 1) * 255)]);
     }
   }
-  const tot = red.length + alt.length, f = tot > max ? max / tot : 1, q = l => f < 1 ? l.filter((_, i) => azar(i, 5) < f) : l, A = q(red), C = q(alt), b = new Int16Array((A.length + C.length) * 4); A.concat(C).forEach((v, i) => b.set(v, i * 4));
-  return { b, n: [A.length, C.length] };
+  const tot = red.length + alt.length, f = tot > max ? max / tot : 1, q = l => f < 1 ? l.filter((_, i) => azar(i, 5) < f) : l, A = q(red), C = q(alt), b = new Int16Array((A.length + C.length) * 4);
+  /* ordenados por trozo de la tesela, para dibujar solo los que se ven: cel[especie][trozo] = [primero, cuántos] */
+  const nc = v => Math.min(REJ - 1, Math.floor(v[1] / ES / E * REJ)) * REJ + Math.min(REJ - 1, Math.floor(v[0] / ES / E * REJ)); let ini = 0;
+  const cel = [A, C].map(l => { const g = Array.from({ length: REJ * REJ }, () => []); for (const v of l) g[nc(v)].push(v); return g.map(vs => { const r = [ini, vs.length]; for (const v of vs) b.set(v, 4 * ini++); return r; }); });
+  return { b, n: [A.length, C.length], cel };
 }
