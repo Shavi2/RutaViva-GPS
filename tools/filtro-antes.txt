@@ -1,1 +1,0 @@
-^(plano|nav-dia|nav-noche|nav-horizontal$)

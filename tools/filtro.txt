@@ -1,1 +1,1 @@
-^(plano|nav-|ruta-noche)
+^(baja|media|nav-baja|nav-media|nav-dia|satelite|cerca|torres|autopista|pueblo)
