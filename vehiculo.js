@@ -1,0 +1,185 @@
+/* Tu vehículo en 3D: colores, dibujo con WebGL 2 (lo usan el mapa y el garaje) y vista previa giratoria. */
+import { mul, scaling, rotZ, perspective, lookAt, hex, mix, clamp } from './mate.js';
+import { construirVehiculo, TIPOS } from './vehiculo-malla.js';
+export { TIPOS };
+
+export const COLORES = [['Azul RutaViva', '#1f5cff'], ['Rojo', '#d5161f'], ['Blanco', '#f2f4f6'], ['Negro', '#14171c'], ['Plata', '#aeb6c0'], ['Grafito', '#4a525e'], ['Verde', '#0f7a4d'], ['Turquesa', '#12a5b0'], ['Amarillo', '#f5b70a'], ['Naranja', '#f2600c'], ['Rosa', '#e2559a'], ['Morado', '#6a35d6']];
+export const DEFECTO = { modelo: 'compacto', color: '#1f5cff', techo: '', acabado: 'brillo', llanta: 'radios', franjas: false, aleron: false, baca: false, techoSolar: true, matricula: 'RUTAVIVA', tam: 1 };
+const HEX = /^#[0-9a-f]{6}$/i;
+/* deja solo valores conocidos (lo guardado puede ser viejo o estar tocado) */
+export function limpiarVehiculo(v) {
+  const o = Object.assign({}, DEFECTO), q = v && typeof v === 'object' ? v : {};
+  if (TIPOS.includes(q.modelo)) o.modelo = q.modelo;
+  if (HEX.test(q.color)) o.color = q.color.toLowerCase();
+  if (q.techo === '' || HEX.test(q.techo)) o.techo = q.techo;
+  if (['brillo', 'metal', 'mate'].includes(q.acabado)) o.acabado = q.acabado;
+  if (['radios', 'multi', 'aero'].includes(q.llanta)) o.llanta = q.llanta;
+  for (const k of ['franjas', 'aleron', 'baca', 'techoSolar']) if (typeof q[k] === 'boolean') o[k] = q[k];
+  if (typeof q.matricula === 'string') o.matricula = q.matricula.toUpperCase().replace(/[^A-Z0-9ÑÇ -]/g, '').slice(0, 9);
+  if ([.8, 1, 1.3].includes(q.tam)) o.tam = q.tam;
+  return o;
+}
+
+const VS = `#version 300 es
+layout(location=0) in vec3 aP; layout(location=1) in vec3 aN; layout(location=2) in float aM; layout(location=3) in vec2 aT;
+uniform mat4 uMVP; uniform mat3 uR; out vec3 vP; out vec3 vN; out vec3 vL; out vec2 vT; flat out int vM;
+void main(){ vL=aP; vP=uR*aP; vN=uR*aN; vT=aT; vM=int(aM+.5); gl_Position=uMVP*vec4(aP,1.); }`;
+const FS = `#version 300 es
+precision highp float; precision highp int;
+in vec3 vP; in vec3 vN; in vec3 vL; in vec2 vT; flat in int vM; out vec4 o;
+uniform vec3 uCam,uSol,uSolC,uCieloC,uSueloC,uHor,uCen,uPint,uTecho,uFranja,uLlanta; uniform vec4 uLuz; uniform float uNoche,uEst,uMet,uBri,uPas; uniform sampler2D uPlaca;
+float h31(vec3 p){ p=fract(p*.1031); p+=dot(p,p.zyx+31.32); return fract((p.x+p.y)*p.z); }
+/* lo que refleja la carrocería: cielo, horizonte y suelo; en el garaje, además, paneles de luz de estudio */
+vec3 entorno(vec3 d){
+  float t=clamp(d.z,0.,1.); vec3 c=mix(uHor,uCen,pow(t,.55));
+  c=mix(c,uSueloC*.55,smoothstep(.03,-.10,d.z));
+  if(uEst>.5){ float a=smoothstep(.50,.60,d.z)*smoothstep(.985,.93,d.z)*smoothstep(.62,.50,abs(d.y))*.9; float b=smoothstep(.12,.20,d.z)*smoothstep(.44,.34,d.z)*smoothstep(.75,.88,abs(d.y)); c+=vec3(1.)*a*1.5+vec3(.95,.97,1.)*b*.75; }
+  else if(uNoche>.5){ float f=smoothstep(.10,.16,d.z)*smoothstep(.34,.24,d.z)*(.5+.5*sin(atan(d.y,d.x)*9.)); c+=vec3(1.,.68,.36)*f*f*.55; }
+  return c;
+}
+void main(){
+  vec3 N=normalize(vN), V=normalize(uCam-vP); if(dot(N,V)<0.) N=-N;
+  vec3 b=vec3(.03); float met=0., bri=.35, f0=.04, rug=.5; vec3 emi=vec3(0.); int m=vM;
+  if(m==0||m==9||m==10||m==14){ b=m==9?uTecho:m==10?uFranja:uPint; met=uMet; bri=uBri; rug=mix(.62,.10,uBri); if(uMet>.0) b*=.90+.22*h31(floor(vL*260.)); }
+  else if(m==1){ b=vec3(.012,.017,.022); bri=1.; f0=.09; rug=.04; }
+  else if(m==2){ b=vec3(.030,.032,.036); bri=.30; rug=.45; }
+  else if(m==3){ b=vec3(.80,.82,.85); met=1.; bri=1.; rug=.10; }
+  else if(m==4){ b=vec3(.62,.66,.72); bri=1.; f0=.12; rug=.06; emi=vec3(1.,.97,.90)*uLuz.x*(1.6+uNoche*1.6); }
+  else if(m==5){ b=vec3(.42,.008,.012); bri=.9; f0=.08; rug=.10; emi=vec3(1.,.05,.035)*(uLuz.x*.42+uLuz.y*1.9); }
+  else if(m==6||m==7){ b=vec3(.78,.30,.03); bri=.8; rug=.12; emi=vec3(1.,.50,.06)*(m==6?uLuz.z:uLuz.w)*3.2; }
+  else if(m==8){ b=pow(texture(uPlaca,vT).rgb,vec3(2.2)); bri=.25; emi=b*uNoche*.35; }
+  else if(m==11){ b=vec3(.018); bri=.10; rug=.75; }
+  else if(m==12){ b=uLlanta; met=.85; bri=.85; rug=.22; }
+  else if(m==13){ b=vec3(.045,.052,.066); bri=.05; rug=.9; }
+  else if(m==15){ b=vec3(.62,.38,.26); bri=.10; rug=.7; }
+  else if(m==16){ b=vec3(.006); bri=.0; }
+  else if(m==17){ b=vec3(.92); bri=.45; rug=.3; }
+  else if(m==18){ b=vec3(.32,.33,.35); met=.9; bri=.6; rug=.35; }
+  else if(m==19){ b=vec3(.05,.055,.065); bri=1.; f0=.10; rug=.05; emi=vec3(1.,.96,.88)*uLuz.x*.10; }
+  float nl=max(dot(N,uSol),0.), nv=max(dot(N,V),.001), cielo=.5+.5*N.z;
+  float ao=mix(.42,1.,smoothstep(0.,.55,vL.z)); // el suelo tapa la luz en los bajos
+  vec3 amb=mix(uSueloC,uCieloC,cielo)*ao, dif=b*(1.-met*.72)*(amb+uSolC*nl);
+  vec3 R=reflect(-V,N), H=normalize(V+uSol); float F=f0+(1.-f0)*pow(1.-nv,5.), nh=max(dot(N,H),0.);
+  vec3 E=entorno(normalize(mix(R,N,rug*.6))), Fm=mix(vec3(F),b*(.85+.15*F)+F*.25,met);
+  float e=mix(8.,900.,(1.-rug)*(1.-rug)); vec3 spec=(E*ao+uSolC*pow(nh,e)*(e*.012)*step(.001,nl))*Fm*bri;
+  vec3 c=dif+spec+emi; c=c/(1.+max(max(c.r,c.g),c.b)*.16); // comprime solo las altas luces
+  o=vec4(pow(max(c,0.),vec3(1./2.2)),1.);
+}`;
+/* suelo bajo el vehículo: sombra de contacto y, de noche, la luz de los faros */
+const VS2 = `#version 300 es
+layout(location=0) in vec2 aQ; uniform mat4 uMVP; uniform vec4 uCaja; out vec2 vQ; void main(){ vQ=mix(uCaja.xy,uCaja.zw,aQ); gl_Position=uMVP*vec4(vQ,.012,1.); }`;
+const FS2 = `#version 300 es
+precision highp float; in vec2 vQ; out vec4 o; uniform vec4 uDim; uniform vec4 uSomb; uniform vec4 uFaro; uniform int uQue;
+void main(){
+  if(uQue==0){ vec2 q=uDim.xy-abs(vQ-uDim.zw), s=smoothstep(vec2(-.62),vec2(.34),q); float a=s.x*s.y; o=vec4(uSomb.rgb,1.)*(a*a*uSomb.a); }
+  else { vec3 c=vec3(0.); for(int s=-1;s<=1;s+=2){ if(uFaro.y<.01&&s<0) continue; vec2 p=vQ-vec2(uFaro.x,uFaro.y*float(s)); float x=p.x; if(x<=0.) continue; float w=.35+x*.30, y=p.y/w; float a=exp(-y*y*1.5)*smoothstep(0.,1.6,x)*exp(-x*uFaro.w)*1.5; c+=vec3(1.,.93,.78)*a*.5; } c*=uFaro.z; o=vec4(c,max(c.r,max(c.g,c.b))*.55); } // casi aditivo
+}`;
+
+function programa(gl, vs, fs) {
+  const p = gl.createProgram();
+  for (const [t, s] of [[gl.VERTEX_SHADER, vs], [gl.FRAGMENT_SHADER, fs]]) { const h = gl.createShader(t); gl.shaderSource(h, s); gl.compileShader(h); if (!gl.getShaderParameter(h, gl.COMPILE_STATUS) && !gl.isContextLost()) throw new Error('sombreador del vehículo: ' + gl.getShaderInfoLog(h)); gl.attachShader(p, h); }
+  gl.linkProgram(p); if (!gl.getProgramParameter(p, gl.LINK_STATUS) && !gl.isContextLost()) throw new Error('programa del vehículo: ' + gl.getProgramInfoLog(p));
+  const u = {}, n = gl.getProgramParameter(p, gl.ACTIVE_UNIFORMS) || 0; for (let i = 0; i < n; i++) { const a = gl.getActiveUniform(p, i); u[a.name] = gl.getUniformLocation(p, a.name); }
+  return { p, u };
+}
+const lin = c => c.map(x => Math.pow(x, 2.2));
+
+/* matrícula dibujada en un lienzo 2D (fuente del sistema) */
+function placa(texto) {
+  const c = document.createElement('canvas'); c.width = 256; c.height = 54; const g = c.getContext('2d'); if (!g) return c;
+  g.fillStyle = '#f4f5f7'; g.fillRect(0, 0, 256, 54); g.fillStyle = '#1238a8'; g.fillRect(0, 0, 26, 54); g.fillStyle = '#ffd53d'; g.beginPath(); g.arc(13, 18, 6, 0, 7); g.lineWidth = 2; g.strokeStyle = '#ffd53d'; g.stroke();
+  g.fillStyle = '#15181d'; g.font = '700 38px system-ui, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(texto || ' ', 141, 29, 214); g.strokeStyle = '#15181d'; g.lineWidth = 3; g.strokeRect(1.5, 1.5, 253, 51); return c;
+}
+
+/* dibuja vehículos en un contexto WebGL 2 dado. poner(op) cambia el modelo; pintar(...) lo dibuja. */
+export class Pintor {
+  constructor(gl) {
+    this.gl = gl; this.a = programa(gl, VS, FS); this.b = programa(gl, VS2, FS2); this.q = gl.createVertexArray(); this.qb = gl.createBuffer();
+    gl.bindVertexArray(this.q); gl.bindBuffer(gl.ARRAY_BUFFER, this.qb); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([0, 0, 1, 0, 0, 1, 1, 1]), gl.STATIC_DRAW); gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0); gl.bindVertexArray(null);
+    this.tex = gl.createTexture(); this.clave = ''; this.txt = null;
+  }
+  poner(op) {
+    const gl = this.gl, clave = [op.modelo, op.llanta, op.franjas, op.aleron, op.baca, op.techoSolar].join();
+    this.op = op;
+    if (clave !== this.clave) {
+      this.clave = clave; const g = construirVehiculo(op); this.g = g; this.soltarMalla();
+      this.vao = gl.createVertexArray(); this.bufs = []; gl.bindVertexArray(this.vao);
+      [[g.pos, 3], [g.nor, 3], [g.mat, 1], [g.uv, 2]].forEach(([d, n], i) => { const b = gl.createBuffer(); this.bufs.push(b); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, d, gl.STATIC_DRAW); gl.enableVertexAttribArray(i); gl.vertexAttribPointer(i, n, gl.FLOAT, false, 0, 0); });
+      const e = gl.createBuffer(); this.bufs.push(e); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, e); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, g.idx, gl.STATIC_DRAW); gl.bindVertexArray(null); this.n = g.idx.length;
+    }
+    if (op.matricula !== this.txt) {
+      this.txt = op.matricula; gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, this.tex); gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false);
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, placa(op.matricula)); gl.generateMipmap(gl.TEXTURE_2D); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE); gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false);
+    }
+  }
+  /* mvp: matriz modelo→pantalla; giro: radianes antihorarios desde el eje x; cam: cámara en metros del modelo, con el vehículo en el origen */
+  pintar({ mvp, giro = 0, cam, luz, luces = [0, 0, 0, 0], estudio = 0 }) {
+    const gl = this.gl, { p, u } = this.a, op = this.op, c = Math.cos(giro), s = Math.sin(giro); if (!this.vao) return;
+    gl.useProgram(p); gl.uniformMatrix4fv(u.uMVP, false, new Float32Array(mvp)); gl.uniformMatrix3fv(u.uR, false, new Float32Array([c, s, 0, -s, c, 0, 0, 0, 1]));
+    const v3 = (n, v) => gl.uniform3f(u[n], v[0], v[1], v[2]), col = hex(op.color), k = op.techo ? hex(op.techo) : col, claro = col[0] * .3 + col[1] * .59 + col[2] * .11 > .62;
+    v3('uCam', cam); v3('uSol', luz.sol); v3('uSolC', luz.solC); v3('uCieloC', luz.cieloC); v3('uSueloC', luz.sueloC); v3('uHor', lin(luz.horizonte)); v3('uCen', lin(luz.cenit));
+    v3('uPint', lin(col)); v3('uTecho', lin(k)); v3('uFranja', lin(claro ? hex('#15181d') : hex('#f4f6f8'))); v3('uLlanta', lin(hex(op.llanta === 'multi' ? '#4b5058' : '#c4c9d0')));
+    gl.uniform4f(u.uLuz, luces[0], luces[1], luces[2], luces[3]); gl.uniform1f(u.uNoche, luz.noche); gl.uniform1f(u.uEst, estudio);
+    gl.uniform1f(u.uMet, op.acabado === 'metal' ? .55 : 0); gl.uniform1f(u.uBri, op.acabado === 'mate' ? .12 : 1);
+    gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, this.tex); gl.uniform1i(u.uPlaca, 0);
+    gl.enable(gl.DEPTH_TEST); gl.depthFunc(gl.LEQUAL); gl.depthMask(true); gl.disable(gl.BLEND); gl.disable(gl.CULL_FACE);
+    gl.bindVertexArray(this.vao); gl.drawElements(gl.TRIANGLES, this.n, gl.UNSIGNED_INT, 0); gl.bindVertexArray(null);
+  }
+  /* sombra de contacto (que = 0) o luz de los faros en el suelo (que = 1), con mezcla y sin escribir profundidad */
+  suelo(que, mvp, luz, fuerza = 1, despl = [0, 0]) {
+    const gl = this.gl, { p, u } = this.b, g = this.g; if (!g || que && !g.luces) return;
+    gl.useProgram(p); gl.uniformMatrix4fv(u.uMVP, false, new Float32Array(mvp)); gl.uniform1i(u.uQue, que);
+    const a = g.largo / 2, b = g.ancho / 2;
+    if (!que) { gl.uniform4f(u.uCaja, -a - 1.2, -b - 1.2, a + 1.2, b + 1.2); gl.uniform4f(u.uDim, a, b, despl[0], despl[1]); gl.uniform4f(u.uSomb, 0, .01, .03, fuerza); }
+    else { const l = g.luces; gl.uniform4f(u.uCaja, l.x, -9, l.x + 26, 9); gl.uniform4f(u.uFaro, l.x, l.y, fuerza, .14); }
+    gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); gl.depthMask(false); gl.disable(gl.CULL_FACE);
+    gl.bindVertexArray(this.q); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); gl.bindVertexArray(null); gl.depthMask(true);
+  }
+  soltarMalla() { const gl = this.gl; if (this.vao) { gl.deleteVertexArray(this.vao); this.bufs.forEach(b => gl.deleteBuffer(b)); this.vao = null; } }
+  soltar() { const gl = this.gl; this.soltarMalla(); gl.deleteVertexArray(this.q); gl.deleteBuffer(this.qb); gl.deleteTexture(this.tex); gl.deleteProgram(this.a.p); gl.deleteProgram(this.b.p); }
+}
+
+/* luz de estudio del garaje */
+export const ESTUDIO = { noche: 0, sol: [.42, .50, .76], solC: [.95, .93, .90], cieloC: [.62, .66, .74], sueloC: [.30, .31, .34], horizonte: [.62, .66, .72], cenit: [.40, .45, .54] };
+
+/* encuadre de tres cuartos: devuelve { mvp, cam } para un lienzo de proporción `asp` */
+export function encuadre(g, asp, giro, alt = .30, zoom = 1) {
+  const r = Math.max(g.largo * .5, g.alto * .9), fov = .46, d = (r * 1.12 + .35) / Math.tan(fov / 2) / Math.min(1.9, asp) * 1.32 / zoom + r * .4, z = g.alto * .44;
+  const eye = [Math.cos(alt) * d, 0, z + Math.sin(alt) * d], V = lookAt(eye, [0, 0, z], [0, 0, 1]), P = perspective(fov, asp, .3, 90);
+  return { mvp: mul(mul(P, V), rotZ(giro)), cam: eye, base: mul(P, V) };
+}
+
+/* lienzo del garaje: gira solo despacio y se puede arrastrar */
+export class Garaje {
+  constructor(lienzo, op) {
+    const gl = lienzo.getContext('webgl2', { antialias: true, alpha: true, premultipliedAlpha: true }); if (!gl) throw new Error('sin WebGL 2');
+    this.c = lienzo; this.gl = gl; this.p = new Pintor(gl); this.giro = .72; this.vel = 0; this.vivo = true; this.quieto = false; this.p.poner(op);
+    let x0 = null; const fin = () => { x0 = null; };
+    lienzo.addEventListener('pointerdown', e => { x0 = e.clientX; this.quieto = true; try { lienzo.setPointerCapture(e.pointerId); } catch { /* puntero ya soltado */ } });
+    lienzo.addEventListener('pointermove', e => { if (x0 == null) return; this.giro += (e.clientX - x0) * .012; x0 = e.clientX; this.dibujar(); });
+    for (const t of ['pointerup', 'pointercancel']) lienzo.addEventListener(t, fin);
+    this.lento = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const paso = t => { if (!this.vivo) return; if (!lienzo.isConnected) { this.soltar(); return; } if (!this.quieto && !this.lento) { this.giro += (this.t ? Math.min(60, t - this.t) : 16) * .00022; this.dibujar(); } this.t = t; requestAnimationFrame(paso); };
+    this.dibujar(); requestAnimationFrame(paso);
+  }
+  poner(op) { this.p.poner(op); this.dibujar(); }
+  dibujar() {
+    const { c, gl, p } = this, k = Math.min(window.devicePixelRatio || 1, 2), w = Math.max(1, Math.round(c.clientWidth * k)), h = Math.max(1, Math.round(c.clientHeight * k)); if (gl.isContextLost()) return;
+    if (c.width !== w || c.height !== h) { c.width = w; c.height = h; }
+    gl.viewport(0, 0, w, h); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+    const e = encuadre(p.g, w / h, this.giro); p.suelo(0, e.mvp, ESTUDIO, .55); p.pintar({ mvp: e.mvp, giro: this.giro, cam: e.cam, luz: ESTUDIO, luces: [.35, 0, 0, 0], estudio: 1 });
+  }
+  soltar() { if (!this.vivo) return; this.vivo = false; this.p.soltar(); const x = this.gl.getExtension('WEBGL_lose_context'); if (x) x.loseContext(); }
+}
+
+/* miniaturas de todos los modelos con el color elegido (una sola vez por color): { modelo: dataURL } */
+export function miniaturas(op, w = 168, h = 104) {
+  const c = document.createElement('canvas'); c.width = w; c.height = h; const out = {}, gl = c.getContext('webgl2', { antialias: true, alpha: true, premultipliedAlpha: true, preserveDrawingBuffer: true }); if (!gl) return out;
+  const p = new Pintor(gl);
+  for (const m of TIPOS) {
+    p.poner(Object.assign({}, op, { modelo: m, baca: false, franjas: false })); gl.viewport(0, 0, w, h); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+    const e = encuadre(p.g, w / h, .72, m === 'flecha' ? .62 : .28, 1.12); p.suelo(0, e.mvp, ESTUDIO, .5); p.pintar({ mvp: e.mvp, giro: .72, cam: e.cam, luz: ESTUDIO, luces: [.35, 0, 0, 0], estudio: 1 }); out[m] = c.toDataURL('image/png');
+  }
+  p.soltar(); const x = gl.getExtension('WEBGL_lose_context'); if (x) x.loseContext(); return out;
+}
+void scaling; void mix; void clamp;

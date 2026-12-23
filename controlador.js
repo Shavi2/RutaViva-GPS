@@ -7,6 +7,8 @@ import { isNative, plugin, speak, esVoices, keepAwake, resumeAwake, shareText } 
 import { createRecorder, createReports } from './extras.js';
 import { LS, settings, saveSettings, places } from './estado.js';
 import { map, dark, styleKey, styleFor } from './mapa.js';
+import { NOMBRES } from './estilo.js';
+import { ponerIconos } from './iconos.js';
 import * as ui from './ui.js';
 const { toast, isLand } = ui;
 
@@ -16,6 +18,7 @@ function applyStyle() { const k = styleKey(); if (k === curStyle) return; curSty
 dark.addEventListener('change', applyStyle);
 function apply3D() {
   const m = map.m; if (!m.isStyleLoaded || !m.getStyle()) return;
+  NOMBRES.forEach((ids, i) => ids.forEach(id => { if (m.getLayer(id)) m.setLayoutProperty(id, 'visibility', !!i === !!settings.d3 ? 'visible' : 'none'); }));
   const ext = m.getStyle().layers.filter(l => l.type === 'fill-extrusion');
   ext.forEach(l => m.setLayoutProperty(l.id, 'visibility', settings.d3 ? 'visible' : 'none'));
   if (settings.d3 && !ext.length && m.getSource('openmaptiles')) {
@@ -30,7 +33,7 @@ function apply3D() {
     } catch (e) { console.error(e); }
   }
 }
-const onStyle = () => { apply3D(); addSignLayer(); drawArrow(); };
+const onStyle = () => { if (curStyle !== 'satelite') ponerIconos(map.m, curStyle === 'oscuro'); apply3D(); addSignLayer(); drawArrow(); };
 map.on('styleload', onStyle);
 function set3D(on) {
   settings.d3 = on; saveSettings(); apply3D();
