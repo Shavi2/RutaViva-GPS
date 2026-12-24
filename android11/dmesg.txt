@@ -1,0 +1,15 @@
+[   26.686824] mlx5_core 0227:00:02.0: Flow counters bulk query buffer size increased, bulk_query_len(8)
+[   26.765914] hv_netvsc 70a8a59f-0580-70a8-a59f-058070a8a59f eth0: VF registering: eth1
+[   26.765976] mlx5_core 0227:00:02.0 eth1: joined to eth0
+[   26.766667] mlx5_core 0227:00:02.0: MLX5E: StrdRq(0) RqSz(1024) StrdSz(256) RxCqeCmprss(0 basic)
+[   26.786199] mlx5_core 0227:00:02.0 enP551s1: renamed from eth1
+[   26.822719] MACsec IEEE 802.1AE
+[   26.929496] mlx5_core 0227:00:02.0 enP551s1: Link up
+[   26.959832] hv_netvsc 70a8a59f-0580-70a8-a59f-058070a8a59f eth0: Data path switched to VF: enP551s1
+[   26.960101] mlx5_core 0227:00:02.0 mlx5_0: Port: 1 Link ACTIVE
+[   47.414420] audit: type=1400 audit(1798124969.970:192): apparmor="DENIED" operation="open" class="file" profile="who" name="/etc/nsswitch.conf" pid=2605 comm="who" requested_mask="r" denied_mask="r" fsuid=0 ouid=0
+[   47.414429] audit: type=1400 audit(1798124969.970:193): apparmor="DENIED" operation="open" class="file" profile="who" name="/etc/passwd" pid=2605 comm="who" requested_mask="r" denied_mask="r" fsuid=0 ouid=0
+[   47.558159] audit: type=1400 audit(1798124970.114:194): apparmor="DENIED" operation="open" class="file" profile="who" name="/etc/nsswitch.conf" pid=2610 comm="who" requested_mask="r" denied_mask="r" fsuid=0 ouid=0
+[   47.558168] audit: type=1400 audit(1798124970.114:195): apparmor="DENIED" operation="open" class="file" profile="who" name="/etc/passwd" pid=2610 comm="who" requested_mask="r" denied_mask="r" fsuid=0 ouid=0
+[   49.004953] hv_balloon: Max. dynamic memory size: 16384 MB
+[  105.793572] kvm: kvm [2867]: vcpu0, guest rIP: 0xffffffff8398a78f Unhandled WRMSR(0xc0010007) = 0xffff

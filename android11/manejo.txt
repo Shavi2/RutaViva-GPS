@@ -1,0 +1,20 @@
+   {"gpu":"Android Emulator OpenGL ES Translator (llvmpipe (LLVM 22.1.2, 256 bits))","tam":[412,820,1.75],"ua":"(Linux; Android 11; sdk_gphone_x86_64 Build/RSR1.240422.006; wv) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/83.0.4103.106 Mobile Safari/537.36 RutaViva/1.8 (+https://github.com/Shavi2/RutaViva-GPS)","barras":true,"seguro":false}
+   2-dia: ciudad lista=true en 2251 ms {"nivel":"baja","fallo":null,"cocheFallo":null,"edificios":7338,"mapaPerdido":false,"sucesos":""}
+[dia] bien, 10 s
+   escaparate: 16.4 % ocupado {"nivel":"baja","fallo":null,"cocheFallo":null,"edificios":7338,"mapaPerdido":false,"sucesos":""}
+   tras cambiar: 13.6 % ocupado {"nivel":"baja","fallo":null,"cocheFallo":null,"edificios":7338,"mapaPerdido":false,"sucesos":""}
+   al cerrar: {"nivel":"baja","fallo":null,"cocheFallo":null,"edificios":7338,"mapaPerdido":false,"sucesos":""}
+[garaje] bien, 16 s
+   6-noche: ciudad lista=true en 3590 ms {"nivel":"alta","fallo":null,"cocheFallo":null,"edificios":7345,"mapaPerdido":false,"sucesos":""}
+[noche] bien, 12 s
+[ruta] FALLO page.waitForSelector: TypeError: element.checkVisibility is not a function     at computeElementStyleVisibilityVisible (<anonymous>:3197:16)     at isElementStyleVisibilityVisible (<anonymous>:3189:18)
+   al volver: {"nivel":"alta","fallo":null,"cocheFallo":null,"edificios":9980,"mapaPerdido":false,"sucesos":""}
+[vuelta] bien, 16 s
+   11-antes: ciudad lista=true en 4384 ms {"nivel":"media","fallo":null,"cocheFallo":null,"edificios":9974,"mapaPerdido":false,"sucesos":""}
+   al soltar otro contexto: {"nivel":"media","fallo":null,"cocheFallo":null,"edificios":9974,"mapaPerdido":false,"sucesos":""}
+   6 s después: {"nivel":"media","fallo":null,"cocheFallo":null,"edificios":9974,"mapaPerdido":false,"sucesos":""}
+[apagon] bien, 24 s
+   cerrada de golpe con la nota: <boolean name="mal" value="false" /> <boolean name="probando" value="true" /> </map>
+   nota al volver: <boolean name="mal" value="true" /> <boolean name="probando" value="false" /> </map> {"mal":true,"sencillos":"sin gancho","v3d":false,"aviso":"La app se cerró al arrancar los gráficos 3D, así que ahora usa unos más sencillos. Puedes volver a probarlos en Capas."}
+   tras elegir calidad: <boolean name="mal" value="false" /> <boolean name="probando" value="false" /> </map> {"mal":false,"v3d":true}
+[seguro] bien, 36 s
