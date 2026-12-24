@@ -1,1 +1,1 @@
-^(baja|media|nav-baja|nav-media|nav-dia|satelite|cerca|torres|autopista|pueblo)
+^(satelite|nav-dia|tarragona-dia|cerca$|plano-dia)
