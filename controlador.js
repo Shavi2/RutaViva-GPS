@@ -16,12 +16,15 @@ const { toast, isLand } = ui;
 /* ---------- mapa ---------- */
 const PITCH = 58; // inclinación al navegar en 3D
 let curStyle = styleKey();
-function applyStyle() { const k = styleKey(); ui.setTheme(k === 'satelite' ? null : k === 'oscuro'); if (k === curStyle) return; curStyle = k; map.m.setStyle(styleFor(k), { diff: false }); }
-ui.setTheme(curStyle === 'satelite' ? null : curStyle === 'oscuro');
+/* colores de la interfaz y, en la app de Android, de las barras del teléfono (movil/RvBarras.java) */
+function ponTema(k) { const color = ui.setTheme(k === 'satelite' ? null : k === 'oscuro'), b = plugin('RvBarras'); if (b) b.poner({ color, claro: k === 'normal' }).catch(() => {}); }
+function applyStyle() { const k = styleKey(); if (k === curStyle) return; ponTema(k); curStyle = k; map.m.setStyle(styleFor(k), { diff: false }); }
+ponTema(curStyle);
 dark.addEventListener('change', applyStyle);
 const noche = () => curStyle === 'oscuro';
 const escena = map.escena = crearEscena(map, { settings, auto });
 map.on('estilo', () => escena.estilo(curStyle));
+map.on('recargar', () => { curStyle = null; applyStyle(); });
 const onStyle = () => { escena.poner3D(); addSignLayer(); drawArrow(); ui.vehicle3D(escena.conVehiculo); };
 map.on('styleload', onStyle);
 /* de noche oscurece solo (estilo «Automático»): se mira al tener posición y cada minuto */
@@ -574,7 +577,7 @@ function menu() {
 /* ---------- garaje: tu vehículo ---------- */
 let mini = null, miniK = '';
 /* miniaturas de los modelos con tu color (se rehacen solo si cambia el aspecto) */
-function minis() { const v = settings.vehiculo, k = [v.color, v.techo, v.acabado, v.llanta].join(); if (k !== miniK) { miniK = k; try { mini = miniaturas(v); } catch (e) { console.error(e); mini = {}; } } return mini || {}; }
+function minis() { const v = settings.vehiculo, k = [v.color, v.techo, v.acabado, v.llanta].join(); if (k !== miniK) { try { mini = miniaturas(v); } catch (e) { console.error(e); mini = {}; } if (Object.keys(mini).length) miniK = k; } return mini || {}; }
 function garaje() {
   sheet().renderGaraje({ v: settings.vehiculo, modelos: TIPOS.map(id => ({ id, nombre: NOMBRE[id], img: minis()[id] || '' })), colores: COLORES }, {
     onLienzo: c => { try { taller = new Garaje(c, settings.vehiculo); } catch (e) { console.error(e); } },

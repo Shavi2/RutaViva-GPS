@@ -13,7 +13,7 @@ if (navigator.deviceMemory && navigator.deviceMemory <= 2) document.body.classLi
 /* tema de la interfaz: true oscuro, false claro, null el del teléfono (satélite) */
 export function setTheme(oscuro) {
   const r = document.documentElement; if (oscuro == null) delete r.dataset.tema; else r.dataset.tema = oscuro ? 'oscuro' : 'claro';
-  const m = document.querySelector('meta[name=theme-color]'); if (m) m.content = oscuro === false ? '#e9edf1' : '#0f1a30';
+  const c = oscuro === false ? '#e9edf1' : '#0f1a30', m = document.querySelector('meta[name=theme-color]'); if (m) m.content = c; return c; // color de las barras del teléfono
 }
 /* con el vehículo en 3D, el marcador de flecha queda transparente (sigue marcando la posición) */
 export const vehicle3D = on => document.body.classList.toggle('v3d', !!on);

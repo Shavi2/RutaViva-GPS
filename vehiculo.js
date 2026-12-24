@@ -133,38 +133,52 @@ export function encuadre(g, asp, giro, alt = .30, zoom = 1) {
   return { mvp: mul(mul(P, V), rotZ(giro)), cam: eye, base: mul(P, V) };
 }
 
-/* lienzo del garaje: gira solo despacio y se puede arrastrar */
+/* Un único contexto WebGL para el escaparate y las miniaturas. Se crea una vez y no se suelta nunca: en Android los contextos van juntos, y soltar uno
+   con WEBGL_lose_context (o pasar del máximo) se lleva también el del mapa. Lo dibujado se copia a lienzos 2D corrientes. */
+let est = null;
+export function contextoEstudio() {
+  if (!est) {
+    const c = document.createElement('canvas'), gl = c.getContext('webgl2', { antialias: true, alpha: true, premultipliedAlpha: true }); if (!gl) return null;
+    est = { c, gl, p: null }; c.addEventListener('webglcontextlost', e => { e.preventDefault(); est.p = null; }); // cuando el sistema lo devuelva, el siguiente dibujo rehace los programas
+  }
+  return est.gl;
+}
+/* dibuja un vehículo a w × h píxeles y devuelve el lienzo (vale hasta el siguiente dibujo); null si ahora mismo no hay tarjeta gráfica */
+function retrato(op, w, h, giro, zoom, sombra) {
+  const gl = contextoEstudio(); if (!gl || gl.isContextLost()) return null; if (!est.p) est.p = new Pintor(gl);
+  const { c, p } = est; if (c.width !== w || c.height !== h) { c.width = w; c.height = h; } p.poner(op);
+  gl.viewport(0, 0, w, h); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+  const e = encuadre(p.g, w / h, giro, ALTO(op.modelo), zoom); p.suelo(0, e.mvp, ESTUDIO, sombra); p.pintar({ mvp: e.mvp, giro, cam: e.cam, luz: ESTUDIO, luces: [.35, 0, 0, 0], estudio: 1 });
+  return gl.isContextLost() ? null : c;
+}
+
+/* escaparate del garaje, en un lienzo 2D: gira solo despacio y se puede arrastrar */
 export class Garaje {
   constructor(lienzo, op) {
-    const gl = lienzo.getContext('webgl2', { antialias: true, alpha: true, premultipliedAlpha: true }); if (!gl) throw new Error('sin WebGL 2');
-    this.c = lienzo; this.gl = gl; this.p = new Pintor(gl); this.giro = GIRO(op.modelo); this.vivo = true; this.quieto = false; this.p.poner(op);
+    if (!contextoEstudio()) throw new Error('sin WebGL 2');
+    this.c = lienzo; this.g = lienzo.getContext('2d'); this.op = op; this.giro = GIRO(op.modelo); this.vivo = true; this.quieto = false; this.falta = false;
     let x0 = null; const fin = () => { x0 = null; };
     lienzo.addEventListener('pointerdown', e => { x0 = e.clientX; this.quieto = true; try { lienzo.setPointerCapture(e.pointerId); } catch { /* puntero ya soltado */ } });
     lienzo.addEventListener('pointermove', e => { if (x0 == null) return; this.giro += (e.clientX - x0) * .012; x0 = e.clientX; this.dibujar(); });
     for (const t of ['pointerup', 'pointercancel']) lienzo.addEventListener(t, fin);
     this.lento = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const paso = t => { if (!this.vivo) return; if (!lienzo.isConnected) { this.soltar(); return; } if (!this.quieto && !this.lento) { this.giro += (this.t ? Math.min(60, t - this.t) : 16) * .00022; this.dibujar(); } this.t = t; requestAnimationFrame(paso); };
+    const paso = t => { if (!this.vivo) return; if (!lienzo.isConnected) { this.soltar(); return; } const gira = !this.quieto && !this.lento; if (gira) this.giro += (this.t ? Math.min(60, t - this.t) : 16) * .00022; if (gira || this.falta) this.dibujar(); this.t = t; requestAnimationFrame(paso); };
     this.dibujar(); requestAnimationFrame(paso);
   }
-  poner(op) { if ((op.modelo === 'flecha') !== (this.p.op.modelo === 'flecha')) this.giro = GIRO(op.modelo); this.p.poner(op); this.dibujar(); }
+  poner(op) { if ((op.modelo === 'flecha') !== (this.op.modelo === 'flecha')) this.giro = GIRO(op.modelo); this.op = op; this.dibujar(); }
+  /* sin tarjeta gráfica se queda lo último dibujado y se repite en cuanto vuelva */
   dibujar() {
-    const { c, gl, p } = this, k = Math.min(window.devicePixelRatio || 1, 2), w = Math.max(1, Math.round(c.clientWidth * k)), h = Math.max(1, Math.round(c.clientHeight * k)); if (gl.isContextLost()) return;
-    if (c.width !== w || c.height !== h) { c.width = w; c.height = h; }
-    gl.viewport(0, 0, w, h); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
-    const e = encuadre(p.g, w / h, this.giro, ALTO(p.op.modelo)); p.suelo(0, e.mvp, ESTUDIO, .55); p.pintar({ mvp: e.mvp, giro: this.giro, cam: e.cam, luz: ESTUDIO, luces: [.35, 0, 0, 0], estudio: 1 });
+    const { c, g } = this, k = Math.min(window.devicePixelRatio || 1, 2), w = Math.max(1, Math.round(c.clientWidth * k)), h = Math.max(1, Math.round(c.clientHeight * k)), r = retrato(this.op, w, h, this.giro, 1, .55); this.falta = !r; if (!r) return;
+    if (c.width !== w || c.height !== h) { c.width = w; c.height = h; } else g.clearRect(0, 0, w, h); g.drawImage(r, 0, 0);
   }
-  soltar() { if (!this.vivo) return; this.vivo = false; this.p.soltar(); const x = this.gl.getExtension('WEBGL_lose_context'); if (x) x.loseContext(); }
+  soltar() { this.vivo = false; }
 }
 
-/* miniaturas de todos los modelos con el color elegido (una sola vez por color): { modelo: dataURL } */
+/* miniaturas de todos los modelos con el color elegido: { modelo: dataURL }; vacío si ahora mismo no se puede dibujar */
 export function miniaturas(op, w = 168, h = 104) {
-  const c = document.createElement('canvas'); c.width = w; c.height = h; const out = {}, gl = c.getContext('webgl2', { antialias: true, alpha: true, premultipliedAlpha: true, preserveDrawingBuffer: true }); if (!gl) return out;
-  const p = new Pintor(gl);
-  for (const m of TIPOS) {
-    p.poner(Object.assign({}, op, { modelo: m, baca: false, franjas: false })); gl.viewport(0, 0, w, h); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
-    const r = GIRO(m), e = encuadre(p.g, w / h, r, ALTO(m), 1.12); p.suelo(0, e.mvp, ESTUDIO, .5); p.pintar({ mvp: e.mvp, giro: r, cam: e.cam, luz: ESTUDIO, luces: [.35, 0, 0, 0], estudio: 1 }); out[m] = c.toDataURL('image/png');
-  }
-  p.soltar(); const x = gl.getExtension('WEBGL_lose_context'); if (x) x.loseContext(); return out;
+  const out = {};
+  for (const m of TIPOS) { const c = retrato(Object.assign({}, op, { modelo: m, baca: false, franjas: false }), w, h, GIRO(m), 1.12, .5); if (!c) return {}; out[m] = c.toDataURL('image/png'); }
+  return out;
 }
 
 /* largo en pantalla (píxeles) de cada modelo a tamaño normal */

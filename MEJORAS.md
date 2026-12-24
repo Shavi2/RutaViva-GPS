@@ -1,6 +1,6 @@
 # MEJORAS.md — Plan de mejora de RutaViva GPS
 
-> **Estado final:** hechos todos los ítems de las Fases 0, 1 y 2, salvo los de «No se hace». Pruebas: 220 unitarias (`node --test "tests/unit/*.test.js"`) y 130 e2e (`node tests/run.cjs`: 128 en verde y 2 en vivo que se saltan sin `RV_LIVE=1`), sin `[BUG]` abiertos.
+> **Estado final:** hechos todos los ítems de las Fases 0, 1 y 2, salvo los de «No se hace». Pruebas: 255 unitarias (`node --test "tests/unit/*.test.js"`) y 140 e2e (`node tests/run.cjs`: 136 en verde, 2 en vivo que se saltan sin `RV_LIVE=1` y las 2 de `07-capturas`, que necesitan el mapa real), sin `[BUG]` abiertos.
 
 Rama: `mejoras-oficina`. Fuentes: auditorías de arquitecto, revisor (REQUEST CHANGES: 1 ALTA, 12 MEDIAS, 22 BAJAS) y qa (13 bugs). Arnés e2e de qa en `tests/`: 100 tests, 86 pasan, 12 `[BUG]` fallan a propósito y 2 son en vivo (se saltan).
 

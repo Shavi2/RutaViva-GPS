@@ -152,7 +152,7 @@ export class Ciudad {
   }
   hecho({ id, g, error }) {
     this.enVuelo--; const t = this.T.get(id); if (error) console.error('ciudad ' + id + ': ' + error);
-    if (t && g && this.pE) { this.subir(t, g); t.listo = true; t.t0 = performance.now(); } else if (t) { t.listo = true; t.vacia = true; }
+    if (t && t.vao) { /* repetida */ } else if (t && g && this.pE) { this.subir(t, g); t.listo = true; t.t0 = performance.now(); } else if (t) { t.listo = true; t.vacia = true; }
     this.siguiente(); if (this.map) this.map.triggerRepaint();
   }
   siguiente() {

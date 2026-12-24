@@ -37,9 +37,35 @@ test('garaje: elegir modelo, color y matrícula se ve, se guarda y sobrevive a r
   await p.locator('.gMod button', { hasText: 'Moto' }).click(); await p.locator('.gCol button[aria-label="Rojo"]').click(); await p.fill('.gPl', '1234 bbb'); await p.locator('.gPl').blur(); await p.waitForTimeout(300);
   const v = (await app.ls('settings')).vehiculo; assert.deepEqual([v.modelo, v.color, v.matricula], ['moto', '#d5161f', '1234 BBB']); assert.notEqual(await src(), antes, 'las miniaturas cambian de color');
   assert.equal(await p.evaluate(() => window.__map.escena.coche.op.modelo), 'moto', 'el mapa usa el modelo nuevo'); await app.shot('10-garaje');
-  const lienzo = await p.evaluateHandle(() => document.querySelector('#gL')); await p.click('#shX'); await p.waitForTimeout(200); assert.equal(await lienzo.evaluate(c => c.getContext('webgl2').isContextLost()), true, 'al cerrar se libera la tarjeta gráfica');
   await p.reload(); await p.waitForFunction(() => window.__map && window.__map.escena && window.__map.ready); assert.equal(await p.evaluate(() => window.__map.escena.coche.op.modelo), 'moto');
   assert.deepEqual(app.realErrors(), []); await app.close();
+});
+
+/* En Android los contextos WebGL van juntos: soltar uno deja en blanco los demás, mapa incluido (visto en Android 14 con WebView 113) */
+const ESPIA = `{ const g = HTMLCanvasElement.prototype.getContext, x = WebGL2RenderingContext.prototype.getExtension; window.__ctx = new Set(); window.__suelta = 0;
+  HTMLCanvasElement.prototype.getContext = function (t, ...a) { const c = g.call(this, t, ...a); if (/webgl/.test(t) && c) window.__ctx.add(c); return c; };
+  WebGL2RenderingContext.prototype.getExtension = function (n) { if (/lose_context/i.test(n) && !window.__permiso) window.__suelta++; return x.call(this, n); }; }`;
+/* quita la tarjeta gráfica a todos los contextos, como hace Android, y la devuelve */
+const apagon = (app, ms = 400) => app.page.evaluate(ms => new Promise(r => { window.__permiso = true; const l = [...window.__ctx].map(c => c.getExtension('WEBGL_lose_context')); window.__permiso = false; l.forEach(x => x.loseContext()); setTimeout(() => { l.forEach(x => x.restoreContext()); r(); }, ms); }), ms);
+
+test('garaje: por mucho que se abra y se cambie el color, un solo contexto WebGL además del mapa y ninguno se suelta', async () => {
+  const init = ESPIA + ajustes({ style: 'normal', calidad: 'auto' }), app = await open({ init }); await app.fix(); const p = app.page, escaparate = async () => variedad(app, await p.locator('#gL').boundingBox());
+  for (let i = 0; i < 3; i++) {
+    await p.click('#menuB'); await p.click('#mVeh'); await p.waitForSelector('#gL'); for (const c of ['Rojo', 'Amarillo', 'Blanco']) await p.locator(`.gCol button[aria-label="${c}"]`).click();
+    await p.locator('.gMod button').nth(i + 1).click(); await p.waitForTimeout(150); assert.ok(await escaparate() > 12, `vez ${i + 1}: el escaparate se queda vacío al cambiar`); await p.click('#shX'); await p.waitForTimeout(150);
+  }
+  assert.deepEqual(await p.evaluate(() => [window.__ctx.size, window.__suelta, [...window.__ctx].some(c => c.isContextLost())]), [2, 0, false]); assert.deepEqual(app.realErrors(), []); await app.close();
+});
+
+test('si Android retira la tarjeta gráfica, al volver se ve todo como antes: calles, edificios, ruta, vehículo y garaje', async () => {
+  const app = await open({ init: ESPIA + ajustes({ style: 'normal', calidad: 'media' }) }), p = app.page, pts = lib.resample(lib.coordsOf('car'), 15); await app.fix({ lat: pts[0].lat, lng: pts[0].lng, speed: 0, heading: 0 }); await lib.searchAndPick(app); await p.click('#pGo'); await p.waitForSelector('#go'); await p.waitForTimeout(900); await listo(app);
+  const foto = async () => (await p.screenshot()).toString('base64'), dif = (a, b) => p.evaluate(async ([a, b]) => { const px = async s => { const i = await createImageBitmap(await (await fetch('data:image/png;base64,' + s)).blob()), c = new OffscreenCanvas(i.width, i.height), g = c.getContext('2d'); g.drawImage(i, 0, 0); return g.getImageData(0, 0, i.width, i.height).data; }, x = await px(a), y = await px(b); let n = 0; for (let k = 0; k < x.length; k += 4) if (Math.abs(x[k] - y[k]) + Math.abs(x[k + 1] - y[k + 1]) + Math.abs(x[k + 2] - y[k + 2]) > 60) n++; return n / (x.length / 4); }, [a, b]);
+  const antes = await foto(); await apagon(app); assert.ok(await lib.until(() => p.evaluate(() => window.__map.m.isStyleLoaded() && !!window.__map.m.getLayer('rv-ciudad')), 8000), 'el mapa no vuelve'); await listo(app); await p.waitForTimeout(900);
+  const d = await dif(antes, await foto()); await app.shot('10-apagon'); assert.ok(d < .02, `cambia el ${(d * 100).toFixed(1)} % de la pantalla`);
+  assert.equal(await p.evaluate(() => window.__map.escena.ciudad.fallo || window.__map.escena.coche.fallo || null), null);
+  await p.click('#cx'); await p.click('#menuB'); await p.click('#mVeh'); await p.waitForSelector('#gL'); const c = await p.locator('#gL').boundingBox(); await apagon(app, 600); assert.ok(await variedad(app, c) > 12, 'el escaparate se borra'); await p.waitForTimeout(400);
+  await p.locator('.gMod button', { hasText: 'Moto' }).click(); await p.locator('.gCol button[aria-label="Rojo"]').click(); await p.waitForTimeout(300); assert.ok(await variedad(app, c) > 12, 'el escaparate no se recupera'); assert.ok(await p.evaluate(() => [...document.querySelectorAll('.gMod img')].every(i => i.src.length > 2000)));
+  assert.deepEqual(app.log.pageErrors, []); await app.close();
 });
 
 test('tocar tu vehículo en el mapa abre el garaje; tocar en otro sitio, no', async () => {

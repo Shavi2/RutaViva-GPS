@@ -1,7 +1,7 @@
 /* Escena 3D del mapa: junta la ciudad (ciudad.js), tu vehículo (vehiculo.js), la luz (luz.js) y el nivel de gráficos.
    El controlador solo le dice dónde estás, qué estilo hay puesto y qué has elegido en los ajustes. */
 import { Ciudad } from './ciudad.js';
-import { CapaVehiculo } from './vehiculo.js';
+import { CapaVehiculo, contextoEstudio } from './vehiculo.js';
 import { ambiente, sol } from './luz.js';
 import { NOMBRES, PRIMERA_ETIQUETA } from './estilo.js';
 import { ponerIconos } from './iconos.js';
@@ -16,8 +16,11 @@ export function nivelPara(gpu, memoria) {
   if (memoria && memoria <= 2) n = 0; else if (memoria && memoria <= 3) n = Math.min(n, 1);
   return NIVELES[n];
 }
+/* nombre de la tarjeta gráfica. Se mira una vez, con el contexto del garaje: crear otro y soltarlo se llevaría el del mapa en Android */
+let gpu = '';
 function tarjeta() {
-  try { const gl = document.createElement('canvas').getContext('webgl2'); if (!gl) return ''; const e = gl.getExtension('WEBGL_debug_renderer_info'), r = String(gl.getParameter(e ? e.UNMASKED_RENDERER_WEBGL : gl.RENDERER) || ''); const x = gl.getExtension('WEBGL_lose_context'); if (x) x.loseContext(); return r; } catch { return ''; }
+  if (!gpu) try { const gl = contextoEstudio(), e = gl && gl.getExtension('WEBGL_debug_renderer_info'); if (gl) gpu = String(gl.getParameter(e ? e.UNMASKED_RENDERER_WEBGL : gl.RENDERER) || ''); } catch { /* sin datos */ }
+  return gpu;
 }
 /* nivel automático: el que toca por tarjeta, o el que se aprendió al ver que iba a tirones */
 export function nivelAuto() { const g = tarjeta(), v = LS.get('gpu', {}); return v.g === g && NIVELES.includes(v.nivel) ? v.nivel : nivelPara(g, navigator.deviceMemory); }
@@ -79,7 +82,8 @@ export function crearEscena(map, { settings, auto }) {
     const i = NIVELES.indexOf(nivel); if (i > 0) { LS.set('gpu', { g: tarjeta(), nivel: NIVELES[i - 1] }); cambiarNivel(NIVELES[i - 1]); }
   }
   function cambiarNivel(v) { if (v === nivel) return; nivel = v; ciudad.nivel = v; ciudad.rehacer(); m.setPixelRatio(nitidez(v)); }
-  m.on('webglcontextrestored', () => { ciudad.perder(); coche.p = null; coche.fallo = null; const gl = m.painter.context.gl; ciudad.onAdd(m, gl); coche.onAdd(m, gl); m.triggerRepaint(); });
+  /* Android puede retirarle la tarjeta gráfica a la app (con otra app delante, por ejemplo). Al recuperarla, MapLibre no repone las calles, los nombres ni la ruta: 'recargar' vuelve a poner el estilo entero */
+  m.on('webglcontextrestored', () => { ciudad.perder(); coche.p = null; coche.fallo = null; avisado = false; map.fire('recargar'); });
   setInterval(alumbrar, 180000); // el sol se mueve
   return {
     ciudad, coche, poner3D, alumbrar,
