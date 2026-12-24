@@ -138,15 +138,13 @@ jobs:
       fail-fast: false
       matrix:
         include:
+          - { n: viejo, gpu: swiftshader_indirect, api: 34, que: todo }
+          - { n: android11, gpu: host, api: 30, que: todo }
           - { n: android14, gpu: host, api: 34, que: todo }
+          - { n: android15, gpu: host, api: 35, que: todo }
           - { n: android16, gpu: host, api: 36, que: todo }
-          - { n: viejo-seguro, gpu: swiftshader_indirect, api: 34, que: seguro }
-          - { n: sin-ciudad, gpu: swiftshader_indirect, api: 34, que: variante }
-          - { n: sin-coche, gpu: swiftshader_indirect, api: 34, que: variante }
-          - { n: sin-nada, gpu: swiftshader_indirect, api: 34, que: variante }
-          - { n: fachada-simple, gpu: swiftshader_indirect, api: 34, que: variante }
-          - { n: fachada-lisa, gpu: swiftshader_indirect, api: 34, que: variante }
-          - { n: sin-hueco, gpu: swiftshader_indirect, api: 34, que: variante }
+          - { n: sin-bucle, gpu: swiftshader_indirect, api: 34, que: variante }
+          - { n: sin-descarte, gpu: swiftshader_indirect, api: 34, que: variante }
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
