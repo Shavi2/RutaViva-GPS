@@ -138,11 +138,15 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { n: android14, gpu: host, api: 34 }
-          - { n: android14-viejo, gpu: swiftshader_indirect, api: 34 }
-          - { n: android15, gpu: host, api: 35 }
-          - { n: android16, gpu: host, api: 36 }
-          - { n: android11, gpu: host, api: 30 }
+          - { n: android14, gpu: host, api: 34, que: todo }
+          - { n: android16, gpu: host, api: 36, que: todo }
+          - { n: viejo-seguro, gpu: swiftshader_indirect, api: 34, que: seguro }
+          - { n: sin-ciudad, gpu: swiftshader_indirect, api: 34, que: variante }
+          - { n: sin-coche, gpu: swiftshader_indirect, api: 34, que: variante }
+          - { n: sin-nada, gpu: swiftshader_indirect, api: 34, que: variante }
+          - { n: fachada-simple, gpu: swiftshader_indirect, api: 34, que: variante }
+          - { n: fachada-lisa, gpu: swiftshader_indirect, api: 34, que: variante }
+          - { n: sin-hueco, gpu: swiftshader_indirect, api: 34, que: variante }
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
@@ -164,13 +168,18 @@ jobs:
           echo no | avdmanager create avd -n t -k "$I" -d pixel_6 --force >> /tmp/sdk.txt 2>&1
           emulator -help-gpu > /tmp/fotos/ayuda-gpu.txt 2>&1; emulator -version 2>&1 | head -2 >> /tmp/fotos/ayuda-gpu.txt
           adb start-server > /dev/null 2>&1 < /dev/null
+          cat > /tmp/arranca.sh <<'FIN'
+          export ANDROID_AVD_HOME=$HOME/.android/avd
           setsid nohup bash -c 'emulator -avd t -no-window -no-audio -no-boot-anim -no-snapshot -gpu ${{ matrix.gpu }} -memory 6144 -cores 4 -dns-server 8.8.8.8,1.1.1.1; echo "EL ANDROID VIRTUAL SE HA CERRADO con codigo $? a las $(date -u +%T)"' > /tmp/fotos/emu.txt 2>&1 < /dev/null &
           for i in $(seq 1 90); do b=$(timeout 8 adb shell getprop sys.boot_completed 2>/dev/null | tr -d '\r'); [ "$b" = 1 ] && break; grep -q "SE HA CERRADO" /tmp/fotos/emu.txt && break; sleep 4; done
+          FIN
+          source /tmp/arranca.sh
           echo "${{ matrix.n }} arranque=$b en $SECONDS s" | tee /tmp/fotos/registro.txt; sleep 8
           timeout 20 adb shell wm size 720x1560; timeout 20 adb shell wm density 280
           setsid nohup adb logcat -v time > /tmp/logcat.txt 2>&1 < /dev/null &
           sleep 4; timeout 20 adb exec-out screencap -p > /tmp/fotos/0-inicio.png
       - name: El APK firmado, tal cual se publica
+        if: matrix.que != 'variante'
         timeout-minutes: 5
         continue-on-error: true
         run: |
@@ -178,8 +187,29 @@ jobs:
           { ls -la $APK; $A install -r $APK; $A shell pm grant $P android.permission.ACCESS_FINE_LOCATION; $A shell pm grant $P android.permission.ACCESS_COARSE_LOCATION; $A emu geo fix -3.7038 40.4168; $A shell am start -W -n $P/.MainActivity
           for i in $(seq 1 10); do $A emu geo fix -3.7038 40.4168; grep "SE HA CERRADO" /tmp/fotos/emu.txt && break; sleep 5; done; } >> /tmp/fotos/registro.txt 2>&1 < /dev/null
           $A exec-out screencap -p > /tmp/fotos/1-firmado.png
-          { $A shell dumpsys package com.google.android.webview | grep -m1 versionName; $A shell dumpsys package $P | grep -E 'versionName|versionCode'; $A uninstall $P; } >> /tmp/fotos/registro.txt 2>&1 < /dev/null
+          { $A shell dumpsys package com.google.android.webview | grep -m1 versionName; $A shell dumpsys package $P | grep -E 'versionName|versionCode'; [ ${{ matrix.que }} = todo ] && $A uninstall $P; } >> /tmp/fotos/registro.txt 2>&1 < /dev/null
+      - name: Variante sin alguna pieza
+        if: matrix.que == 'variante'
+        timeout-minutes: 5
+        continue-on-error: true
+        run: |
+          set +e; P=com.rutaviva.app; A="timeout 60 adb"; mkdir -p /tmp/v && cd /tmp/v; APK=$GITHUB_WORKSPACE/apks/app-debug.apk; BT=$ANDROID_HOME/build-tools/$(ls $ANDROID_HOME/build-tools | sort -V | tail -1)
+          { unzip -q -o $APK 'assets/public/*.js' && node $GITHUB_WORKSPACE/tools/variante.cjs ${{ matrix.n }} assets/public && cp $APK v.apk && zip -q -d v.apk 'META-INF/*'; zip -q v.apk assets/public/escena.js assets/public/ciudad.js
+          keytool -genkeypair -keystore k.jks -alias a -keyalg RSA -validity 99 -dname CN=V -storepass 123456 2>/dev/null; $BT/zipalign -f -p 4 v.apk w.apk && $BT/apksigner sign --ks k.jks --ks-pass pass:123456 w.apk
+          $A install -r w.apk; $A shell pm grant $P android.permission.ACCESS_FINE_LOCATION; $A shell pm grant $P android.permission.ACCESS_COARSE_LOCATION; $A emu geo fix -3.7038 40.4168; $A shell am start -W -n $P/.MainActivity
+          for i in $(seq 1 12); do $A emu geo fix -3.7038 40.4168; grep "SE HA CERRADO" /tmp/fotos/emu.txt && break; sleep 5; done; } >> /tmp/fotos/registro.txt 2>&1 < /dev/null
+          grep -q "SE HA CERRADO" /tmp/fotos/emu.txt && echo "VARIANTE ${{ matrix.n }}: SE CIERRA" >> /tmp/fotos/registro.txt || { echo "VARIANTE ${{ matrix.n }}: AGUANTA" >> /tmp/fotos/registro.txt; $A exec-out screencap -p > /tmp/fotos/1-variante.png; }
+      - name: Segundo arranque tras el cierre (tiene que abrir con los gráficos sencillos)
+        if: matrix.que == 'seguro'
+        timeout-minutes: 7
+        continue-on-error: true
+        run: |
+          set +e; P=com.rutaviva.app; A="timeout 60 adb"; grep "SE HA CERRADO" /tmp/fotos/emu.txt; cp /tmp/fotos/emu.txt /tmp/fotos/emu-1.txt
+          if grep -q "SE HA CERRADO" /tmp/fotos/emu.txt; then source /tmp/arranca.sh; echo "segundo arranque=$b" >> /tmp/fotos/registro.txt; sleep 8; timeout 20 adb shell wm size 720x1560; timeout 20 adb shell wm density 280; fi
+          { $A shell pm list packages | grep rutaviva; $A root; sleep 4; $A shell cat /data/data/$P/shared_prefs/rv_seguro.xml; $A emu geo fix -3.7038 40.4168; $A shell am start -W -n $P/.MainActivity; for i in $(seq 1 9); do $A emu geo fix -3.7038 40.4168; grep "SE HA CERRADO" /tmp/fotos/emu.txt && break; sleep 5; done; $A shell cat /data/data/$P/shared_prefs/rv_seguro.xml; } >> /tmp/fotos/registro.txt 2>&1 < /dev/null
+          $A exec-out screencap -p > /tmp/fotos/2-tras-cerrarse.png
       - name: El de depuración, manejado desde dentro
+        if: matrix.que == 'todo'
         timeout-minutes: 11
         continue-on-error: true
         run: |
@@ -189,5 +219,5 @@ jobs:
       - name: Guardar en la rama prueba-apk
         if: always()
         run: |
-          set +e; grep -E "chromium|AndroidRuntime|DEBUG|libEGL|OpenGLRenderer|lowmemory|Capacitor|am_crash|am_kill|Fatal|EGL_emul" /tmp/logcat.txt | grep -v "D/Capacitor" | cut -c1-400 | tail -400 > /tmp/fotos/logcat.txt; sudo dmesg | tail -15 > /tmp/fotos/dmesg.txt
+          set +e; grep -E "chromium|AndroidRuntime|libc  |DEBUG  |lowmemorykiller.*Kill|Capacitor|am_crash|am_kill|Fatal|atchdog|SYSTEM PROCESS|died|crash" /tmp/logcat.txt | grep -vE "D/Capacitor|ContentCapture" | cut -c1-400 | tail -400 > /tmp/fotos/logcat.txt; sudo dmesg | tail -15 > /tmp/fotos/dmesg.txt
           for k in 1 2 3 4 5 6 7 8; do rm -rf /tmp/env; git clone -q --depth 1 -b prueba-apk "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" /tmp/env; cp -r /tmp/fotos /tmp/env/${{ matrix.n }}; cd /tmp/env; git add -A; git -c user.name=ci -c user.email=ci@localhost commit -qm "${{ matrix.n }} ${{ github.sha }}"; git push -q && break; cd /; sleep $((RANDOM % 7 + 2)); done
