@@ -553,3 +553,25 @@ DIS: todos sus ítems desde el día 1.
 - [ ] `tools/captura.mjs`: 3 capturas con `idle=true` y sin `PAGEERROR`.
 - [ ] Revisión visual de qa a 412×860, 860×412, 740×360 y 360×640 (claro, oscuro y satélite) sin solapes.
 - [ ] Sin `test.skip` ni `.only` nuevos, sin `TODO` sin implementar y sin código muerto añadido.
+
+---
+
+## 6. Gráficos 3D (diciembre de 2026)
+
+La disposición de la pantalla no cambia; cambian el mapa, los edificios, el modo noche y el vehículo. Sin bibliotecas nuevas ni servicios con clave: el estilo del mapa va dentro de la app y las teselas siguen siendo las de OpenFreeMap.
+
+| Archivo | Qué hace | Reglas |
+|---|---|---|
+| `mate.js`, `luz.js` | Matrices y Mercator; posición del sol, `esNoche` y luz de la escena | Puros |
+| `estilo.js` | Estilo del mapa, de día y de noche: `estilo('normal' \| 'oscuro')`. Los colores están en `DIA` y `NOCHE` | Puro. `PRIMERA_ETIQUETA` separa el suelo de los textos: detrás solo hay capas `symbol` |
+| `iconos.js` | Dibuja con canvas los iconos de lugares, carteles de carretera, señales y farolas | Todo icono `rv-*` que pida el estilo tiene que estar aquí (lo comprueba un test) |
+| `ciudad-malla.js` | De la tesela a los triángulos: lee el MVT, estima alturas que faltan, fachadas, tejados y árboles | Puro. Se ejecuta en `ciudad-obrero.js` (worker) |
+| `ciudad.js` | Capa WebGL 2 `rv-ciudad`: sombras, fachadas, niebla y edificios transparentes sobre la ruta | Si falla, `escena.js` pone los bloques lisos de MapLibre (`rv-3d`) |
+| `vehiculo-op.js`, `vehiculo-malla.js` | Opciones guardadas y modelos generados por código | Puros. Un modelo nuevo: entrada en `COCHES` (malla), en `TIPOS`/`NOMBRE` (op) y tamaño en `LARGO` (`vehiculo.js`) |
+| `vehiculo.js` | Dibuja el vehículo en el mapa (`rv-vehiculo`, `rv-faros`), en el garaje y en las miniaturas | |
+| `escena.js` | Une todo con el mapa y elige el nivel de calidad | Única puerta para `controlador.js` (`map.escena`) |
+
+- **Orden de las capas:** suelo → ruta → `rv-ciudad` → `rv-faros` → ruta atenuada → `rv-giro` → textos → `rv-signs` → `rv-vehiculo`. En satélite no hay ciudad ni textos, pero el resto del orden es el mismo.
+- **Calidad** (`settings.calidad`): `auto`, `alta`, `media` o `baja`. En `auto` se parte de la tarjeta gráfica y se baja un nivel si los cuadros tardan más de 46 ms de media; se recuerda en `rv_gpu`. La geometría en memoria está limitada (190, 110 y 60 MB).
+- **Interfaz añadida:** ids `mVeh gL gOtro gPl calP`; atributos `data-cal data-modelo data-color data-ex`; clases `vCard gEsc gMod gCol gOtro gPl` y `body.v3d`; `html[data-tema]`. Claves nuevas dentro de `rv_settings`: `calidad` y `vehiculo`.
+- **Pruebas:** `tests/unit/mapa3d.test.js`, `tests/unit/vehiculo.test.js` y `tests/10-graficos.test.cjs`, con una ciudad inventada (`tests/unit/mvt.js`). `node tools/escenas.cjs [filtro]` hace capturas con el mapa real donde haya red.

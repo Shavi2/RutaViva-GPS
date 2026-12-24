@@ -1,1 +1,1 @@
-^(garaje|veh-moto|nav-horizontal$)
+^nada$
