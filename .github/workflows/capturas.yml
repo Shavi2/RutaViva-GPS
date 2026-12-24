@@ -23,6 +23,12 @@ jobs:
             git fetch -q --depth 1 origin main && git worktree add -q /tmp/antes FETCH_HEAD && cp tools/escenas.cjs /tmp/antes/tools/ && sed -i 's/deviceScaleFactor: 1/deviceScaleFactor: opt.dpr || 1/' /tmp/antes/tests/lib.cjs && mkdir -p /tmp/shots/antes
             cd /tmp/antes && NODE_PATH=/tmp/pw/node_modules RV_SHOTS=/tmp/shots/antes RV_CHROME=$(which google-chrome) node tools/escenas.cjs "$(cat $GITHUB_WORKSPACE/tools/filtro-antes.txt)"
           fi
+      - name: Vídeo de la prueba de conducción
+        if: hashFiles('tools/video.cjs') != ''
+        run: |
+          sudo apt-get install -y -qq ffmpeg >/dev/null 2>&1 || (sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg >/dev/null)
+          NODE_PATH=/tmp/pw/node_modules RV_SHOTS=/tmp/shots RV_CHROME=$(which google-chrome) timeout 2400 node tools/video.cjs > /tmp/shots/video.txt 2>&1 || true
+          tail -20 /tmp/shots/video.txt; ls -la /tmp/shots; rm -rf /tmp/v
       - name: Guardar en la rama capturas-graficos
         run: |
           cd /tmp/shots && git init -q -b capturas-graficos && git add -A
