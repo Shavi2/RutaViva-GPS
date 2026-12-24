@@ -1,0 +1,41 @@
+   {"gpu":"Android Emulator OpenGL ES Translator (llvmpipe (LLVM 22.1.2, 256 bits))","tam":[412,820,1.75],"ua":"(Linux; Android 14; sdk_gphone64_x86_64 Build/UE1A.230829.050; wv) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/113.0.5672.136 Mobile Safari/537.36 RutaViva/1.8 (+https://github.com/Shavi2/RutaViva-GPS)","barras":true,"seguro":false}
+   2-dia: ciudad lista=true en 3727 ms {"nivel":"baja","fallo":null,"cocheFallo":null,"edificios":7338,"mapaPerdido":false,"sucesos":""}
+[dia] bien, 12 s
+   escaparate: 16.4 % ocupado {"nivel":"baja","fallo":null,"cocheFallo":null,"edificios":7338,"mapaPerdido":false,"sucesos":""}
+   warning: Canvas2D: Multiple readback operations using getImageData are faster with the willReadFrequently attribute set to true. See: https://html.spec.whatwg.org/multipage/canvas.html#concept-canvas-will-read-frequently
+   tras cambiar: 13.6 % ocupado {"nivel":"baja","fallo":null,"cocheFallo":null,"edificios":7338,"mapaPerdido":false,"sucesos":""}
+   al cerrar: {"nivel":"baja","fallo":null,"cocheFallo":null,"edificios":7338,"mapaPerdido":false,"sucesos":""}
+[garaje] bien, 20 s
+   6-noche: ciudad lista=true en 9570 ms {"nivel":"alta","fallo":null,"cocheFallo":null,"edificios":7345,"mapaPerdido":false,"sucesos":""}
+[noche] bien, 23 s
+   90 m · Gira a la derecha por Gran Vía
+   error: Failed to load resource: the server responded with a status of 504 (Gateway Timeout)
+   error: Failed to load resource: the server responded with a status of 504 (Gateway Timeout)
+[ruta] bien, 67 s
+
+Exception occurred while executing 'send-trim-memory':
+java.lang.IllegalArgumentException: Unable to set a background trim level on a foreground process
+	at com.android.server.am.ActivityManagerService.setProcessMemoryTrimLevel(ActivityManagerService.java:3165)
+	at com.android.server.am.ActivityManagerShellCommand.runSendTrimMemory(ActivityManagerShellCommand.java:3150)
+	at com.android.server.am.ActivityManagerShellCommand.onCommand(ActivityManagerShellCommand.java:347)
+	at com.android.modules.utils.BasicShellCommandHandler.exec(BasicShellCommandHandler.java:97)
+	at android.os.ShellCommand.exec(ShellCommand.java:38)
+	at com.android.server.am.ActivityManagerService.onShellCommand(ActivityManagerService.java:9697)
+	at android.os.Binder.shellCommand(Binder.java:1068)
+	at android.os.Binder.onTransact(Binder.java:888)
+	at android.app.IActivityManager$Stub.onTransact(IActivityManager.java:5267)
+	at com.android.server.am.ActivityManagerService.onTransact(ActivityManagerService.java:2720)
+	at android.os.Binder.execTransactInternal(Binder.java:1344)
+	at android.os.Binder.execTransact(Binder.java:1275)
+   trim: Command failed: timeout 60 adb shell am send-trim-memory com.rutaviva.app COMPLETE
+   al volver: {"nivel":"alta","fallo":null,"cocheFallo":null,"edificios":27753,"mapaPerdido":false,"sucesos":""}
+[vuelta] bien, 17 s
+   error: Failed to load resource: the server responded with a status of 504 (Gateway Timeout)
+   11-antes: ciudad lista=true en 5815 ms {"nivel":"media","fallo":null,"cocheFallo":null,"edificios":14308,"mapaPerdido":false,"sucesos":""}
+   al soltar otro contexto: {"nivel":"media","fallo":null,"cocheFallo":null,"edificios":14308,"mapaPerdido":false,"sucesos":""}
+   6 s después: {"nivel":"media","fallo":null,"cocheFallo":null,"edificios":14308,"mapaPerdido":false,"sucesos":""}
+[apagon] bien, 25 s
+   cerrada de golpe con la nota: <boolean name="mal" value="false" /> <boolean name="probando" value="true" /> </map>
+   nota al volver: <boolean name="mal" value="true" /> <boolean name="probando" value="false" /> </map> {"mal":true,"sencillos":"sin gancho","v3d":false,"aviso":"La app se cerró al arrancar los gráficos 3D, así que ahora usa unos más sencillos. Puedes volver a probarlos en Capas."}
+   tras elegir calidad: <boolean name="mal" value="false" /> <boolean name="probando" value="false" /> </map> {"mal":false,"v3d":true}
+[seguro] bien, 41 s
