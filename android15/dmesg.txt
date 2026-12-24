@@ -1,0 +1,15 @@
+[   10.466524] NET: Registered PF_QIPCRTR protocol family
+[   10.616862] audit: type=1400 audit(1798124938.754:190): apparmor="STATUS" operation="profile_replace" info="same as current profile, skipping" profile="unconfined" name="/usr/lib/snapd/snap-confine" pid=1482 comm="apparmor_parser"
+[   10.932395] audit: type=1400 audit(1798124939.069:191): apparmor="STATUS" operation="profile_load" profile="unconfined" name="docker-default" pid=1598 comm="apparmor_parser"
+[   11.182378] Initializing XFRM netlink socket
+[   11.206789] bridge: filtering via arp/ip/ip6tables is no longer available by default. Update your scripts to load br_netfilter if you need this.
+[   11.306164] systemd-fstab-generator[1877]: 'ephemeral0' is not a device path, ignoring x-systemd.device-timeout= option.
+[   12.158939] systemd-fstab-generator[2103]: 'ephemeral0' is not a device path, ignoring x-systemd.device-timeout= option.
+[   12.464157] Adding 3145724k swap on /swapfile.  Priority:-1 extents:4 across:67854332k 
+[   29.312443] audit: type=1400 audit(1798124957.449:192): apparmor="DENIED" operation="open" class="file" profile="who" name="/etc/nsswitch.conf" pid=2585 comm="who" requested_mask="r" denied_mask="r" fsuid=0 ouid=0
+[   29.312454] audit: type=1400 audit(1798124957.449:193): apparmor="DENIED" operation="open" class="file" profile="who" name="/etc/passwd" pid=2585 comm="who" requested_mask="r" denied_mask="r" fsuid=0 ouid=0
+[   29.455290] audit: type=1400 audit(1798124957.592:194): apparmor="DENIED" operation="open" class="file" profile="who" name="/etc/nsswitch.conf" pid=2590 comm="who" requested_mask="r" denied_mask="r" fsuid=0 ouid=0
+[   29.455304] audit: type=1400 audit(1798124957.592:195): apparmor="DENIED" operation="open" class="file" profile="who" name="/etc/passwd" pid=2590 comm="who" requested_mask="r" denied_mask="r" fsuid=0 ouid=0
+[   48.934739] hv_balloon: Max. dynamic memory size: 16384 MB
+[   68.828998] kvm: kvm [2844]: vcpu0, guest rIP: 0xffffffffa7c09cbd Unhandled WRMSR(0xc0010007) = 0xffff
+[  162.276826] hrtimer: interrupt took 13425 ns

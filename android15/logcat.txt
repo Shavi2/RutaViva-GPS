@@ -1,0 +1,400 @@
+12-24 15:11:33.416 D/PackageWatchdog(  573): Received supported packages [PackageConfig{com.google.android.networkstack, 86400000}]
+12-24 15:11:33.432 I/PackageWatchdog(  573): Syncing state, reason: observing new packages
+12-24 15:11:33.432 D/PackageWatchdog(  573): rescue-party-observer added the following packages to monitor [android, com.android.settings]
+12-24 15:11:33.432 I/PackageWatchdog(  573): Syncing state, reason: updated observers
+12-24 15:11:33.432 I/PackageWatchdog(  573): Not pruning observers, elapsed time: 0ms
+12-24 15:11:33.432 I/PackageWatchdog(  573): Saving observer state to file
+12-24 15:11:33.434 I/PackageWatchdog(  573): Syncing health check requests for packages: {}
+12-24 15:11:33.441 I/PackageWatchdog(  573): Syncing health check requests for packages: {}
+12-24 15:11:33.441 I/ExplicitHealthCheckController(  573): Explicit health check service is connected ComponentInfo{com.google.android.ext.services/android.ext.services.watchdog.ExplicitHealthCheckServiceImpl}
+12-24 15:11:33.441 I/PackageWatchdog(  573): Syncing health check requests for packages: {}
+12-24 15:11:33.444 D/PackageWatchdog(  573): Received supported packages [PackageConfig{com.google.android.networkstack, 86400000}]
+12-24 15:11:33.572 I/PackageWatchdog(  573): Syncing state, reason: observing new packages
+12-24 15:11:33.573 I/PackageWatchdog(  573): Syncing health check requests for packages: {}
+12-24 15:11:33.584 I/ExplicitHealthCheckController(  573): Explicit health check service is connected ComponentInfo{com.google.android.ext.services/android.ext.services.watchdog.ExplicitHealthCheckServiceImpl}
+12-24 15:11:33.584 I/PackageWatchdog(  573): Syncing health check requests for packages: {}
+12-24 15:11:33.588 D/PackageWatchdog(  573): rescue-party-observer added the following packages to monitor [android, com.android.settings, com.android.systemui]
+12-24 15:11:33.588 I/PackageWatchdog(  573): Syncing state, reason: updated observers
+12-24 15:11:33.588 I/PackageWatchdog(  573): Saving observer state to file
+12-24 15:11:33.595 I/PackageWatchdog(  573): Syncing health check requests for packages: {}
+12-24 15:11:33.636 D/PackageWatchdog(  573): Received supported packages [PackageConfig{com.google.android.networkstack, 86400000}]
+12-24 15:11:33.636 D/PackageWatchdog(  573): Received supported packages [PackageConfig{com.google.android.networkstack, 86400000}]
+12-24 15:11:33.832 I/PackageWatchdog(  573): Syncing state, reason: observing new packages
+12-24 15:11:33.832 D/PackageWatchdog(  573): rescue-party-observer added the following packages to monitor [android, com.google.android.bluetooth]
+12-24 15:11:33.832 I/PackageWatchdog(  573): Syncing state, reason: updated observers
+12-24 15:11:33.832 I/PackageWatchdog(  573): Not pruning observers, elapsed time: 0ms
+12-24 15:11:33.832 I/PackageWatchdog(  573): Saving observer state to file
+12-24 15:11:33.847 I/PackageWatchdog(  573): Syncing health check requests for packages: {}
+12-24 15:11:33.848 I/PackageWatchdog(  573): Syncing state, reason: observing new packages
+12-24 15:11:33.849 I/PackageWatchdog(  573): Syncing health check requests for packages: {}
+12-24 15:11:33.849 I/ExplicitHealthCheckController(  573): Explicit health check service is connected ComponentInfo{com.google.android.ext.services/android.ext.services.watchdog.ExplicitHealthCheckServiceImpl}
+12-24 15:11:33.849 I/PackageWatchdog(  573): Syncing health check requests for packages: {}
+12-24 15:11:33.849 D/PackageWatchdog(  573): rescue-party-observer added the following packages to monitor [android, com.android.systemui]
+12-24 15:11:33.849 I/PackageWatchdog(  573): Syncing state, reason: updated observers
+12-24 15:11:33.849 I/PackageWatchdog(  573): Syncing health check requests for packages: {}
+12-24 15:11:33.849 D/PackageWatchdog(  573): Received supported packages [PackageConfig{com.google.android.networkstack, 86400000}]
+12-24 15:11:33.849 D/PackageWatchdog(  573): Received supported packages [PackageConfig{com.google.android.networkstack, 86400000}]
+12-24 15:11:33.901 I/PackageWatchdog(  573): Saving observer state to file
+12-24 15:11:34.006 I/PackageWatchdog(  573): Syncing state, reason: observing new packages
+12-24 15:11:34.006 D/PackageWatchdog(  573): rescue-party-observer added the following packages to monitor [android]
+12-24 15:11:34.006 I/PackageWatchdog(  573): Syncing state, reason: updated observers
+12-24 15:11:34.006 I/PackageWatchdog(  573): Not pruning observers, elapsed time: 0ms
+12-24 15:11:34.006 I/PackageWatchdog(  573): Syncing state, reason: observing new packages
+12-24 15:11:34.006 I/PackageWatchdog(  573): Not pruning observers, elapsed time: 0ms
+12-24 15:11:34.006 D/PackageWatchdog(  573): rescue-party-observer added the following packages to monitor [android]
+12-24 15:11:34.006 I/PackageWatchdog(  573): Syncing state, reason: updated observers
+12-24 15:11:34.006 I/PackageWatchdog(  573): Not pruning observers, elapsed time: 0ms
+12-24 15:11:34.006 I/PackageWatchdog(  573): Syncing health check requests for packages: {}
+12-24 15:11:34.006 I/PackageWatchdog(  573): Saving observer state to file
+12-24 15:11:34.015 I/PackageWatchdog(  573): Syncing health check requests for packages: {}
+12-24 15:11:34.015 I/ExplicitHealthCheckController(  573): Explicit health check service is connected ComponentInfo{com.google.android.ext.services/android.ext.services.watchdog.ExplicitHealthCheckServiceImpl}
+12-24 15:11:34.015 I/PackageWatchdog(  573): Syncing health check requests for packages: {}
+12-24 15:11:34.016 D/PackageWatchdog(  573): Received supported packages [PackageConfig{com.google.android.networkstack, 86400000}]
+12-24 15:11:34.081 I/PackageWatchdog(  573): Syncing state, reason: observing new packages
+12-24 15:11:34.081 I/PackageWatchdog(  573): Syncing health check requests for packages: {}
+12-24 15:11:34.085 I/ExplicitHealthCheckController(  573): Explicit health check service is connected ComponentInfo{com.google.android.ext.services/android.ext.services.watchdog.ExplicitHealthCheckServiceImpl}
+12-24 15:11:34.085 I/PackageWatchdog(  573): Syncing health check requests for packages: {}
+12-24 15:11:34.086 D/PackageWatchdog(  573): Received supported packages [PackageConfig{com.google.android.networkstack, 86400000}]
+12-24 15:11:34.087 D/PackageWatchdog(  573): rescue-party-observer added the following packages to monitor [android]
+12-24 15:11:34.089 I/PackageWatchdog(  573): Syncing state, reason: updated observers
+12-24 15:11:34.089 I/PackageWatchdog(  573): Syncing health check requests for packages: {}
+12-24 15:11:34.089 I/PackageWatchdog(  573): Saving observer state to file
+12-24 15:11:34.095 I/ExplicitHealthCheckController(  573): Explicit health check service is connected ComponentInfo{com.google.android.ext.services/android.ext.services.watchdog.ExplicitHealthCheckServiceImpl}
+12-24 15:11:34.104 I/PackageWatchdog(  573): Syncing health check requests for packages: {}
+12-24 15:11:34.105 D/PackageWatchdog(  573): Received supported packages [PackageConfig{com.google.android.networkstack, 86400000}]
+12-24 15:11:34.137 I/PackageWatchdog(  573): Syncing state, reason: observing new packages
+12-24 15:11:34.137 I/PackageWatchdog(  573): Syncing health check requests for packages: {}
+12-24 15:11:34.139 D/PackageWatchdog(  573): rescue-party-observer added the following packages to monitor [android]
+12-24 15:11:34.139 I/PackageWatchdog(  573): Syncing state, reason: updated observers
+12-24 15:11:34.139 I/PackageWatchdog(  573): Syncing health check requests for packages: {}
+12-24 15:11:34.141 I/PackageWatchdog(  573): Saving observer state to file
+12-24 15:11:34.150 I/ExplicitHealthCheckController(  573): Explicit health check service is connected ComponentInfo{com.google.android.ext.services/android.ext.services.watchdog.ExplicitHealthCheckServiceImpl}
+12-24 15:11:34.154 I/PackageWatchdog(  573): Syncing health check requests for packages: {}
+12-24 15:11:34.155 D/PackageWatchdog(  573): Received supported packages [PackageConfig{com.google.android.networkstack, 86400000}]
+12-24 15:11:34.164 I/PackageWatchdog(  573): Syncing state, reason: observing new packages
+12-24 15:11:34.164 D/PackageWatchdog(  573): rescue-party-observer added the following packages to monitor [android, com.google.android.networkstack]
+12-24 15:11:34.164 I/PackageWatchdog(  573): Syncing state, reason: updated observers
+12-24 15:11:34.164 I/PackageWatchdog(  573): Not pruning observers, elapsed time: 0ms
+12-24 15:11:34.164 I/PackageWatchdog(  573): Saving observer state to file
+12-24 15:11:34.164 I/PackageWatchdog(  573): Syncing health check requests for packages: {}
+12-24 15:11:34.169 I/PackageWatchdog(  573): Syncing health check requests for packages: {}
+12-24 15:11:34.170 I/ExplicitHealthCheckController(  573): Explicit health check service is connected ComponentInfo{com.google.android.ext.services/android.ext.services.watchdog.ExplicitHealthCheckServiceImpl}
+12-24 15:11:34.170 I/PackageWatchdog(  573): Syncing health check requests for packages: {}
+12-24 15:11:34.170 D/PackageWatchdog(  573): Received supported packages [PackageConfig{com.google.android.networkstack, 86400000}]
+12-24 15:11:34.209 I/PackageWatchdog(  573): Syncing state, reason: observing new packages
+12-24 15:11:34.209 I/PackageWatchdog(  573): Syncing health check requests for packages: {}
+12-24 15:11:34.216 D/PackageWatchdog(  573): rescue-party-observer added the following packages to monitor [android]
+12-24 15:11:34.220 I/PackageWatchdog(  573): Syncing state, reason: updated observers
+12-24 15:11:34.225 I/PackageWatchdog(  573): Saving observer state to file
+12-24 15:11:34.229 I/ExplicitHealthCheckController(  573): Explicit health check service is connected ComponentInfo{com.google.android.ext.services/android.ext.services.watchdog.ExplicitHealthCheckServiceImpl}
+12-24 15:11:34.241 I/PackageWatchdog(  573): Syncing health check requests for packages: {}
+12-24 15:11:34.242 D/PackageWatchdog(  573): Received supported packages [PackageConfig{com.google.android.networkstack, 86400000}]
+12-24 15:11:34.884 I/PackageWatchdog(  573): Syncing state, reason: observing new packages
+12-24 15:11:34.884 D/PackageWatchdog(  573): rescue-party-observer added the following packages to monitor [com.google.android.ext.services, android]
+12-24 15:11:34.884 I/PackageWatchdog(  573): Syncing state, reason: updated observers
+12-24 15:11:34.884 I/PackageWatchdog(  573): Not pruning observers, elapsed time: 0ms
+12-24 15:11:34.884 I/PackageWatchdog(  573): Saving observer state to file
+12-24 15:11:34.928 I/PackageWatchdog(  573): Syncing health check requests for packages: {}
+12-24 15:11:34.968 I/ExplicitHealthCheckController(  573): Explicit health check service is connected ComponentInfo{com.google.android.ext.services/android.ext.services.watchdog.ExplicitHealthCheckServiceImpl}
+12-24 15:11:34.971 I/PackageWatchdog(  573): Syncing health check requests for packages: {}
+12-24 15:11:34.971 D/PackageWatchdog(  573): Received supported packages [PackageConfig{com.google.android.networkstack, 86400000}]
+12-24 15:11:47.728 I/PackageWatchdog(  573): Syncing state, reason: observing new packages
+12-24 15:11:47.729 D/PackageWatchdog(  573): rescue-party-observer added the following packages to monitor [com.google.android.ext.services, android]
+12-24 15:11:47.730 I/PackageWatchdog(  573): Syncing state, reason: updated observers
+12-24 15:11:47.730 I/PackageWatchdog(  573): Saving observer state to file
+12-24 15:11:47.730 I/PackageWatchdog(  573): Syncing health check requests for packages: {}
+12-24 15:11:47.734 I/PackageWatchdog(  573): Syncing health check requests for packages: {}
+12-24 15:11:47.736 I/ExplicitHealthCheckController(  573): Explicit health check service is connected ComponentInfo{com.google.android.ext.services/android.ext.services.watchdog.ExplicitHealthCheckServiceImpl}
+12-24 15:11:47.736 I/PackageWatchdog(  573): Syncing health check requests for packages: {}
+12-24 15:11:47.737 D/PackageWatchdog(  573): Received supported packages [PackageConfig{com.google.android.networkstack, 86400000}]
+12-24 15:11:47.762 I/PackageWatchdog(  573): Syncing state, reason: observing new packages
+12-24 15:11:47.762 D/PackageWatchdog(  573): rescue-party-observer added the following packages to monitor [android, com.android.systemui]
+12-24 15:11:47.762 I/PackageWatchdog(  573): Syncing state, reason: updated observers
+12-24 15:11:47.762 I/PackageWatchdog(  573): Not pruning observers, elapsed time: 0ms
+12-24 15:11:47.763 I/PackageWatchdog(  573): Saving observer state to file
+12-24 15:11:47.763 I/PackageWatchdog(  573): Syncing health check requests for packages: {}
+12-24 15:11:47.770 I/PackageWatchdog(  573): Syncing health check requests for packages: {}
+12-24 15:11:47.770 I/ExplicitHealthCheckController(  573): Explicit health check service is connected ComponentInfo{com.google.android.ext.services/android.ext.services.watchdog.ExplicitHealthCheckServiceImpl}
+12-24 15:11:47.770 I/PackageWatchdog(  573): Syncing health check requests for packages: {}
+12-24 15:11:47.770 D/PackageWatchdog(  573): Received supported packages [PackageConfig{com.google.android.networkstack, 86400000}]
+12-24 15:11:48.229 W/ActivityTaskManager(  573): Force removing ActivityRecord{e37c2f4 u0 com.rutaviva.app/.MainActivity t8 f}}: app died, no saved state
+12-24 15:11:48.231 I/AndroidRuntime( 3495): VM exiting with result code 0, cleanup skipped.
+12-24 15:11:48.307 I/ActivityManager(  573): Killing 3495:com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0/u0a209i1 (adj 0): isolated not needed
+12-24 15:11:48.837 I/binder  (    0): undelivered transaction 285812, process died.
+12-24 15:11:48.838 I/binder  (    0): undelivered transaction 285814, process died.
+12-24 15:11:48.845 I/binder  (    0): undelivered transaction 285372, process died.
+12-24 15:11:48.759 W/ProvidersCache( 2675): android.os.DeadObjectException: Transaction failed on small parcel; remote process probably died, but this could also be caused by running out of binder buffer space
+12-24 15:11:51.261 W/libc    ( 2155): Access denied finding property "persist.adb.tls_server.enable"
+12-24 15:11:51.261 W/libc    ( 2155): Access denied finding property "service.adb.tls.port"
+12-24 15:11:52.654 D/nativeloader( 4151): Load /system/lib64/libwebviewchromium_plat_support.so using ns clns-9 from class loader (caller=/data/app/~~ll49ruxayroTTPxKIOqv3w==/com.google.android.webview-G_LrraDLV65sHNJp-yhPCg==/WebViewGoogle.apk): ok
+12-24 15:11:52.660 I/chromium( 4151): [1224/151152.660759:INFO:variations_seed_loader.cc(66)] Failed to open file for reading.: No such file or directory (2)
+12-24 15:11:52.661 I/chromium( 4151): [1224/151152.661791:INFO:variations_seed_loader.cc(66)] Failed to open file for reading.: No such file or directory (2)
+12-24 15:11:52.717 I/ActivityManager(  573): Start proc 4204:com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0/u0i2 for  {com.rutaviva.app/org.chromium.content.app.SandboxedProcessService0:0}
+12-24 15:11:52.735 W/chromium( 4151): [WARNING:dns_config_service_android.cc(81)] Failed to read DnsConfig.
+12-24 15:11:52.807 I/cr_WebViewApkApp( 4204): Launched version=124.0.6367.219 minSdkVersion=29 isBundle=false processName=com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0
+12-24 15:11:52.964 W/Capacitor( 4151): Unable to read file at path public/plugins
+12-24 15:11:53.027 V/Capacitor/AppPlugin( 4151): Notifying listeners for event appStateChange
+12-24 15:11:53.184 W/chromium( 4204): [WARNING:runtime_features.cc(694)] SharedStorage for M118+ cannot be enabled in this configuration. Use --enable-features=SharedStorageAPI,SharedStorageAPIM118 in addition.
+12-24 15:11:53.184 W/chromium( 4204): [WARNING:runtime_features.cc(730)] AttributionReportingCrossAppWeb cannot be enabled in this configuration. Use --enable-features=ConversionMeasurement,AttributionReportingCrossAppWeb in addition.
+12-24 15:11:53.505 I/chromium( 4204): [INFO:viewport_data.cc(133)] E2E_Used ViewportFitCover
+12-24 15:11:54.618 I/chromium( 4204): [INFO:document_style_environment_variables.cc(104)] E2E_Used SafeAreaInsetBottom
+12-24 15:11:55.981 I/chromium( 4204): [INFO:document_style_environment_variables.cc(104)] E2E_Used SafeAreaInsetBottom
+12-24 15:11:56.138 I/Capacitor/Console( 4151): File:  - Line 349 - Msg: [object Object]
+12-24 15:11:56.148 I/chromium( 4204): [INFO:document_style_environment_variables.cc(104)] E2E_Used SafeAreaInsetBottom
+12-24 15:11:56.208 I/Capacitor/Console( 4151): File: https://localhost/controlador.js - Line 648 - Msg: RVPLUGINS TextToSpeech,KeepAwake,Share,Filesystem,App
+12-24 15:11:56.208 I/Capacitor/Console( 4151): File:  - Line 349 - Msg: [object Object]
+12-24 15:11:56.224 V/Capacitor/Plugin( 4151): To native (Capacitor plugin): callbackId: 61984214, pluginId: RvTelefono, methodName: barras
+12-24 15:11:56.230 V/Capacitor( 4151): callback: 61984214, pluginId: RvTelefono, methodName: barras, methodData: {"color":"#e9edf1","claro":true}
+12-24 15:11:56.245 V/Capacitor/Plugin( 4151): To native (Capacitor plugin): callbackId: 61984215, pluginId: App, methodName: addListener
+12-24 15:11:56.245 V/Capacitor( 4151): callback: 61984215, pluginId: App, methodName: addListener, methodData: {"eventName":"backButton"}
+12-24 15:11:56.746 I/Capacitor/Console( 4151): File:  - Line 333 - Msg: undefined
+12-24 15:12:01.387 I/keystore2(  189): system/security/keystore2/watchdog/src/lib.rs:319 - Watchdog thread idle -> terminating. Have a great day.
+12-24 15:12:01.427 W/libc    ( 2155): Access denied finding property "persist.adb.tls_server.enable"
+12-24 15:12:01.427 W/libc    ( 2155): Access denied finding property "service.adb.tls.port"
+12-24 15:12:05.881 I/chromium( 4204): [INFO:document_style_environment_variables.cc(104)] E2E_Used SafeAreaInsetBottom
+12-24 15:12:06.006 D/ActivityManager(  573): freezing 3058 com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0
+12-24 15:12:08.334 I/chromium( 4204): [INFO:viewport_data.cc(133)] E2E_Used ViewportFitCover
+12-24 15:12:08.346 I/chromium( 4204): [INFO:document_style_environment_variables.cc(104)] E2E_Used SafeAreaInsetBottom
+12-24 15:12:08.376 I/chromium( 4204): [INFO:document_style_environment_variables.cc(104)] E2E_Used SafeAreaInsetBottom
+12-24 15:12:08.860 I/chromium( 4204): [INFO:document_style_environment_variables.cc(104)] E2E_Used SafeAreaInsetBottom
+12-24 15:12:08.938 I/chromium( 4204): [INFO:document_style_environment_variables.cc(104)] E2E_Used SafeAreaInsetBottom
+12-24 15:12:08.975 I/Capacitor/Console( 4151): File:  - Line 349 - Msg: [object Object]
+12-24 15:12:08.975 I/Capacitor/Console( 4151): File: https://localhost/controlador.js - Line 648 - Msg: RVPLUGINS TextToSpeech,KeepAwake,Share,Filesystem,App
+12-24 15:12:08.976 I/Capacitor/Console( 4151): File:  - Line 349 - Msg: [object Object]
+12-24 15:12:09.079 V/Capacitor/Plugin( 4151): To native (Capacitor plugin): callbackId: 79793904, pluginId: RvTelefono, methodName: barras
+12-24 15:12:09.079 V/Capacitor( 4151): callback: 79793904, pluginId: RvTelefono, methodName: barras, methodData: {"color":"#e9edf1","claro":true}
+12-24 15:12:09.089 V/Capacitor/Plugin( 4151): To native (Capacitor plugin): callbackId: 79793905, pluginId: App, methodName: addListener
+12-24 15:12:09.089 V/Capacitor( 4151): callback: 79793905, pluginId: App, methodName: addListener, methodData: {"eventName":"backButton"}
+12-24 15:12:09.282 I/Capacitor/Console( 4151): File:  - Line 333 - Msg: undefined
+12-24 15:12:26.870 W/Capacitor/Console( 4151): File:  - Line 1 - Msg: Canvas2D: Multiple readback operations using getImageData are faster with the willReadFrequently attribute set to true. See: https://html.spec.whatwg.org/multipage/canvas.html#concept-canvas-will-read-frequently
+12-24 15:12:33.997 I/chromium( 4204): [INFO:viewport_data.cc(133)] E2E_Used ViewportFitCover
+12-24 15:12:34.010 I/chromium( 4204): [INFO:document_style_environment_variables.cc(104)] E2E_Used SafeAreaInsetBottom
+12-24 15:12:34.148 I/chromium( 4204): [INFO:document_style_environment_variables.cc(104)] E2E_Used SafeAreaInsetBottom
+12-24 15:12:34.690 I/chromium( 4204): [INFO:document_style_environment_variables.cc(104)] E2E_Used SafeAreaInsetBottom
+12-24 15:12:34.816 I/Capacitor/Console( 4151): File:  - Line 349 - Msg: [object Object]
+12-24 15:12:34.857 I/chromium( 4204): [INFO:document_style_environment_variables.cc(104)] E2E_Used SafeAreaInsetBottom
+12-24 15:12:34.905 I/Capacitor/Console( 4151): File: https://localhost/controlador.js - Line 648 - Msg: RVPLUGINS TextToSpeech,KeepAwake,Share,Filesystem,App
+12-24 15:12:34.905 I/Capacitor/Console( 4151): File:  - Line 349 - Msg: [object Object]
+12-24 15:12:34.955 V/Capacitor/Plugin( 4151): To native (Capacitor plugin): callbackId: 56818154, pluginId: RvTelefono, methodName: barras
+12-24 15:12:34.955 V/Capacitor( 4151): callback: 56818154, pluginId: RvTelefono, methodName: barras, methodData: {"color":"#0f1a30","claro":false}
+12-24 15:12:34.957 V/Capacitor/Plugin( 4151): To native (Capacitor plugin): callbackId: 56818155, pluginId: App, methodName: addListener
+12-24 15:12:34.957 V/Capacitor( 4151): callback: 56818155, pluginId: App, methodName: addListener, methodData: {"eventName":"backButton"}
+12-24 15:12:35.494 I/Capacitor/Console( 4151): File:  - Line 333 - Msg: undefined
+12-24 15:12:35.506 I/chromium( 4204): [INFO:document_style_environment_variables.cc(104)] E2E_Used SafeAreaInsetBottom
+12-24 15:12:49.752 W/libc    ( 1342): Access denied finding property "ro.hardware.chipname"
+12-24 15:12:50.039 W/libc    ( 2155): Access denied finding property "persist.adb.tls_server.enable"
+12-24 15:12:50.039 W/libc    ( 2155): Access denied finding property "service.adb.tls.port"
+12-24 15:12:50.096 D/ActivityManager(  573): sync unfroze 3058 com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0 for 6
+12-24 15:13:00.441 D/ActivityManager(  573): freezing 3058 com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0
+12-24 15:13:02.596 I/keystore2(  189): system/security/keystore2/watchdog/src/lib.rs:319 - Watchdog thread idle -> terminating. Have a great day.
+12-24 15:13:04.709 I/Capacitor/Console( 4151): File:  - Line 349 - Msg: [object Object]
+12-24 15:13:04.709 I/Capacitor/Console( 4151): File:  - Line 349 - Msg: [object Object]
+12-24 15:13:05.859 V/Capacitor/Plugin( 4151): To native (Capacitor plugin): callbackId: 56818156, pluginId: KeepAwake, methodName: keepAwake
+12-24 15:13:05.859 V/Capacitor( 4151): callback: 56818156, pluginId: KeepAwake, methodName: keepAwake, methodData: {}
+12-24 15:13:05.859 V/Capacitor/Plugin( 4151): To native (Capacitor plugin): callbackId: 56818157, pluginId: TextToSpeech, methodName: speak
+12-24 15:13:05.860 V/Capacitor( 4151): callback: 56818157, pluginId: TextToSpeech, methodName: speak, methodData: {"text":"Ruta de 1,2 kilómetros, unos 3 minutos. Comienza la ruta por Calle de Tetuán.","lang":"es-ES","rate":1,"pitch":1,"volume":1}
+12-24 15:13:06.623 W/libc    ( 2155): Access denied finding property "persist.adb.tls_server.enable"
+12-24 15:13:06.623 W/libc    ( 2155): Access denied finding property "service.adb.tls.port"
+12-24 15:13:06.971 V/Capacitor/TextToSpeechPlugin( 4151): Notifying listeners for event onRangeStart
+12-24 15:13:07.094 V/Capacitor/TextToSpeechPlugin( 4151): Notifying listeners for event onRangeStart
+12-24 15:13:07.170 V/Capacitor/TextToSpeechPlugin( 4151): Notifying listeners for event onRangeStart
+12-24 15:13:07.918 V/Capacitor/TextToSpeechPlugin( 4151): Notifying listeners for event onRangeStart
+12-24 15:13:08.052 V/Capacitor/TextToSpeechPlugin( 4151): Notifying listeners for event onRangeStart
+12-24 15:13:08.530 V/Capacitor/TextToSpeechPlugin( 4151): Notifying listeners for event onRangeStart
+12-24 15:13:08.762 V/Capacitor/TextToSpeechPlugin( 4151): Notifying listeners for event onRangeStart
+12-24 15:13:08.835 V/Capacitor/TextToSpeechPlugin( 4151): Notifying listeners for event onRangeStart
+12-24 15:13:08.964 I/Capacitor/Console( 4151): File:  - Line 333 - Msg: undefined
+12-24 15:13:08.968 V/Capacitor/TextToSpeechPlugin( 4151): Notifying listeners for event onRangeStart
+12-24 15:13:09.085 V/Capacitor/TextToSpeechPlugin( 4151): Notifying listeners for event onRangeStart
+12-24 15:13:09.238 V/Capacitor/TextToSpeechPlugin( 4151): Notifying listeners for event onRangeStart
+12-24 15:13:09.282 V/Capacitor/TextToSpeechPlugin( 4151): Notifying listeners for event onRangeStart
+12-24 15:13:10.115 I/Capacitor/Console( 4151): File:  - Line 349 - Msg: [object Object]
+12-24 15:13:10.116 I/Capacitor/Console( 4151): File:  - Line 349 - Msg: [object Object]
+12-24 15:13:11.298 V/Capacitor/Plugin( 4151): To native (Capacitor plugin): callbackId: 56818158, pluginId: TextToSpeech, methodName: stop
+12-24 15:13:11.299 V/Capacitor( 4151): callback: 56818158, pluginId: TextToSpeech, methodName: stop, methodData: {}
+12-24 15:13:11.301 V/Capacitor/Plugin( 4151): To native (Capacitor plugin): callbackId: 56818159, pluginId: TextToSpeech, methodName: speak
+12-24 15:13:11.301 V/Capacitor( 4151): callback: 56818159, pluginId: TextToSpeech, methodName: speak, methodData: {"text":"Ahora, gira a la izquierda por Plaza del Carmen","lang":"es-ES","rate":1,"pitch":1,"volume":1}
+12-24 15:13:11.312 I/Capacitor/Console( 4151): File:  - Line 333 - Msg: undefined
+12-24 15:13:12.166 V/Capacitor/TextToSpeechPlugin( 4151): Notifying listeners for event onRangeStart
+12-24 15:13:12.400 V/Capacitor/TextToSpeechPlugin( 4151): Notifying listeners for event onRangeStart
+12-24 15:13:12.575 V/Capacitor/TextToSpeechPlugin( 4151): Notifying listeners for event onRangeStart
+12-24 15:13:12.597 V/Capacitor/TextToSpeechPlugin( 4151): Notifying listeners for event onRangeStart
+12-24 15:13:12.658 V/Capacitor/TextToSpeechPlugin( 4151): Notifying listeners for event onRangeStart
+12-24 15:13:12.882 V/Capacitor/TextToSpeechPlugin( 4151): Notifying listeners for event onRangeStart
+12-24 15:13:12.998 V/Capacitor/TextToSpeechPlugin( 4151): Notifying listeners for event onRangeStart
+12-24 15:13:13.181 V/Capacitor/TextToSpeechPlugin( 4151): Notifying listeners for event onRangeStart
+12-24 15:13:13.283 V/Capacitor/TextToSpeechPlugin( 4151): Notifying listeners for event onRangeStart
+12-24 15:13:16.314 I/Capacitor/Console( 4151): File:  - Line 333 - Msg: undefined
+12-24 15:13:19.021 I/Capacitor/Console( 4151): File:  - Line 349 - Msg: [object Object]
+12-24 15:13:19.736 V/Capacitor/Plugin( 4151): To native (Capacitor plugin): callbackId: 56818160, pluginId: TextToSpeech, methodName: speak
+12-24 15:13:19.736 V/Capacitor( 4151): callback: 56818160, pluginId: TextToSpeech, methodName: speak, methodData: {"text":"Ahora, gira a la derecha por Calle de las Tres Cruces","lang":"es-ES","rate":1,"pitch":1,"volume":1}
+12-24 15:13:20.890 V/Capacitor/TextToSpeechPlugin( 4151): Notifying listeners for event onRangeStart
+12-24 15:13:21.480 V/Capacitor/TextToSpeechPlugin( 4151): Notifying listeners for event onRangeStart
+12-24 15:13:21.683 V/Capacitor/TextToSpeechPlugin( 4151): Notifying listeners for event onRangeStart
+12-24 15:13:21.842 V/Capacitor/TextToSpeechPlugin( 4151): Notifying listeners for event onRangeStart
+12-24 15:13:21.964 V/Capacitor/TextToSpeechPlugin( 4151): Notifying listeners for event onRangeStart
+12-24 15:13:22.427 V/Capacitor/TextToSpeechPlugin( 4151): Notifying listeners for event onRangeStart
+12-24 15:13:22.664 V/Capacitor/TextToSpeechPlugin( 4151): Notifying listeners for event onRangeStart
+12-24 15:13:22.973 V/Capacitor/TextToSpeechPlugin( 4151): Notifying listeners for event onRangeStart
+12-24 15:13:23.088 V/Capacitor/TextToSpeechPlugin( 4151): Notifying listeners for event onRangeStart
+12-24 15:13:23.273 V/Capacitor/TextToSpeechPlugin( 4151): Notifying listeners for event onRangeStart
+12-24 15:13:23.532 V/Capacitor/TextToSpeechPlugin( 4151): Notifying listeners for event onRangeStart
+12-24 15:13:26.958 I/Capacitor/Console( 4151): File:  - Line 333 - Msg: undefined
+12-24 15:13:28.845 I/Capacitor/Console( 4151): File:  - Line 349 - Msg: [object Object]
+12-24 15:13:28.914 D/ActivityManager(  573): sync unfroze 3058 com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0 for 6
+12-24 15:13:28.933 V/Capacitor/Plugin( 4151): To native (Capacitor plugin): callbackId: 56818161, pluginId: TextToSpeech, methodName: speak
+12-24 15:13:28.933 V/Capacitor( 4151): callback: 56818161, pluginId: TextToSpeech, methodName: speak, methodData: {"text":"En 150 metros, gira a la derecha por Gran Vía","lang":"es-ES","rate":1,"pitch":1,"volume":1}
+12-24 15:13:29.005 W/ProcessStats(  573): Tracking association SourceState{8ccfbb com.google.android.googlequicksearchbox:search/10144 BFgs #5717} whose proc state 4 is better than process ProcessState{219a902 com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0/10144 pkg=com.google.android.googlequicksearchbox} proc state 14 (7 skipped)
+12-24 15:13:29.725 V/Capacitor/TextToSpeechPlugin( 4151): Notifying listeners for event onRangeStart
+12-24 15:13:29.836 V/Capacitor/TextToSpeechPlugin( 4151): Notifying listeners for event onRangeStart
+12-24 15:13:30.636 I/chromium( 4204): [INFO:document_style_environment_variables.cc(104)] E2E_Used SafeAreaInsetBottom
+12-24 15:13:31.416 V/Capacitor/TextToSpeechPlugin( 4151): Notifying listeners for event onRangeStart
+12-24 15:13:31.704 V/Capacitor/TextToSpeechPlugin( 4151): Notifying listeners for event onRangeStart
+12-24 15:13:31.878 V/Capacitor/TextToSpeechPlugin( 4151): Notifying listeners for event onRangeStart
+12-24 15:13:31.999 I/Capacitor/Console( 4151): File:  - Line 349 - Msg: [object Object]
+12-24 15:13:32.000 I/Capacitor/Console( 4151): File:  - Line 349 - Msg: [object Object]
+12-24 15:13:32.016 V/Capacitor/TextToSpeechPlugin( 4151): Notifying listeners for event onRangeStart
+12-24 15:13:32.016 V/Capacitor/Plugin( 4151): To native (Capacitor plugin): callbackId: 56818162, pluginId: TextToSpeech, methodName: stop
+12-24 15:13:32.016 V/Capacitor( 4151): callback: 56818162, pluginId: TextToSpeech, methodName: stop, methodData: {}
+12-24 15:13:32.017 V/Capacitor/Plugin( 4151): To native (Capacitor plugin): callbackId: 56818163, pluginId: TextToSpeech, methodName: speak
+12-24 15:13:32.017 V/Capacitor( 4151): callback: 56818163, pluginId: TextToSpeech, methodName: speak, methodData: {"text":"Ahora, gira a la derecha por Gran Vía","lang":"es-ES","rate":1,"pitch":1,"volume":1}
+12-24 15:13:32.327 V/Capacitor/TextToSpeechPlugin( 4151): Notifying listeners for event onRangeStart
+12-24 15:13:32.662 I/Capacitor/Console( 4151): File:  - Line 333 - Msg: undefined
+12-24 15:13:32.820 I/chromium( 4204): [INFO:document_style_environment_variables.cc(104)] E2E_Used SafeAreaInsetBottom
+12-24 15:13:32.834 V/Capacitor/TextToSpeechPlugin( 4151): Notifying listeners for event onRangeStart
+12-24 15:13:33.109 V/Capacitor/TextToSpeechPlugin( 4151): Notifying listeners for event onRangeStart
+12-24 15:13:33.292 V/Capacitor/TextToSpeechPlugin( 4151): Notifying listeners for event onRangeStart
+12-24 15:13:33.425 V/Capacitor/TextToSpeechPlugin( 4151): Notifying listeners for event onRangeStart
+12-24 15:13:33.892 V/Capacitor/TextToSpeechPlugin( 4151): Notifying listeners for event onRangeStart
+12-24 15:13:34.063 V/Capacitor/TextToSpeechPlugin( 4151): Notifying listeners for event onRangeStart
+12-24 15:13:34.392 V/Capacitor/TextToSpeechPlugin( 4151): Notifying listeners for event onRangeStart
+12-24 15:13:37.063 I/Capacitor/Console( 4151): File:  - Line 333 - Msg: undefined
+12-24 15:13:37.063 I/Capacitor/Console( 4151): File:  - Line 349 - Msg: [object Object]
+12-24 15:13:39.168 V/Capacitor/Plugin( 4151): To native (Capacitor plugin): callbackId: 56818164, pluginId: TextToSpeech, methodName: speak
+12-24 15:13:39.169 V/Capacitor( 4151): callback: 56818164, pluginId: TextToSpeech, methodName: speak, methodData: {"text":"Semáforo a 150 metros","lang":"es-ES","rate":1,"pitch":1,"volume":1}
+12-24 15:13:39.289 V/Capacitor/TextToSpeechPlugin( 4151): Notifying listeners for event onRangeStart
+12-24 15:13:39.949 V/Capacitor/TextToSpeechPlugin( 4151): Notifying listeners for event onRangeStart
+12-24 15:13:40.053 V/Capacitor/TextToSpeechPlugin( 4151): Notifying listeners for event onRangeStart
+12-24 15:13:40.578 D/WifiClientModeImpl[38512:wlan0](  573): Start Connecting Watchdog 2
+12-24 15:13:43.308 I/Capacitor/Console( 4151): File:  - Line 333 - Msg: undefined
+12-24 15:13:43.309 I/Capacitor/Console( 4151): File:  - Line 349 - Msg: [object Object]
+12-24 15:13:44.420 V/Capacitor/Plugin( 4151): To native (Capacitor plugin): callbackId: 56818165, pluginId: TextToSpeech, methodName: speak
+12-24 15:13:44.420 V/Capacitor( 4151): callback: 56818165, pluginId: TextToSpeech, methodName: speak, methodData: {"text":"En 500 metros, gira a la izquierda por Calle de Alcalá","lang":"es-ES","rate":1,"pitch":1,"volume":1}
+12-24 15:13:45.301 V/Capacitor/TextToSpeechPlugin( 4151): Notifying listeners for event onRangeStart
+12-24 15:13:45.402 V/Capacitor/TextToSpeechPlugin( 4151): Notifying listeners for event onRangeStart
+12-24 15:13:46.119 W/ProcessStats(  573): Tracking association SourceState{8ccfbb com.google.android.googlequicksearchbox:search/10144 BFgs #5761} whose proc state 4 is better than process ProcessState{219a902 com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0/10144 pkg=com.google.android.googlequicksearchbox} proc state 14 (5 skipped)
+12-24 15:13:46.583 I/chromium( 4204): [INFO:document_style_environment_variables.cc(104)] E2E_Used SafeAreaInsetBottom
+12-24 15:13:46.585 V/Capacitor/TextToSpeechPlugin( 4151): Notifying listeners for event onRangeStart
+12-24 15:13:46.854 V/Capacitor/TextToSpeechPlugin( 4151): Notifying listeners for event onRangeStart
+12-24 15:13:47.009 V/Capacitor/TextToSpeechPlugin( 4151): Notifying listeners for event onRangeStart
+12-24 15:13:47.107 V/Capacitor/TextToSpeechPlugin( 4151): Notifying listeners for event onRangeStart
+12-24 15:13:47.687 V/Capacitor/TextToSpeechPlugin( 4151): Notifying listeners for event onRangeStart
+12-24 15:13:47.881 V/Capacitor/TextToSpeechPlugin( 4151): Notifying listeners for event onRangeStart
+12-24 15:13:48.228 V/Capacitor/TextToSpeechPlugin( 4151): Notifying listeners for event onRangeStart
+12-24 15:13:48.376 V/Capacitor/TextToSpeechPlugin( 4151): Notifying listeners for event onRangeStart
+12-24 15:13:48.513 I/chromium( 4204): [INFO:document_style_environment_variables.cc(104)] E2E_Used SafeAreaInsetBottom
+12-24 15:13:52.670 I/Capacitor/Console( 4151): File:  - Line 333 - Msg: undefined
+12-24 15:13:52.670 I/Capacitor/Console( 4151): File:  - Line 349 - Msg: [object Object]
+12-24 15:13:52.682 V/Capacitor/AppPlugin( 4151): Notifying listeners for event pause
+12-24 15:13:53.836 V/Capacitor/AppPlugin( 4151): Notifying listeners for event appStateChange
+12-24 15:13:53.885 V/Capacitor/Plugin( 4151): To native (Capacitor plugin): callbackId: 56818166, pluginId: TextToSpeech, methodName: speak
+12-24 15:13:53.885 V/Capacitor( 4151): callback: 56818166, pluginId: TextToSpeech, methodName: speak, methodData: {"text":"Límite de velocidad, 30","lang":"es-ES","rate":1,"pitch":1,"volume":1}
+12-24 15:13:53.993 E/chromium( 4204): [ERROR:tile_manager.cc(982)] WARNING: tile memory limits exceeded, some content may not draw
+12-24 15:13:54.005 E/chromium( 4204): [ERROR:tile_manager.cc(982)] WARNING: tile memory limits exceeded, some content may not draw
+12-24 15:13:54.488 V/Capacitor/TextToSpeechPlugin( 4151): Notifying listeners for event onRangeStart
+12-24 15:13:54.966 V/Capacitor/TextToSpeechPlugin( 4151): Notifying listeners for event onRangeStart
+12-24 15:13:55.069 V/Capacitor/TextToSpeechPlugin( 4151): Notifying listeners for event onRangeStart
+12-24 15:13:55.466 V/Capacitor/AppPlugin( 4151): Notifying listeners for event appStateChange
+12-24 15:13:55.466 V/Capacitor/AppPlugin( 4151): Notifying listeners for event resume
+12-24 15:13:55.844 V/Capacitor/TextToSpeechPlugin( 4151): Notifying listeners for event onRangeStart
+12-24 15:13:59.275 I/Capacitor/Console( 4151): File:  - Line 333 - Msg: undefined
+12-24 15:13:59.276 I/Capacitor/Console( 4151): File:  - Line 349 - Msg: [object Object]
+12-24 15:14:00.122 V/Capacitor/Plugin( 4151): To native (Capacitor plugin): callbackId: 56818167, pluginId: TextToSpeech, methodName: speak
+12-24 15:14:00.123 V/Capacitor( 4151): callback: 56818167, pluginId: TextToSpeech, methodName: speak, methodData: {"text":"Atención, vas a 50. El límite es 30","lang":"es-ES","rate":1,"pitch":1,"volume":1}
+12-24 15:14:00.323 V/Capacitor/TextToSpeechPlugin( 4151): Notifying listeners for event onRangeStart
+12-24 15:14:01.040 V/Capacitor/TextToSpeechPlugin( 4151): Notifying listeners for event onRangeStart
+12-24 15:14:01.367 V/Capacitor/TextToSpeechPlugin( 4151): Notifying listeners for event onRangeStart
+12-24 15:14:01.449 V/Capacitor/TextToSpeechPlugin( 4151): Notifying listeners for event onRangeStart
+12-24 15:14:02.544 V/Capacitor/TextToSpeechPlugin( 4151): Notifying listeners for event onRangeStart
+12-24 15:14:02.697 V/Capacitor/TextToSpeechPlugin( 4151): Notifying listeners for event onRangeStart
+12-24 15:14:03.108 V/Capacitor/TextToSpeechPlugin( 4151): Notifying listeners for event onRangeStart
+12-24 15:14:03.372 V/Capacitor/TextToSpeechPlugin( 4151): Notifying listeners for event onRangeStart
+12-24 15:14:05.452 I/Capacitor/Console( 4151): File:  - Line 333 - Msg: undefined
+12-24 15:14:05.455 I/Capacitor/Console( 4151): File:  - Line 349 - Msg: [object Object]
+12-24 15:14:06.131 V/Capacitor/Plugin( 4151): To native (Capacitor plugin): callbackId: 56818168, pluginId: TextToSpeech, methodName: speak
+12-24 15:14:06.132 V/Capacitor( 4151): callback: 56818168, pluginId: TextToSpeech, methodName: speak, methodData: {"text":"Semáforo a 150 metros","lang":"es-ES","rate":1,"pitch":1,"volume":1}
+12-24 15:14:06.166 D/ActivityManager(  573): freezing 3058 com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0
+12-24 15:14:06.301 V/Capacitor/TextToSpeechPlugin( 4151): Notifying listeners for event onRangeStart
+12-24 15:14:07.012 V/Capacitor/TextToSpeechPlugin( 4151): Notifying listeners for event onRangeStart
+12-24 15:14:07.088 V/Capacitor/TextToSpeechPlugin( 4151): Notifying listeners for event onRangeStart
+12-24 15:14:08.763 I/chromium( 4204): [INFO:viewport_data.cc(133)] E2E_Used ViewportFitCover
+12-24 15:14:08.776 I/chromium( 4204): [INFO:document_style_environment_variables.cc(104)] E2E_Used SafeAreaInsetBottom
+12-24 15:14:08.809 I/chromium( 4204): [INFO:document_style_environment_variables.cc(104)] E2E_Used SafeAreaInsetBottom
+12-24 15:14:09.379 I/chromium( 4204): [INFO:document_style_environment_variables.cc(104)] E2E_Used SafeAreaInsetBottom
+12-24 15:14:09.550 I/chromium( 4204): [INFO:document_style_environment_variables.cc(104)] E2E_Used SafeAreaInsetBottom
+12-24 15:14:09.573 I/Capacitor/Console( 4151): File:  - Line 349 - Msg: [object Object]
+12-24 15:14:09.574 I/Capacitor/Console( 4151): File: https://localhost/controlador.js - Line 648 - Msg: RVPLUGINS TextToSpeech,KeepAwake,Share,Filesystem,App
+12-24 15:14:09.575 I/Capacitor/Console( 4151): File:  - Line 349 - Msg: [object Object]
+12-24 15:14:09.760 V/Capacitor/Plugin( 4151): To native (Capacitor plugin): callbackId: 67251223, pluginId: RvTelefono, methodName: barras
+12-24 15:14:09.766 V/Capacitor( 4151): callback: 67251223, pluginId: RvTelefono, methodName: barras, methodData: {"color":"#e9edf1","claro":true}
+12-24 15:14:09.766 V/Capacitor/Plugin( 4151): To native (Capacitor plugin): callbackId: 67251224, pluginId: App, methodName: addListener
+12-24 15:14:09.766 V/Capacitor( 4151): callback: 67251224, pluginId: App, methodName: addListener, methodData: {"eventName":"backButton"}
+12-24 15:14:09.822 W/libc    ( 2155): Access denied finding property "persist.adb.tls_server.enable"
+12-24 15:14:09.823 W/libc    ( 2155): Access denied finding property "service.adb.tls.port"
+12-24 15:14:10.248 I/chromium( 4204): [INFO:document_style_environment_variables.cc(104)] E2E_Used SafeAreaInsetBottom
+12-24 15:14:10.250 I/Capacitor/Console( 4151): File:  - Line 333 - Msg: undefined
+12-24 15:14:29.537 W/ActivityTaskManager(  573): Force removing ActivityRecord{b2a2966 u0 com.rutaviva.app/.MainActivity t9 f}}: app died, no saved state
+12-24 15:14:29.538 I/AndroidRuntime( 4204): VM exiting with result code 0, cleanup skipped.
+12-24 15:14:29.553 I/ActivityManager(  573): Killing 4204:com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0/u0a210i2 (adj 0): isolated not needed
+12-24 15:14:29.620 D/ActivityManager(  573): sync unfroze 3058 com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0 for 6
+12-24 15:14:29.811 I/binder  (    0): undelivered transaction 356233, process died.
+12-24 15:14:30.152 W/ProcessStats(  573): Tracking association SourceState{8ccfbb com.google.android.googlequicksearchbox:search/10144 BTop #5863} whose proc state 2 is better than process ProcessState{219a902 com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0/10144 pkg=com.google.android.googlequicksearchbox} proc state 14 (3 skipped)
+12-24 15:14:31.789 D/nativeloader( 5717): Load /system/lib64/libwebviewchromium_plat_support.so using ns clns-9 from class loader (caller=/data/app/~~ll49ruxayroTTPxKIOqv3w==/com.google.android.webview-G_LrraDLV65sHNJp-yhPCg==/WebViewGoogle.apk): ok
+12-24 15:14:31.833 I/ActivityManager(  573): Start proc 5758:com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0/u0i3 for  {com.rutaviva.app/org.chromium.content.app.SandboxedProcessService0:0}
+12-24 15:14:31.850 I/cr_WebViewApkApp( 5758): Launched version=124.0.6367.219 minSdkVersion=29 isBundle=false processName=com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0
+12-24 15:14:31.864 W/chromium( 5717): [WARNING:dns_config_service_android.cc(81)] Failed to read DnsConfig.
+12-24 15:14:32.011 W/Capacitor( 5717): Unable to read file at path public/plugins
+12-24 15:14:32.049 V/Capacitor/AppPlugin( 5717): Notifying listeners for event appStateChange
+12-24 15:14:32.055 W/chromium( 5758): [WARNING:runtime_features.cc(694)] SharedStorage for M118+ cannot be enabled in this configuration. Use --enable-features=SharedStorageAPI,SharedStorageAPIM118 in addition.
+12-24 15:14:32.435 I/chromium( 5758): [INFO:viewport_data.cc(133)] E2E_Used ViewportFitCover
+12-24 15:14:33.527 I/chromium( 5758): [INFO:document_style_environment_variables.cc(104)] E2E_Used SafeAreaInsetBottom
+12-24 15:14:34.359 I/chromium( 5758): [INFO:document_style_environment_variables.cc(104)] E2E_Used SafeAreaInsetBottom
+12-24 15:14:34.475 I/chromium( 5758): [INFO:document_style_environment_variables.cc(104)] E2E_Used SafeAreaInsetBottom
+12-24 15:14:34.517 I/Capacitor/Console( 5717): File:  - Line 349 - Msg: [object Object]
+12-24 15:14:34.525 I/Capacitor/Console( 5717): File: https://localhost/controlador.js - Line 648 - Msg: RVPLUGINS TextToSpeech,KeepAwake,Share,Filesystem,App
+12-24 15:14:34.532 I/Capacitor/Console( 5717): File:  - Line 349 - Msg: [object Object]
+12-24 15:14:34.737 V/Capacitor/Plugin( 5717): To native (Capacitor plugin): callbackId: 77040974, pluginId: RvTelefono, methodName: barras
+12-24 15:14:34.737 V/Capacitor( 5717): callback: 77040974, pluginId: RvTelefono, methodName: barras, methodData: {"color":"#e9edf1","claro":true}
+12-24 15:14:34.738 V/Capacitor/Plugin( 5717): To native (Capacitor plugin): callbackId: 77040975, pluginId: App, methodName: addListener
+12-24 15:14:34.739 V/Capacitor( 5717): callback: 77040975, pluginId: App, methodName: addListener, methodData: {"eventName":"backButton"}
+12-24 15:14:34.984 W/ActivityTaskManager(  573): Force removing ActivityRecord{a3c7007 u0 com.rutaviva.app/.MainActivity t10 f}}: app died, no saved state
+12-24 15:14:34.990 I/AndroidRuntime( 5758): VM exiting with result code 0, cleanup skipped.
+12-24 15:14:34.996 I/ActivityManager(  573): Killing 5758:com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0/u0a210i3 (adj 0): isolated not needed
+12-24 15:14:35.194 I/binder  (    0): undelivered transaction 360558, process died.
+12-24 15:14:37.180 D/nativeloader( 5901): Load /system/lib64/libwebviewchromium_plat_support.so using ns clns-9 from class loader (caller=/data/app/~~ll49ruxayroTTPxKIOqv3w==/com.google.android.webview-G_LrraDLV65sHNJp-yhPCg==/WebViewGoogle.apk): ok
+12-24 15:14:37.183 I/chromium( 5901): [1224/151437.183773:INFO:variations_seed_loader.cc(66)] Failed to open file for reading.: No such file or directory (2)
+12-24 15:14:37.234 I/ActivityManager(  573): Start proc 5924:com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0/u0i4 for  {com.rutaviva.app/org.chromium.content.app.SandboxedProcessService0:0}
+12-24 15:14:37.251 I/cr_WebViewApkApp( 5924): Launched version=124.0.6367.219 minSdkVersion=29 isBundle=false processName=com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0
+12-24 15:14:37.258 W/chromium( 5901): [WARNING:dns_config_service_android.cc(81)] Failed to read DnsConfig.
+12-24 15:14:37.402 W/Capacitor( 5901): Unable to read file at path public/plugins
+12-24 15:14:37.441 V/Capacitor/AppPlugin( 5901): Notifying listeners for event appStateChange
+12-24 15:14:37.458 W/chromium( 5924): [WARNING:runtime_features.cc(694)] SharedStorage for M118+ cannot be enabled in this configuration. Use --enable-features=SharedStorageAPI,SharedStorageAPIM118 in addition.
+12-24 15:14:37.869 I/chromium( 5924): [INFO:viewport_data.cc(133)] E2E_Used ViewportFitCover
+12-24 15:14:38.776 I/chromium( 5924): [INFO:document_style_environment_variables.cc(104)] E2E_Used SafeAreaInsetBottom
+12-24 15:14:39.947 I/chromium( 5924): [INFO:document_style_environment_variables.cc(104)] E2E_Used SafeAreaInsetBottom
+12-24 15:14:40.151 I/Capacitor/Console( 5901): File:  - Line 349 - Msg: [object Object]
+12-24 15:14:40.180 I/chromium( 5924): [INFO:document_style_environment_variables.cc(104)] E2E_Used SafeAreaInsetBottom
+12-24 15:14:40.329 I/Capacitor/Console( 5901): File: https://localhost/controlador.js - Line 648 - Msg: RVPLUGINS TextToSpeech,KeepAwake,Share,Filesystem,App
+12-24 15:14:40.331 I/Capacitor/Console( 5901): File:  - Line 349 - Msg: [object Object]
+12-24 15:14:40.335 V/Capacitor/Plugin( 5901): To native (Capacitor plugin): callbackId: 9099490, pluginId: RvTelefono, methodName: barras
+12-24 15:14:40.400 V/Capacitor( 5901): callback: 9099490, pluginId: RvTelefono, methodName: barras, methodData: {"color":"#e9edf1","claro":true}
+12-24 15:14:40.482 V/Capacitor/Plugin( 5901): To native (Capacitor plugin): callbackId: 9099491, pluginId: App, methodName: addListener
+12-24 15:14:40.482 V/Capacitor( 5901): callback: 9099491, pluginId: App, methodName: addListener, methodData: {"eventName":"backButton"}
+12-24 15:14:40.921 I/Capacitor/Console( 5901): File:  - Line 333 - Msg: undefined
+12-24 15:14:47.771 I/chromium( 5924): [INFO:document_style_environment_variables.cc(104)] E2E_Used SafeAreaInsetBottom
+12-24 15:14:47.959 D/ActivityManager(  573): freezing 3058 com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0
+12-24 15:14:53.690 I/Capacitor/Console( 5901): File:  - Line 349 - Msg: [object Object]
+12-24 15:14:53.702 V/Capacitor/Plugin( 5901): To native (Capacitor plugin): callbackId: 9099492, pluginId: RvTelefono, methodName: barras
+12-24 15:14:53.702 V/Capacitor( 5901): callback: 9099492, pluginId: RvTelefono, methodName: barras, methodData: {"color":"#e9edf1","claro":true}
+12-24 15:14:54.213 I/Capacitor/Console( 5901): File:  - Line 333 - Msg: undefined
+12-24 15:15:07.815 I/chromium( 5924): [INFO:document_style_environment_variables.cc(104)] E2E_Used SafeAreaInsetBottom
