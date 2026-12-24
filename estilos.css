@@ -8,9 +8,12 @@
 --greenTxt:#067647;--blueTxt:#2563ff;--amberTxt:#b54708;   /* verde, azul y ámbar para TEXTO e iconos sobre tinte (>= 4,5:1 en cada tema) */
 --tBlue:rgba(37,99,255,.12);   /* tinte azul en rgba (sin mezclas de color: WebView antiguos) */
 --blue:#2563ff;--blue2:#1a4fd6;--red:#f04438;--amber:#fdb022;--green:#12b76a;
---nav:#0f1318;--sh:0 8px 30px rgba(16,24,40,.16),0 1px 3px rgba(16,24,40,.08);--r:22px;
+--nav:#0f1318;--card1:#1747c9;--card2:#2563ff;--pill:#0f2f86;--sh:0 8px 30px rgba(16,24,40,.16),0 1px 3px rgba(16,24,40,.08);--r:22px;
 --top:env(safe-area-inset-top,0px);--bot:env(safe-area-inset-bottom,0px)}
-@media (prefers-color-scheme:dark){:root{--bg:#171b21;--glass:rgba(23,27,33,.84);--bg2:#232932;--line:#2c333d;--ink:#f3f5f8;--mute:#98a2b3;--greenTxt:#12b76a;--blueTxt:#7aa2ff;--amberTxt:#fdb022}}
+/* noche: azul profundo, a juego con el mapa. data-tema lo pone ui.setTheme(); sin él manda el teléfono (satélite) */
+@media (prefers-color-scheme:dark){:root:not([data-tema=claro]){color-scheme:dark;--bg:#131c2e;--glass:rgba(19,28,46,.88);--bg2:#1f2b44;--line:#2c3b59;--ink:#eef3fc;--mute:#a0b2d1;--greenTxt:#45d296;--blueTxt:#8fb6ff;--amberTxt:#ffc56e;--tBlue:rgba(96,150,255,.18);--nav:#0b1324;--card1:#14327f;--card2:#2355cf;--pill:#0f2560;--sh:0 8px 30px rgba(0,4,16,.5),0 1px 3px rgba(0,4,16,.4)}}
+:root[data-tema=oscuro]{color-scheme:dark;--bg:#131c2e;--glass:rgba(19,28,46,.88);--bg2:#1f2b44;--line:#2c3b59;--ink:#eef3fc;--mute:#a0b2d1;--greenTxt:#45d296;--blueTxt:#8fb6ff;--amberTxt:#ffc56e;--tBlue:rgba(96,150,255,.18);--nav:#0b1324;--card1:#14327f;--card2:#2355cf;--pill:#0f2560;--sh:0 8px 30px rgba(0,4,16,.5),0 1px 3px rgba(0,4,16,.4)}
+:root[data-tema=claro]{color-scheme:light}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
 html,body{height:100%;margin:0}
 body{background:var(--bg);color:var(--ink);font:16px/1.45 Inter,system-ui,sans-serif;overflow:hidden;-webkit-font-smoothing:antialiased}
@@ -18,6 +21,7 @@ body{background:var(--bg);color:var(--ink);font:16px/1.45 Inter,system-ui,sans-s
 .maplibregl-map{background:var(--bg2);font-family:inherit}
 .maplibregl-ctrl-bottom-right{bottom:calc(var(--bot) + 0px);transition:bottom .28s cubic-bezier(.2,.8,.2,1)}
 .maplibregl-ctrl-attrib{font-size:10px}
+:root[data-tema=oscuro] .maplibregl-ctrl-attrib{background:rgba(19,28,46,.8);color:#a0b2d1}:root[data-tema=oscuro] .maplibregl-ctrl-attrib a{color:#c4d2e8}:root[data-tema=oscuro] .maplibregl-ctrl-attrib-button{background-color:rgba(160,178,209,.75)}
 .maplibregl-ctrl-attrib-inner{line-height:14px}
 .rw{display:flex;align-items:center;border-bottom:1px solid var(--line)}.rw:last-child{border:0}.rw .row{flex:1;border:0}
 .goB{flex:none;width:44px;height:44px;margin-right:12px;border-radius:50%;background:var(--tBlue);color:var(--blueTxt);display:grid;place-items:center;transition:background .15s}
@@ -52,7 +56,7 @@ svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke
 .chip{flex:none;display:flex;align-items:center;gap:6px;height:44px;padding:0 14px;border-radius:22px;box-shadow:0 2px 10px rgba(16,24,40,.12);font-size:14px;font-weight:600;transition:transform .12s}
 .chip:active{transform:scale(.96)}
 .chip.q{background:var(--blue);color:#fff}.chip.q svg.i{color:#fff}
-.chip svg.i{width:18px;height:18px;color:var(--blue)}
+.chip svg.i{width:18px;height:18px;color:var(--blueTxt)}
 #results{margin-top:8px;border-radius:20px;box-shadow:var(--sh);max-height:62vh;overflow:auto;background:var(--bg);animation:pop .18s ease-out}
 @keyframes pop{from{opacity:0;transform:translateY(-6px)}}
 .row{display:flex;gap:12px;align-items:center;width:100%;text-align:left;padding:10px 16px;border-bottom:1px solid var(--line);min-height:62px}
@@ -76,7 +80,7 @@ body.fabsTight #fabs .fab:not(#locB),body.fabsTight #fabs .fgrp{display:none}
 #recenter{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(var(--bot) + 140px);z-index:16;box-shadow:var(--sh);border-radius:16px;padding:12px 20px;font-weight:700;display:flex;gap:8px;align-items:center}
 
 /* hoja inferior */
-#sheet{position:fixed;left:0;right:0;bottom:0;z-index:30;background:var(--bg);border-radius:28px 28px 0 0;box-shadow:0 -10px 40px rgba(16,24,40,.18);padding:10px 20px calc(var(--bot) + 20px);max-height:74vh;overflow:auto;max-width:640px;margin:auto;transition:transform .28s cubic-bezier(.2,.8,.2,1)}
+#sheet{position:fixed;left:0;right:0;bottom:0;z-index:30;background:var(--bg);border-radius:28px 28px 0 0;box-shadow:0 -10px 40px rgba(16,24,40,.18);padding:10px 20px calc(var(--bot) + 20px);max-height:74vh;overflow:auto;max-width:640px;margin:auto;transition:transform .28s cubic-bezier(.2,.8,.2,1);contain:paint;opacity:.999} /* contain y opacity: sin ellos, al tener desplazamiento o un lienzo dentro, Chromium da la hoja por opaca y deja en blanco el mapa de detrás o sus esquinas */
 #sheet.closed{transform:translateY(110%)}
 .grab{width:40px;height:5px;border-radius:3px;background:var(--line);margin:0 auto 12px}
 /* cerrar: #shX en todas las hojas; la de rutas trae su propio #cx con el mismo aspecto (id congelado) */
@@ -113,7 +117,7 @@ h2{font-size:22px;line-height:1.15;margin:0 0 4px;font-weight:800;letter-spacing
 .seg{display:flex;background:var(--bg2);border-radius:14px;padding:4px;margin-bottom:14px}
 .seg button{flex:1;min-height:44px;border-radius:11px;font-weight:600;font-size:14px;display:flex;gap:6px;align-items:center;justify-content:center;color:var(--mute)}
 .seg button.on{background:var(--bg);box-shadow:0 1px 4px rgba(16,24,40,.14);color:var(--ink)}
-.seg button.on svg{color:var(--blue)}
+.seg button.on svg{color:var(--blueTxt)}
 .rt{display:flex;align-items:center;gap:14px;width:100%;text-align:left;padding:14px 16px 14px 12px;border-radius:16px;border:2px solid var(--line);margin-bottom:8px;transition:border-color .15s,background .15s}
 .rt.on{border-color:var(--blue);background:rgba(37,99,255,.07)}
 .rt big{font-size:22px;font-weight:800;white-space:nowrap;letter-spacing:-.01em}.rt small{color:var(--mute);font-size:13px}
@@ -146,22 +150,38 @@ select{font:inherit;font-size:15px;color:var(--ink);background:var(--bg2);border
 .tile.car .ti{background:#067647}
 .brand{display:flex;align-items:center;gap:12px;margin-bottom:6px}.brand img{width:46px;height:46px;border-radius:14px}
 .brand h2{margin:0}.brand p{margin:0;color:var(--mute);font-size:13px}
+/* tu vehículo: tarjeta del menú y garaje */
+.vCard{display:flex;align-items:center;gap:12px;width:100%;margin-top:14px;padding:8px 14px 8px 8px;border-radius:18px;background:var(--bg2);font-weight:700;text-align:left}
+.vCard img{width:104px;height:64px;object-fit:contain}.vCard small{display:block;font-weight:500;color:var(--mute);font-size:13px}
+.vGo{margin-left:auto;color:var(--blueTxt);font-size:14px;font-weight:600}
+.gEsc{position:sticky;top:-10px;z-index:1;margin:6px -20px 0;padding:0 20px;background:var(--bg)}
+#gL{display:block;width:100%;height:176px;border-radius:20px;background:#dfe5ec;background:radial-gradient(ellipse 75% 60% at 50% 62%,#f6f8fb,#cfd8e2);touch-action:pan-y;cursor:grab}
+#gL:active{cursor:grabbing}
+:root[data-tema=oscuro] #gL{background:#2a3954;background:radial-gradient(ellipse 75% 60% at 50% 62%,#4a5c7c,#1b2640)}
+.gMod{display:flex;gap:8px;overflow-x:auto;margin:12px -20px 0;padding:0 20px 4px;scrollbar-width:none}.gMod::-webkit-scrollbar{display:none}
+.gMod button{flex:none;width:96px;padding:6px 4px 9px;border-radius:16px;border:2px solid transparent;background:var(--bg2);font-size:13px;font-weight:600;text-align:center}
+.gMod img{display:block;width:84px;height:52px;object-fit:contain;margin:0 auto 2px}.gMod button.on{border-color:var(--blue);color:var(--blueTxt)}
+.gCol{display:grid;grid-template-columns:repeat(auto-fill,minmax(44px,1fr));gap:8px 6px;justify-items:center}
+.gCol button,.gOtro{width:44px;height:44px;border-radius:50%;box-shadow:inset 0 0 0 1px rgba(120,135,160,.45);position:relative;transition:transform .12s}
+.gCol .on{outline:3px solid var(--blue);outline-offset:2px}.gCol button:active{transform:scale(.92)}
+.gOtro{background:conic-gradient(#f04438,#fdb022,#12b76a,#17b6c9,#2563ff,#a13bd8,#f04438);cursor:pointer;overflow:hidden}.gOtro input{position:absolute;left:0;top:0;width:100%;height:100%;opacity:0;cursor:pointer}.gOtro:focus-within{outline:3px solid var(--blue);outline-offset:2px}
+.gPl{width:100%;height:52px;border-radius:12px;border:2px solid #15181d;background:#f4f5f7;color:#15181d;font:800 24px/1 Inter,system-ui,sans-serif;letter-spacing:.08em;text-align:center;text-transform:uppercase;box-shadow:inset 22px 0 0 #1238a8}
 /* tipo de mapa con miniaturas */
 .styles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:16px}
-.sty{display:flex;flex-direction:column;gap:8px;font-weight:600;font-size:14px;text-align:left}
-.sty i{display:block;height:86px;border-radius:16px;border:3px solid transparent;box-shadow:inset 0 0 0 1px rgba(0,0,0,.08)}
+.sty{display:flex;flex-direction:column;align-items:stretch;gap:8px;font-weight:600;font-size:14px;text-align:left}
+.sty i{display:block;height:86px;border-radius:16px;border:3px solid transparent;background-origin:border-box!important;box-shadow:inset 0 0 0 1px rgba(0,0,0,.08)}
 .sty.on i{border-color:var(--blue)}.sty.on{color:var(--blueTxt)}
 
 /* navegación */
 #navTop{position:fixed;left:10px;right:10px;top:calc(var(--top) + 10px);z-index:25;max-width:620px;margin:auto}
-.mCard{background:#1747c9;background:linear-gradient(135deg,#1747c9,#2563ff);color:#fff;border-radius:22px;box-shadow:0 12px 30px rgba(23,71,201,.38);padding:14px 16px;display:flex;gap:14px;align-items:center}
+.mCard{background:var(--card1);background:linear-gradient(135deg,var(--card1),var(--card2));color:#fff;border-radius:22px;box-shadow:0 12px 30px rgba(9,30,90,.38);padding:14px 16px;display:flex;gap:14px;align-items:center}
 .mIco{flex:none;width:58px;height:58px;border-radius:16px;background:rgba(255,255,255,.16);display:grid;place-items:center}
-.mIco svg{width:38px;height:38px;fill:#fff;transition:transform .3s}
+.mIco svg{width:42px;height:42px;fill:none;stroke:#fff;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
 #nDist{font-size:32px;font-weight:800;line-height:1;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
 #nText{font-size:16px;font-weight:600;line-height:1.25;margin-top:4px;color:#fff;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .strip{display:flex;gap:6px;margin-top:6px;flex-wrap:wrap}
-.pill{display:flex;align-items:center;gap:6px;background:#0f2f86;color:#fff;border-radius:12px;padding:5px 10px;font-size:13px;max-width:100%;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;font-weight:600;box-shadow:0 6px 18px rgba(0,0,0,.25)}
-.pill svg.i{width:18px;height:18px}
+.pill{display:flex;align-items:center;gap:6px;background:var(--pill);color:#fff;border-radius:12px;padding:5px 10px;font-size:13px;max-width:100%;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;font-weight:600;box-shadow:0 6px 18px rgba(0,0,0,.25)}
+.pill svg.i{width:18px;height:18px;flex:none}.pill .tx{min-width:0;overflow:hidden;text-overflow:ellipsis}
 #signP .sg{flex:none;width:22px;height:22px;border-radius:8px;display:grid;place-items:center;color:#fff}
 #navBot{position:fixed;left:0;right:0;bottom:0;z-index:25;background:var(--bg);border-radius:22px 22px 0 0;box-shadow:0 -8px 30px rgba(16,24,40,.2);padding:14px 16px calc(var(--bot) + 14px);max-width:640px;margin:auto}
 .nb{display:flex;align-items:center;gap:8px}
@@ -195,6 +215,7 @@ select{font:inherit;font-size:15px;color:var(--ink);background:var(--bg2);border
 /* marcadores */
 .me{width:34px;height:34px;display:grid;place-items:center}
 .me svg{width:34px;height:34px;transition:transform .4s;filter:drop-shadow(0 3px 4px rgba(0,0,0,.35))}
+body.v3d .me svg{opacity:0} /* lo sustituye el vehículo en 3D (vehiculo.js) */
 .pin{width:36px;height:36px;border-radius:50% 50% 50% 0;transform:rotate(-45deg);background:var(--red);border:3px solid #fff;box-shadow:var(--sh)}
 .rmk{width:34px;height:34px;border-radius:11px;display:grid;place-items:center;color:#fff;border:2px solid #fff;box-shadow:var(--sh)}
 .rmk svg{width:18px;height:18px}
@@ -208,7 +229,7 @@ select{font:inherit;font-size:15px;color:var(--ink);background:var(--bg2);border
 @media (orientation:landscape) and (max-height:560px){
   #navTop{left:calc(env(safe-area-inset-left,0px) + 10px);right:auto;top:calc(var(--top) + 8px);width:300px;margin:0}
   .mCard{padding:8px 12px;gap:10px}
-  .mIco{width:42px;height:42px;border-radius:12px}.mIco svg{width:28px;height:28px}
+  .mIco{width:44px;height:44px;border-radius:12px}.mIco svg{width:32px;height:32px}
   #nDist{font-size:22px}#nText{font-size:14px}
   #navBot{left:calc(env(safe-area-inset-left,0px) + 10px);right:auto;bottom:calc(var(--bot) + 8px);width:300px;margin:0;border-radius:18px;padding:8px 12px;box-shadow:var(--sh)}
   #nEta{font-size:20px}
@@ -229,6 +250,7 @@ select{font:inherit;font-size:15px;color:var(--ink);background:var(--bg2);border
   #sheet .sub{margin-bottom:10px}
   #fabs{gap:8px}.fab{width:46px;height:46px;border-radius:14px}.fgrp{border-radius:14px}
   .styles{grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}.sty i{height:64px}
+  #gL{height:150px}
 }
 /* vertical bajo (360x640): con la hoja abierta se ocultan los accesos rápidos y la hoja deja ver la ruta */
 @media (orientation:portrait) and (max-height:700px){
@@ -236,5 +258,6 @@ select{font:inherit;font-size:15px;color:var(--ink);background:var(--bg2);border
   #sheet{max-height:58vh;padding-top:8px}
   .grab{margin-bottom:10px}
   .rt{padding:10px 14px;margin-bottom:6px}
+  #gL{height:132px}
 }
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}

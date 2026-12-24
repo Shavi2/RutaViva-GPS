@@ -16,6 +16,13 @@ Un navegador GPS para el móvil, con mapas de OpenStreetMap, rutas para coche, b
 
 Extra: un botón **Simular** que recorre la ruta solo, para probar la navegación sin salir de casa.
 
+## Gráficos
+
+- **Ciudad en 3D:** fachadas con ventanas y balcones, tejados de teja, azoteas, árboles y sombras según la hora. Si OpenStreetMap no dice la altura de un edificio, se estima por los vecinos. Lo que tapa tu vehículo o la calle por la que vas a pasar se vuelve transparente.
+- **Modo noche:** ventanas encendidas, farolas y faros. En «Automático» se pone solo cuando oscurece donde estás.
+- **Tu vehículo:** en Menú → «Tu vehículo» (o tocándolo en el mapa) se eligen modelo, color, acabado, llantas, extras, matrícula y tamaño.
+- **Calidad:** la app elige el nivel según el teléfono y lo baja si va a tirones. Se puede fijar en Capas → «Calidad gráfica».
+
 ## Opción A: instalarla ya como app web (lo más rápido)
 
 1. Crea un repositorio en GitHub (por ejemplo `rutaviva`) y sube **todos** los archivos de esta carpeta, también la carpeta `.github`.
@@ -35,17 +42,17 @@ Al subir los archivos a la rama `main`, GitHub compila el APK solo:
 
 ### Firma del APK (quien mantiene el repositorio)
 
-El APK de las Releases va firmado con una clave de publicación propia, guardada como secretos de GitHub. Android solo instala una actualización si viene firmada con la misma clave que la versión instalada.
+El APK de las Releases va firmado con una clave de publicación propia, guardada como secreto de GitHub. Android solo instala una actualización si viene firmada con la misma clave que la versión instalada.
 
-1. Genera la clave **una sola vez** y guarda una copia fuera de GitHub (si se pierde, los usuarios tendrán que reinstalar otra vez):
+1. Genera la clave **una sola vez** (contraseña solo con letras y números) y guarda una copia fuera de GitHub: si se pierde, habrá que desinstalar e instalar otra vez.
    ```
-   keytool -genkeypair -v -keystore rutaviva-release.jks -alias rutaviva -keyalg RSA -keysize 4096 -validity 10000
-   base64 -w0 rutaviva-release.jks
+   keytool -genkeypair -keystore rutaviva.p12 -storetype PKCS12 -alias rutaviva -keyalg RSA -keysize 4096 -validity 10000 -dname "CN=RutaViva"
+   echo "rutaviva:CONTRASEÑA:$(base64 -w0 rutaviva.p12)"
    ```
-2. En **Settings → Secrets and variables → Actions** crea los secretos `RV_KEYSTORE_B64` (la salida de `base64`), `RV_KEYSTORE_PASSWORD`, `RV_KEY_ALIAS` y `RV_KEY_PASSWORD`.
+2. En **Settings → Secrets and variables → Actions → New repository secret** crea el secreto `RV_FIRMA` y pega esa línea entera (alias, contraseña y almacén en base64, separados por dos puntos). También valen los cuatro secretos sueltos `RV_KEYSTORE_B64`, `RV_KEYSTORE_PASSWORD`, `RV_KEY_ALIAS` y `RV_KEY_PASSWORD`.
 3. Opcional: la variable `RV_FIRST_SIGNED` con el número de la primera ejecución firmada, para que el aviso de reinstalación de las Releases cite esa versión.
 
-Sin los secretos (por ejemplo, en un fork o en un pull request) la compilación termina en verde con un aviso, deja un APK **de prueba** como artefacto de la ejecución y **no publica ninguna Release**.
+Sin el secreto (por ejemplo, en un fork o en un pull request) la compilación termina en verde con un aviso, deja un APK **de prueba** como artefacto de la ejecución y **no publica ninguna Release**.
 
 **Cambio de firma:** las versiones antiguas se firmaban con una clave de depuración que estaba en el propio repositorio (`firma/`). Esa clave sigue en el historial de git y se considera comprometida: cualquiera podía firmar con ella un APK que se instalara como actualización de RutaViva. Por eso se ha retirado. Si tienes instalada una versión de antes del cambio, desinstálala una vez (se borran tus sitios guardados y avisos) e instala la nueva; a partir de ahí las actualizaciones se instalan encima.
 

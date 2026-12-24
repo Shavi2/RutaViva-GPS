@@ -192,19 +192,29 @@ test('satélite con ruta dibujada: la ruta y el marcador siguen visibles tras ca
   await app.shot('04-satelite-con-ruta'); await app.close();
 });
 
-test('modo oscuro: automático sigue prefers-color-scheme (estilo dark + interfaz oscura); manual "Oscuro" lo fuerza', async () => {
-  const app = await open({ scheme: 'dark' }); const bg = await app.page.evaluate(() => getComputedStyle(document.body).backgroundColor);
-  assert.equal(bg, 'rgb(23, 27, 33)'); await app.shot('04-oscuro-auto');
-  const styleReq = await app.page.evaluate(() => performance.getEntriesByType('resource').map(r => r.name).filter(n => /styles\//.test(n)));
-  assert.ok(styleReq.some(u => /styles\/dark/.test(u)), 'estilo dark pedido: ' + styleReq);
+/* hora fija: el modo automático también mira si ya se ha puesto el sol donde estás */
+const RELOJ = h => `{const D=Date,d=${Date.parse('2026-06-10T00:00:00Z')}+${h}*36e5-D.now();window.Date=class extends D{constructor(...a){a.length?super(...a):super(D.now()+d);}static now(){return D.now()+d;}};}`;
+const aspecto = app => app.page.evaluate(() => ({ mapa: window.__map.m.getStyle().name, tema: document.documentElement.dataset.tema, fondo: getComputedStyle(document.body).backgroundColor }));
+test('modo oscuro: automático sigue el tema del teléfono (mapa de noche + interfaz oscura); manual "Noche" y "Día" lo fuerzan', async () => {
+  const app = await open({ scheme: 'dark', init: RELOJ(12) }); await app.page.waitForTimeout(400);
+  assert.deepEqual(await aspecto(app), { mapa: 'RutaViva noche', tema: 'oscuro', fondo: 'rgb(19, 28, 46)' }); await app.shot('04-oscuro-auto');
   await app.page.emulateMedia({ colorScheme: 'light' }); await app.page.waitForTimeout(800);
-  assert.ok((await app.page.evaluate(() => performance.getEntriesByType('resource').map(r => r.name).filter(n => /styles\/liberty/.test(n)))).length, 'al cambiar a claro pide el estilo liberty');
+  assert.deepEqual(await aspecto(app), { mapa: 'RutaViva día', tema: 'claro', fondo: 'rgb(255, 255, 255)' });
   await app.page.click('#layB'); await app.page.click('[data-s=oscuro]'); await app.page.waitForTimeout(800);
-  assert.equal((await app.ls('settings')).style, 'oscuro'); await app.close();
+  assert.equal((await app.ls('settings')).style, 'oscuro'); assert.equal((await aspecto(app)).mapa, 'RutaViva noche');
+  await app.page.emulateMedia({ colorScheme: 'dark' }); await app.page.click('#layB'); await app.page.click('[data-s=normal]'); await app.page.waitForTimeout(800);
+  assert.deepEqual(await aspecto(app), { mapa: 'RutaViva día', tema: 'claro', fondo: 'rgb(255, 255, 255)' }, '"Día" gana al tema oscuro del teléfono');
+  assert.deepEqual(app.realErrors(), []); await app.close();
+});
+test('modo oscuro automático: con el teléfono en claro, de noche el mapa se oscurece solo', async () => {
+  const app = await open({ scheme: 'light', init: RELOJ(23) }); await app.page.waitForTimeout(600);
+  assert.equal((await aspecto(app)).mapa, 'RutaViva noche'); assert.equal((await aspecto(app)).tema, 'oscuro'); await app.close();
+  const dia = await open({ scheme: 'light', init: RELOJ(12) }); await dia.page.waitForTimeout(600);
+  assert.equal((await aspecto(dia)).mapa, 'RutaViva día'); await dia.close();
 });
 
 test('3D: el botón alterna activado/desactivado, inclina el mapa y persiste', async () => {
-  const app = await open({ realTiles: true }); await app.page.waitForTimeout(800);
+  const app = await open({ ciudad: true }); await app.page.waitForTimeout(800);
   assert.ok(await app.page.locator('#d3B.on').count(), '3D activo por defecto');
   await app.page.click('#d3B'); assert.match(await app.text('#toast'), /Mapa en 2D/); await app.page.waitForTimeout(900);
   assert.equal(Math.round(await app.page.evaluate(() => window.__map.m.getPitch())), 0); assert.equal((await app.ls('settings')).d3, false);

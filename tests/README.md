@@ -34,6 +34,7 @@ Variables de entorno:
 - `05-resiliencia` GPS denegado, red caída, Overpass/teselas caídos, sin conexión + service worker.
 - `06-extra` pantalla activa, XSS, gramática de la voz, horizontal pequeño, táctil, datos corruptos, comprobaciones en vivo.
 - `07-capturas` capturas con mapa real.
+- `10-graficos` ciudad en 3D, garaje, calidad, orden de las capas y ayudas en ruta, con una ciudad inventada (`openApp({ ciudad: true })`, datos en `unit/mvt.js`).
 
 ## Notas
 

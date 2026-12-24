@@ -55,16 +55,16 @@ test('accesibilidad básica: todos los botones tienen nombre accesible', async (
   assert.deepEqual(noName, [], 'botones sin nombre'); await app.close();
 });
 
-// ---- demos con mapa real (OpenFreeMap): comprueban edificios 3D y el aviso RVIDLE que espera tools/captura.mjs ----
+// ---- demos: comprueban la ciudad en 3D (teselas simuladas) y el aviso RVIDLE que espera tools/captura.mjs ----
 for (const [name, w, h, hash] of [['vertical', 412, 860, '#demo3d'], ['horizontal', 860, 412, '#demoland'], ['plano', 412, 860, '#demo2d']]) {
   test(`demo ${hash} (${name}): emite RVIDLE, sin errores de JS, ${hash === '#demo2d' ? 'sin' : 'con'} 3D`, { timeout: 90000 }, async () => {
-    const app = await lib.openApp(browser, srv.url, { viewport: { width: w, height: h }, hash, realTiles: true, noWait: true });
+    const app = await lib.openApp(browser, srv.url, { viewport: { width: w, height: h }, hash, ciudad: true, noWait: true });
     const idle = await lib.until(() => app.log.other.some(t => /RVIDLE/.test(t)), 60000, 300);
     assert.ok(idle, 'no apareció RVIDLE en 60 s');
     await app.page.waitForTimeout(2500);
-    const st = await app.page.evaluate(() => { const m = window.__map.m; const ext = m.getStyle().layers.filter(l => l.type === 'fill-extrusion'); return { pitch: Math.round(m.getPitch()), ext: ext.map(l => [l.id, m.getLayoutProperty(l.id, 'visibility') || 'visible']), zoom: +m.getZoom().toFixed(1) }; });
-    if (hash === '#demo2d') { assert.equal(st.pitch, 0); assert.ok(st.ext.every(e => e[1] === 'none') || !st.ext.length, JSON.stringify(st)); }
-    else { assert.ok(st.pitch >= 50, 'inclinación ' + st.pitch); assert.ok(st.ext.some(e => e[1] === 'visible'), 'sin edificios 3D visibles ' + JSON.stringify(st)); }
+    const st = await app.page.evaluate(async () => { const m = window.__map.m, e = window.__map.escena, listo = await e.listo(20000); return { listo, pitch: Math.round(m.getPitch()), ciudad: !!m.getLayer('rv-ciudad'), liso: !!m.getLayer('rv-3d'), edificios: [...e.ciudad.T.values()].reduce((a, t) => a + (t.nEdif || 0), 0), fallo: e.ciudad.fallo && e.ciudad.fallo.message, zoom: +m.getZoom().toFixed(1) }; });
+    if (hash === '#demo2d') { assert.equal(st.pitch, 0); assert.ok(!st.ciudad && !st.liso && !st.edificios, JSON.stringify(st)); }
+    else { assert.ok(st.pitch >= 50, 'inclinación ' + st.pitch); assert.ok(st.listo && st.ciudad && st.edificios > 100, 'sin edificios 3D ' + JSON.stringify(st)); }
     assert.deepEqual(app.realErrors(), []);
     await app.shot('01-demo-' + name); await app.close();
   });

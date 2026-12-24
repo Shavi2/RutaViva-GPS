@@ -30,12 +30,14 @@ jobs:
           npm ls --depth=0
           # configuración escrita a mano (en vez de `cap init`, que podría generar capacitor.config.ts);
           # appendUserAgent identifica la app ante Nominatim/OSM
-          node -e 'require("fs").writeFileSync("capacitor.config.json", JSON.stringify({ appId: "com.rutaviva.app", appName: "RutaViva", webDir: "www", android: { appendUserAgent: process.argv[1] } }, null, 2))' "RutaViva/1.${{ github.run_number }} (+https://github.com/${{ github.repository }})"
+          node -e 'require("fs").writeFileSync("capacitor.config.json", JSON.stringify({ appId: "com.rutaviva.app", appName: "RutaViva", webDir: "www", android: { appendUserAgent: process.argv[1] } }, null, 2))' "RutaViva/2.${{ github.run_number }} (+https://github.com/${{ github.repository }})"
           if ls capacitor.config.ts capacitor.config.js 2>/dev/null; then echo "::error::Hay otra configuración de Capacitor además de capacitor.config.json"; exit 1; fi
           grep -q appendUserAgent capacitor.config.json
           cat capacitor.config.json
           npx --no-install cap add android
           npx --no-install capacitor-assets generate --android --iconBackgroundColor '#1f6bff' --splashBackgroundColor '#151a21' || echo "Iconos por defecto"
+      - name: Código propio de Android (barras del teléfono y seguro contra cierres)
+        run: cp movil/*.java build/android/app/src/main/java/com/rutaviva/app/
       - name: Permisos de ubicación
         working-directory: build/android
         run: |
@@ -46,30 +48,38 @@ jobs:
       - name: Número de versión (versionCode = número de ejecución)
         run: |
           G=build/android/app/build.gradle
-          sed -i "s/versionCode 1/versionCode ${{ github.run_number }}/; s/versionName \"1.0\"/versionName \"1.${{ github.run_number }}\"/" $G
+          sed -i "s/versionCode 1/versionCode ${{ github.run_number }}/; s/versionName \"1.0\"/versionName \"2.${{ github.run_number }}\"/" $G
           grep -q "versionCode ${{ github.run_number }}" $G
       - name: Firma de publicación
         id: firma
         env:
+          FIRMA: ${{ secrets.RV_FIRMA }}
           KS: ${{ secrets.RV_KEYSTORE_B64 }}
         run: |
           # en un pull_request nunca se firma para publicar (aunque sea del mismo repositorio y tenga los secretos)
-          if [ -n "$KS" ] && [ "${{ github.event_name }}" != "pull_request" ]; then
+          if [ -n "$FIRMA$KS" ] && [ "${{ github.event_name }}" != "pull_request" ]; then
             echo "firmado=true" >> "$GITHUB_OUTPUT"
           else
             echo "firmado=false" >> "$GITHUB_OUTPUT"
-            echo "::warning title=APK sin firmar::Faltan los secretos RV_KEYSTORE_*: se compila un APK de PRUEBA y no se publica Release"
+            echo "::warning title=APK sin firmar::Falta el secreto RV_FIRMA: se compila un APK de PRUEBA y no se publica Release"
           fi
       - name: Compilar APK firmado
         if: steps.firma.outputs.firmado == 'true'
         working-directory: build/android
         env:
+          FIRMA: ${{ secrets.RV_FIRMA }}
           KS: ${{ secrets.RV_KEYSTORE_B64 }}
           RV_KEYSTORE_PASSWORD: ${{ secrets.RV_KEYSTORE_PASSWORD }}
           RV_KEY_ALIAS: ${{ secrets.RV_KEY_ALIAS }}
           RV_KEY_PASSWORD: ${{ secrets.RV_KEY_PASSWORD }}
         run: |
           set +x
+          # RV_FIRMA lo lleva todo en una línea (alias:contraseña:almacén en base64); si no está, valen los cuatro secretos sueltos
+          if [ -n "$FIRMA" ]; then
+            FIRMA=$(printf %s "$FIRMA" | tr -d '[:space:]')
+            IFS=: read -r RV_KEY_ALIAS RV_KEYSTORE_PASSWORD KS <<< "$FIRMA"; RV_KEY_PASSWORD=$RV_KEYSTORE_PASSWORD
+            echo "::add-mask::$RV_KEYSTORE_PASSWORD"; echo "::add-mask::$KS"
+          fi
           echo "$KS" | base64 -d > "$RUNNER_TEMP/rv.jks"
           chmod +x gradlew
           ./gradlew assembleRelease -Pandroid.injected.signing.store.file="$RUNNER_TEMP/rv.jks" \
@@ -113,12 +123,12 @@ jobs:
         if: steps.firma.outputs.firmado == 'true' && github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
         uses: softprops/action-gh-release@3bb12739c298aeb8a4eeaf626c5b8d85266b0e65 # v2.6.2
         with:
-          tag_name: v1.${{ github.run_number }}
-          name: RutaViva GPS v1.${{ github.run_number }}
+          tag_name: v2.${{ github.run_number }}
+          name: RutaViva GPS v2.${{ github.run_number }}
           body: |
             Descarga **RutaViva-GPS.apk**, ábrelo en el móvil y permite instalar apps de origen desconocido.
 
-            **Esta versión usa una firma nueva.** Si tienes instalada una versión anterior a v1.${{ vars.RV_FIRST_SIGNED || github.run_number }}, desinstálala antes (se borrarán tus sitios guardados y avisos) e instala esta. Solo hace falta una vez.
+            **Esta versión usa una firma nueva.** Si tienes instalada una versión anterior a v2.${{ vars.RV_FIRST_SIGNED || '18' }}, desinstálala antes (se borrarán tus sitios guardados y avisos) e instala esta. Solo hace falta una vez: las siguientes se instalan encima.
           files: |
             RutaViva-GPS.apk
             captura-vertical.png

@@ -10,6 +10,14 @@ export const isLand = () => innerWidth > innerHeight && innerHeight <= 560;
 /* móviles con poca memoria: sin desenfoque de cristal (P2-17) */
 if (navigator.deviceMemory && navigator.deviceMemory <= 2) document.body.classList.add('lite');
 
+/* tema de la interfaz: true oscuro, false claro, null el del teléfono (satélite) */
+export function setTheme(oscuro) {
+  const r = document.documentElement; if (oscuro == null) delete r.dataset.tema; else r.dataset.tema = oscuro ? 'oscuro' : 'claro';
+  const c = oscuro === false ? '#e9edf1' : '#0f1a30', m = document.querySelector('meta[name=theme-color]'); if (m) m.content = c; return c; // color de las barras del teléfono
+}
+/* con el vehículo en 3D, el marcador de flecha queda transparente (sigue marcando la posición) */
+export const vehicle3D = on => document.body.classList.toggle('v3d', !!on);
+
 let toastT;
 export function toast(t, ms = 2600) {
   const e = $('#toast'); e.textContent = t; placeToast(e); e.style.opacity = 1;
@@ -253,6 +261,7 @@ const icoWarn = '<svg class="i" viewBox="0 0 24 24"><path d="M12 3 2 20h20L12 3z
 /* vm.parkingText (opcional): "Guardado 18:40" bajo "Aparqué aquí". h.onReport (opcional): el acceso "Avisar" (si no, pulsa #repB) */
 export function renderMenu(vm, h) {
   openSheet(`<div class="brand"><img src="icon-192.png" alt=""><div><h2>RutaViva</h2><p>Tu navegador sin anuncios ni rastreo</p></div></div>
+  ${vm.vehiculo ? `<button class="vCard" id="mVeh">${vm.vehiculo.img ? `<img src="${vm.vehiculo.img}" alt="">` : ''}<span>Tu vehículo<small>${esc(vm.vehiculo.nombre)}</small></span><span class="vGo">Personalizar</span></button>` : ''}
   <div class="sec">Accesos rápidos</div>
   <div class="tiles">
     <button class="tile" id="mPark"><span class="ti">${icoCar}</span><span>Aparqué aquí<small>${esc(vm.parkingText || (vm.hasParking ? 'Guardado' : 'Guardar sitio'))}</small></span></button>
@@ -279,6 +288,7 @@ export function renderMenu(vm, h) {
   sheetC.querySelectorAll('[data-go]').forEach(b => b.onclick = () => h.onGoPlace(+b.dataset.go));
   sheetC.querySelectorAll('[data-rm]').forEach(b => b.onclick = () => h.onRemovePlace(+b.dataset.rm));
   $('#mPark').onclick = h.onPark;
+  if (vm.vehiculo) $('#mVeh').onclick = h.onGaraje;
   if (vm.hasParking) $('#mCar').onclick = h.onCar;
   else $('#mRepT').onclick = () => (h.onReport ? h.onReport() : $('#repB').click());
   $('#mRec').onclick = h.onRec;
@@ -293,13 +303,46 @@ export function renderMenu(vm, h) {
   $('#mRep').onclick = h.onClearReports;
 }
 /* miniaturas de los tipos de mapa (solo decoración) */
-const STY = { auto: ['Automático', 'linear-gradient(135deg,#eef1f4 50%,#232a35 50%)'], normal: ['Callejero', 'linear-gradient(160deg,#f1efe9 30%,#fff 30% 36%,#cde6c4 36% 60%,#fff 60% 64%,#f1efe9 64%)'],
-  oscuro: ['Oscuro', 'linear-gradient(160deg,#1d232b 30%,#3a4352 30% 36%,#243328 36% 60%,#3a4352 60% 64%,#1d232b 64%)'], satelite: ['Satélite', 'radial-gradient(circle at 30% 35%,#5f7a45,transparent 45%),radial-gradient(circle at 75% 70%,#8a7d5a,transparent 40%),#3e5236'] };
+const STY = { auto: ['Automático', 'linear-gradient(135deg,#e9edf1 50%,#101b30 50%)'], normal: ['Día', 'linear-gradient(160deg,#e9edf1 30%,#fff 30% 36%,#c0e0ab 36% 60%,#ffe1a0 60% 65%,#8fcaf0 65%)'],
+  oscuro: ['Noche', 'linear-gradient(160deg,#101b30 30%,#40506f 30% 35%,#14382f 35% 60%,#e0a050 60% 64%,#0b2a4d 64%)'], satelite: ['Satélite', 'radial-gradient(circle at 30% 35%,#5f7a45,transparent 45%),radial-gradient(circle at 75% 70%,#8a7d5a,transparent 40%),#3e5236'] };
+const CALIDAD = [['auto', 'Auto'], ['alta', 'Alta'], ['media', 'Media'], ['baja', 'Baja']];
+const calTxt = (c, n) => c === 'auto' ? `Se adapta a tu dispositivo. Ahora usa la calidad ${n}.` : c === 'alta' ? 'Sombras suaves, árboles y todos los detalles.' : c === 'media' ? 'Sombras y árboles más ligeros.' : 'Sin sombras ni árboles, para que vaya más fluido.';
+/* grupo de botones data-<k> donde solo uno queda marcado */
+function elegir(k, fn) { const l = [...sheetC.querySelectorAll(`[data-${k}]`)]; l.forEach(b => b.onclick = () => { l.forEach(x => { x.classList.toggle('on', x === b); x.setAttribute('aria-pressed', x === b); }); fn(b.dataset[k]); }); }
+/* ---------- garaje ---------- */
+/* vm: { v: vehículo, modelos: [{ id, nombre, img }], colores: [[nombre, '#rrggbb']] }. h: { onLienzo(canvas), onCambio(campo, valor) → miniaturas nuevas o null } */
+export function renderGaraje(vm, h) {
+  const v = vm.v, op = (k, l) => `<div class="seg" role="group" aria-labelledby="g-${k}">${l.map(([x, n]) => `<button data-${k}="${x}" class="${String(v[k]) === x ? 'on' : ''}" aria-pressed="${String(v[k]) === x}">${n}</button>`).join('')}</div>`, sec = (k, n) => `<div class="sec" id="g-${k}">${n}</div>`, propio = !vm.colores.some(c => c[1] === v.color);
+  openSheet(`<h2>Tu vehículo</h2>
+  <div class="gEsc"><canvas id="gL" role="img" aria-label="Tu vehículo en 3D. Arrastra para girarlo"></canvas></div>
+  <div class="gMod" role="group" aria-label="Modelo">${vm.modelos.map(m => `<button data-modelo="${m.id}" class="${v.modelo === m.id ? 'on' : ''}" aria-pressed="${v.modelo === m.id}">${m.img ? `<img src="${m.img}" alt="" data-mini="${m.id}">` : ''}${esc(m.nombre)}</button>`).join('')}</div>
+  ${sec('color', 'Color')}<div class="gCol" role="group" aria-labelledby="g-color">${vm.colores.map(([n, c]) => `<button data-color="${c}" class="${v.color === c ? 'on' : ''}" aria-pressed="${v.color === c}" aria-label="${esc(n)}" style="background:${c}"></button>`).join('')}<label class="gOtro ${propio ? 'on' : ''}" style="${propio ? 'background:' + v.color : ''}"><span class="vh">Otro color</span><input type="color" id="gOtro" value="${v.color}"></label></div>
+  ${sec('acabado', 'Acabado')}${op('acabado', [['brillo', 'Brillante'], ['metal', 'Metalizado'], ['mate', 'Mate']])}
+  <div id="gCoche">${sec('techo', 'Techo')}${op('techo', [['', 'Igual'], ['#14171c', 'Negro'], ['#f2f4f6', 'Blanco']])}
+  ${sec('llanta', 'Llantas')}${op('llanta', [['radios', 'Radios'], ['multi', 'Oscuras'], ['aero', 'Aero']])}
+  <div class="sec">Extras</div><div class="card">${[['franjas', 'Franjas deportivas'], ['aleron', 'Alerón'], ['baca', 'Baca'], ['techoSolar', 'Techo de cristal']].map(([k, n]) => `<label class="chk">${n}<input type="checkbox" data-ex="${k}" ${v[k] ? 'checked' : ''}></label>`).join('')}</div></div>
+  <div id="gMat"><div class="sec"><label for="gPl">Matrícula</label></div><input id="gPl" class="gPl" maxlength="9" autocomplete="off" autocapitalize="characters" spellcheck="false" enterkeyhint="done" value="${esc(v.matricula)}"></div>
+  ${sec('tam', 'Tamaño en el mapa')}${op('tam', [['0.8', 'Pequeño'], ['1', 'Normal'], ['1.3', 'Grande']])}`);
+  const aplica = m => { $('#gCoche').hidden = m === 'moto' || m === 'flecha'; $('#gMat').hidden = m === 'flecha'; };
+  const cambia = (k, x) => { const m = h.onCambio(k, x); if (m) sheetC.querySelectorAll('[data-mini]').forEach(i => { if (m[i.dataset.mini]) i.src = m[i.dataset.mini]; }); };
+  aplica(v.modelo); h.onLienzo($('#gL'));
+  elegir('modelo', x => { aplica(x); cambia('modelo', x); }); for (const k of ['acabado', 'techo', 'llanta']) elegir(k, x => cambia(k, x)); elegir('tam', x => cambia('tam', +x));
+  const otro = $('#gOtro'), caja = otro.parentNode; elegir('color', x => { caja.classList.remove('on'); caja.style.background = ''; cambia('color', x); });
+  otro.oninput = () => { sheetC.querySelectorAll('[data-color]').forEach(b => { b.classList.remove('on'); b.setAttribute('aria-pressed', 'false'); }); caja.classList.add('on'); caja.style.background = otro.value; cambia('color', otro.value); };
+  sheetC.querySelectorAll('[data-ex]').forEach(c => c.onchange = () => cambia(c.dataset.ex, c.checked));
+  const pl = $('#gPl'); pl.oninput = () => cambia('matricula', pl.value); pl.onkeydown = e => { if (e.key === 'Enter') pl.blur(); };
+  const act = sheetC.querySelector('.gMod .on'); if (act && act.scrollIntoView) act.scrollIntoView({ block: 'nearest', inline: 'center' });
+}
 export function renderLayers(vm, h) {
   openSheet(`<h2>Tipo de mapa</h2><div class="styles">${Object.entries(STY).map(([k, [n, bg]]) => `<button class="sty ${vm.style === k ? 'on' : ''}" data-s="${k}" aria-pressed="${vm.style === k}"><i aria-hidden="true" style="background:${bg}"></i>${n}</button>`).join('')}</div>
-  <div class="card" style="margin-top:18px"><label class="chk">Edificios en 3D<input type="checkbox" id="s3d" ${vm.d3 ? 'checked' : ''}></label></div>`);
+  <p class="sub" style="margin:10px 2px 0">Automático se oscurece al hacerse de noche o si tu teléfono está en modo oscuro.</p>
+  <div class="card" style="margin-top:14px"><label class="chk">Edificios en 3D<input type="checkbox" id="s3d" ${vm.d3 ? 'checked' : ''}></label></div>
+  <div class="sec" id="calT">Calidad gráfica</div>
+  <div class="seg" role="group" aria-labelledby="calT">${CALIDAD.map(([k, n]) => `<button data-cal="${k}" class="${vm.calidad === k ? 'on' : ''}" aria-pressed="${vm.calidad === k}">${n}</button>`).join('')}</div>
+  <p class="sub" id="calP" style="margin:-4px 2px 0">${vm.sencillos ? 'Ahora hay gráficos sencillos, porque la app se cerró al arrancar los 3D. Toca una calidad para volver a probarlos.' : calTxt(vm.calidad, vm.nivel)}</p>`);
   sheetC.querySelectorAll('[data-s]').forEach(b => b.onclick = () => { sheetC.querySelectorAll('[data-s]').forEach(x => { x.classList.toggle('on', x === b); x.setAttribute('aria-pressed', x === b); }); h.onStyle(b.dataset.s); });
   $('#s3d').onchange = e => h.on3D(e.target.checked);
+  elegir('cal', v => { $('#calP').textContent = calTxt(v, h.onCalidad(v)); });
 }
 export function renderReportGrid(h) {
   openSheet(`<h2>¿Qué hay en la carretera?</h2><p class="sub">Se marca en tu posición actual y te avisará al acercarte.</p>
@@ -312,19 +355,31 @@ export function showNav(on) {
   $('#top').classList.toggle('hide', on); $('#navTop').classList.toggle('hide', !on); $('#navBot').classList.toggle('hide', !on);
   navState = !!on; document.body.classList.toggle('navOn', navState);   // único sitio que cambia navState
 }
-function setIcon(type, modifier) {
-  const el = $('#nIcon');
-  if (type === 'arrive') { el.innerHTML = '<path d="M6 3v18M6 4h11l-2 4 2 4H6"/>'; el.style.transform = ''; el.style.fill = 'none'; el.style.stroke = '#fff'; el.style.strokeWidth = 2.2; return; }
-  el.style.fill = '#fff'; el.style.stroke = 'none';
-  if (type === 'roundabout' || type === 'rotary') { el.innerHTML = '<circle cx="12" cy="13" r="5" fill="none" stroke="#fff" stroke-width="2.5"/><path d="M12 2 8 7h3v3h2V7h3z"/><path d="M12 18v4" stroke="#fff" stroke-width="2.5"/>'; el.style.transform = ''; return; }
-  el.innerHTML = '<path d="M12 2 5 11h4v11h6V11h4z"/>';
-  el.style.transform = `rotate(${ANG[modifier] ?? 0}deg)`;
+/* dibujo de cada maniobra (trazo, rejilla de 24). Las de la izquierda son las de la derecha en espejo */
+const MANIOBRA = {
+  recto: '<path d="M12 21.5V4.5M6 10.5l6-6 6 6"/>', giro: '<path d="M6.5 21.5V14A4.5 4.5 0 0 1 11 9.5h8.5M14.5 4.5l5 5-5 5"/>', leve: '<path d="M8.5 21.5v-7c0-1.4.5-2.7 1.5-3.7L17 4M10.3 3.7h7v7"/>',
+  cerrado: '<path d="M6 21.5V9a3.6 3.6 0 0 1 6.2-2.5l6.3 6.7M18.8 6.2v7.3h-7.3"/>', vuelta: '<path d="M18 21.5V10a5.5 5.5 0 0 0-11 0v8.5M3 14.7l4 4 4-4"/>',
+  bifurca: '<path opacity=".4" d="M9 17V4.5"/><path d="M9 21.5v-4.5c0-6 8-5 8-12M12.5 9 17 4.5 21.5 9"/>', une: '<path opacity=".4" d="M18 21.5V17c0-3.5-3.5-4-5-6.5"/><path d="M6.5 21.5V17c0-5 5.5-5 5.5-10.5V4M7 8.7l5-5 5 5"/>',
+  llega: '<path d="M12 21.5S5.5 15.7 5.5 10.3a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11.2-6.5 11.2z"/><path d="m9.2 10.4 2.1 2.1 3.6-3.9"/>'
+};
+function maniobra(type, modifier, exit) {
+  const md = modifier || 'straight', izq = /left/.test(md), giro = d => izq ? `<g transform="matrix(-1 0 0 1 24 0)">${MANIOBRA[d]}</g>` : MANIOBRA[d];
+  if (type === 'arrive') return MANIOBRA.llega;
+  if (type === 'roundabout' || type === 'rotary') { // anillo con el tramo que se recorre y la salida
+    const a = (ANG[md] ?? 0) * Math.PI / 180, p = r => `${(12 + r * Math.sin(a)).toFixed(2)} ${(12.5 - r * Math.cos(a)).toFixed(2)}`, q = (r, d) => `${(12 + r * Math.sin(a) + d * Math.cos(a)).toFixed(2)} ${(12.5 - r * Math.cos(a) + d * Math.sin(a)).toFixed(2)}`;
+    return `<circle opacity=".4" cx="12" cy="12.5" r="4.6"/><path d="M12 22.5v-5.4A4.6 4.6 0 ${180 - (ANG[md] ?? 0) > 180 ? 1 : 0} 0 ${p(4.6)}L${p(10.4)}M${q(7.4, -3)}L${p(10.4)}L${q(7.4, 3)}"/>${exit ? `<text x="12" y="15" text-anchor="middle" font-size="6.5" font-weight="800" fill="currentColor" stroke="none">${+exit}</text>` : ''}`;
+  }
+  if (/uturn/.test(md)) return MANIOBRA.vuelta;
+  if (/fork|ramp/.test(type)) return /straight/.test(md) ? MANIOBRA.recto : giro('bifurca');
+  if (type === 'merge') return giro('une');
+  return /sharp/.test(md) ? giro('cerrado') : /slight/.test(md) ? giro('leve') : /left|right/.test(md) ? giro('giro') : MANIOBRA.recto;
 }
+function setIcon(i) { const h = maniobra(i.type, i.modifier, i.exit), el = $('#nIcon'); if (el.dataset.h !== h) { el.dataset.h = h; el.innerHTML = h; } }
 /* vm.sign: null oculta la pastilla; undefined la deja como está */
 export function renderNav(vm) {
-  setIcon(vm.icon.type, vm.icon.modifier); $('#nDist').textContent = vm.distText; setNavText(vm.text);
+  setIcon(vm.icon); $('#nDist').textContent = vm.distText; setNavText(vm.text);
   const nn = $('#nNext');
-  if (vm.next) { nn.classList.remove('hide'); nn.innerHTML = `<svg class="i" viewBox="0 0 24 24" style="transform:rotate(${ANG[vm.next.modifier] ?? 0}deg)"><path d="M12 4v16M6 10l6-6 6 6"/></svg>Después: ${esc(vm.next.text)}`; }
+  if (vm.next) { nn.classList.remove('hide'); nn.innerHTML = `<svg class="i" viewBox="0 0 24 24" aria-hidden="true">${maniobra(vm.next.type, vm.next.modifier)}</svg><span class="tx">Después: ${esc(vm.next.text)}</span>`; }
   else nn.classList.add('hide');
   $('#nProg').style.width = Math.min(100, vm.progress * 100).toFixed(1) + '%';
   if (vm.sign !== undefined) {

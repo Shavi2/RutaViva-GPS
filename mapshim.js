@@ -12,10 +12,11 @@
       super(); this.lines = new Map(); this.areas = new Map(); this.ready = false;
       const m = this.m = new maplibregl.Map({
         container: id, style: o.style, center: [o.center[1], o.center[0]], zoom: o.zoom,
-        attributionControl: { compact: true }, maxPitch: 70, dragRotate: true, touchPitch: true
+        attributionControl: { compact: true }, maxPitch: 75, dragRotate: true, touchPitch: true, antialias: !!o.antialias, pixelRatio: o.pixelRatio
       });
       const ll = e => ({ latlng: { lat: e.lngLat.lat, lng: e.lngLat.lng } });
-      m.on('style.load', () => { this.ready = true; this.areas.forEach(l => l._add()); this.lines.forEach(l => l._add()); this.fire('styleload'); });
+      /* 'estilo' va antes de volver a poner las rutas: la escena 3D coloca su capa y las rutas quedan debajo de los edificios */
+      m.on('style.load', () => { this.ready = true; this.fire('estilo'); this.areas.forEach(l => l._add()); this.lines.forEach(l => l._add()); this.fire('styleload'); });
       m.on('moveend', () => this.fire('moveend'));
       ['dragstart', 'rotatestart', 'pitchstart', 'zoomstart'].forEach(t => m.on(t, e => { if (e.originalEvent) this.fire('dragstart'); })); // gestos del usuario (también pellizcar) pausan el seguimiento
       m.on('click', e => this.fire('click', ll(e)));
@@ -68,19 +69,34 @@
     }
     remove() { if (this.mk) this.mk.remove(); this.mk = null; }
   }
+  /* línea. o: { color, weight, opacity, dashArray } y, para las rutas: { ruta: true (el ancho crece con el zoom), fantasma (opacidad con la que
+     se ve a través de los edificios), flechas, resplandor (color), hecho (color de lo ya recorrido) }. Los colores pueden ser funciones: se
+     leen al dibujar, así cambian con el modo noche. Capas: id, id+'g' resplandor, id+'f' fantasma, id+'a' flechas. */
+  const val = c => typeof c === 'function' ? c() : c;
   class Pl extends Ev {
-    constructor(lls, o) { super(); this.c = lls.map(LL); this.o = o || {}; this.id = 'rvl' + (++uid); }
+    constructor(lls, o) { super(); this.c = lls.map(LL); this.o = o || {}; this.id = 'rvl' + (++uid); this.p = 0; }
     addTo(t) { this.map = target(this, t); this.map.lines.set(this.id, this); if (this.map.ready) this._add(); return this; }
     _geo() { return { type: 'Feature', properties: {}, geometry: { type: 'LineString', coordinates: this.c.map(p => [p.lng, p.lat]) } }; }
     _add() {
       const m = this.map.m, o = this.o; if (m.getSource(this.id)) return;
       try {
-        m.addSource(this.id, { type: 'geojson', data: this._geo() });
-        const w = o.weight || 4, paint = { 'line-color': o.color || '#2563ff', 'line-width': w, 'line-opacity': o.opacity ?? 1 };
+        m.addSource(this.id, { type: 'geojson', data: this._geo(), lineMetrics: !!o.hecho });
+        const w = o.weight || 4, ancho = k => o.ruta ? ['interpolate', ['exponential', 1.6], ['zoom'], 9, w * k * .55, 14, w * k * .8, 16.5, w * k * 1.2, 18, w * k * 2.2, 20, w * k * 5] : w * k, color = val(o.color) || '#2563ff', layout = { 'line-join': 'round', 'line-cap': o.dashArray ? 'butt' : 'round' };
+        const paint = { 'line-color': color, 'line-width': ancho(1), 'line-opacity': o.opacity ?? 1 }, suelo = this.map.bajoCiudad ? this.map.bajoCiudad() : undefined, alto = this.map.bajoTextos ? this.map.bajoTextos() : undefined;
         if (o.dashArray) paint['line-dasharray'] = o.dashArray.split(' ').map(n => +n / w);
-        m.addLayer({ id: this.id, type: 'line', source: this.id, layout: { 'line-join': 'round', 'line-cap': o.dashArray ? 'butt' : 'round' }, paint });
+        if (val(o.resplandor)) m.addLayer({ id: this.id + 'g', type: 'line', source: this.id, layout, paint: { 'line-color': val(o.resplandor), 'line-width': ancho(3), 'line-blur': ancho(2), 'line-opacity': .5 } }, suelo);
+        m.addLayer({ id: this.id, type: 'line', source: this.id, layout, paint }, suelo);
+        if (o.fantasma) m.addLayer({ id: this.id + 'f', type: 'line', source: this.id, layout, paint: { 'line-color': color, 'line-width': ancho(.8), 'line-opacity': o.fantasma } }, alto);
+        if (o.flechas) m.addLayer({ id: this.id + 'a', type: 'symbol', source: this.id, minzoom: 13.5, layout: { 'symbol-placement': 'line', 'symbol-spacing': 62, 'icon-image': 'rv-punta', 'icon-size': ['interpolate', ['linear'], ['zoom'], 13.5, .45, 16.5, .8, 18, 1.5], 'icon-rotation-alignment': 'map', 'icon-pitch-alignment': 'map', 'icon-allow-overlap': true, 'icon-ignore-placement': true, 'icon-padding': 0 }, paint: { 'icon-opacity': .9 } }, suelo);
+        this.avance(this.p);
         if (this._h.click && !this._clk) { this._clk = e => { e.preventDefault && e.preventDefault(); this.fire('click'); }; m.on('click', this.id, this._clk); }
       } catch (e) { console.error(e); }
+    }
+    /* apaga el tramo ya recorrido: p de 0 a 1 */
+    avance(p) {
+      this.p = p; const o = this.o, m = this.map && this.map.m; if (!o.hecho || !m || !m.getLayer(this.id)) return;
+      const g = c => p > .0005 && p < .9995 ? ['step', ['line-progress'], c, p, val(o.color)] : ['step', ['line-progress'], val(o.color), 1, val(o.color)];
+      m.setPaintProperty(this.id, 'line-gradient', g(val(o.hecho))); if (m.getLayer(this.id + 'f')) m.setPaintProperty(this.id + 'f', 'line-gradient', g('rgba(0,0,0,0)'));
     }
     _upd() { const s = this.map && this.map.m.getSource(this.id); if (s) s.setData(this._geo()); }
     setLatLngs(l) { this.c = l.map(LL); this._upd(); return this; }
@@ -92,7 +108,7 @@
     }
     remove() {
       const m = this.map && this.map.m; if (!m) return;
-      try { if (this._clk) { m.off('click', this.id, this._clk); this._clk = null; } if (m.getLayer(this.id)) m.removeLayer(this.id); if (m.getSource(this.id)) m.removeSource(this.id); } catch {}
+      try { if (this._clk) { m.off('click', this.id, this._clk); this._clk = null; } for (const k of ['a', 'f', '', 'g']) if (m.getLayer(this.id + k)) m.removeLayer(this.id + k); if (m.getSource(this.id)) m.removeSource(this.id); } catch {}
       this.map.lines.delete(this.id);
     }
   }
@@ -110,7 +126,7 @@
       try {
         m.addSource(this.id, { type: 'geojson', data: this._geo() });
         // debajo de las rutas y de las señales de la app, aunque se añada después
-        const before = [...this.map.lines.keys(), 'rv-signs'].find(id => m.getLayer(id));
+        const before = [...this.map.lines.keys(), 'rv-signs'].flatMap(id => [id + 'g', id]).find(id => m.getLayer(id)) || (this.map.bajoCiudad && this.map.bajoCiudad());
         m.addLayer({ id: this.id, type: 'fill', source: this.id, paint: { 'fill-color': o.color || '#2563ff', 'fill-opacity': o.fillOpacity ?? .2 } }, before);
         m.addLayer({ id: this.id + 'b', type: 'line', source: this.id, paint: { 'line-color': o.color || '#2563ff', 'line-width': o.weight ?? 1 } }, before);
       } catch (e) { console.error(e); }
