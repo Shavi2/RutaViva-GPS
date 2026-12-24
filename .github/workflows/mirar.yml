@@ -1,0 +1,19 @@
+name: Mirar el proyecto Android (temporal)
+on: { push: { branches: [comprobar-firma] } }
+jobs:
+  mirar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    permissions: { contents: write }
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with: { node-version: 22 }
+      - run: |
+          mkdir -p build/www && cp index.html build/www/ && cd build && cp ../movil/package*.json . && npm ci >/dev/null 2>&1
+          echo '{"appId":"com.rutaviva.app","appName":"RutaViva","webDir":"www"}' > capacitor.config.json && npx --no-install cap add android >/dev/null
+          mkdir -p /tmp/m/capacitor; A=android/app/src/main
+          cp $A/java/com/rutaviva/app/MainActivity.java $A/res/values/styles.xml $A/AndroidManifest.xml $A/res/layout/activity_main.xml android/variables.gradle android/app/build.gradle /tmp/m/capacitor/
+          find node_modules/@capacitor/android -name 'SystemBars.java' -exec cp {} /tmp/m/capacitor/ \; ; find node_modules/@capacitor/android -name 'CapacitorWebView.java' -exec cp {} /tmp/m/capacitor/ \; ; find node_modules/@capacitor/android -name 'BridgeActivity.java' -exec cp {} /tmp/m/capacitor/ \;
+          find node_modules/@capacitor/android -name 'capacitor_bridge_layout_main.xml' -exec cp {} /tmp/m/capacitor/ \; ; ls $A/res > /tmp/m/capacitor/res.txt
+          for k in 1 2 3 4; do rm -rf /tmp/e; git clone -q --depth 1 -b prueba-apk "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" /tmp/e; cp -r /tmp/m/capacitor /tmp/e/; cd /tmp/e; git add -A; git -c user.name=ci -c user.email=ci@localhost commit -qm "proyecto android"; git push -q && break; cd -; sleep 3; done
