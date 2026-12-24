@@ -36,7 +36,7 @@ jobs:
           cat capacitor.config.json
           npx --no-install cap add android
           npx --no-install capacitor-assets generate --android --iconBackgroundColor '#1f6bff' --splashBackgroundColor '#151a21' || echo "Iconos por defecto"
-      - name: Código propio de Android (color de las barras del teléfono)
+      - name: Código propio de Android (barras del teléfono y seguro contra cierres)
         run: cp movil/*.java build/android/app/src/main/java/com/rutaviva/app/
       - name: Permisos de ubicación
         working-directory: build/android
