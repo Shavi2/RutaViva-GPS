@@ -1,0 +1,400 @@
+12-24 15:15:45.083 I/PackageWatchdog(  542): Syncing state, reason: updated observers
+12-24 15:15:45.083 I/PackageWatchdog(  542): Not pruning observers, elapsed time: 0ms
+12-24 15:15:45.083 I/PackageWatchdog(  542): Saving observer state to file
+12-24 15:15:45.085 I/PackageWatchdog(  542): Syncing health check requests for packages: {}
+12-24 15:15:45.093 I/ExplicitHealthCheckController(  542): Explicit health check service is connected ComponentInfo{com.google.android.ext.services/android.ext.services.watchdog.ExplicitHealthCheckServiceImpl}
+12-24 15:15:45.093 I/PackageWatchdog(  542): Syncing health check requests for packages: {}
+12-24 15:15:45.095 I/PackageWatchdog(  542): Syncing state, reason: observing new packages
+12-24 15:15:45.095 D/PackageWatchdog(  542): rescue-party-observer added the following packages to monitor [android]
+12-24 15:15:45.095 I/PackageWatchdog(  542): Syncing state, reason: updated observers
+12-24 15:15:45.095 I/PackageWatchdog(  542): Not pruning observers, elapsed time: 0ms
+12-24 15:15:45.095 I/PackageWatchdog(  542): Saving observer state to file
+12-24 15:15:45.104 I/PackageWatchdog(  542): Syncing health check requests for packages: {}
+12-24 15:15:45.105 D/PackageWatchdog(  542): Received supported packages [PackageConfig{com.google.android.networkstack, 86400000}]
+12-24 15:15:45.111 D/PackageWatchdog(  542): Received supported packages [PackageConfig{com.google.android.networkstack, 86400000}]
+12-24 15:15:45.114 I/PackageWatchdog(  542): Syncing state, reason: observing new packages
+12-24 15:15:45.114 D/PackageWatchdog(  542): rescue-party-observer added the following packages to monitor [android]
+12-24 15:15:45.115 I/PackageWatchdog(  542): Syncing state, reason: updated observers
+12-24 15:15:45.125 I/NamespaceManager( 5602): Package com.google.android.crashrecovery name not found! Using module version.
+12-24 15:15:45.128 I/PackageWatchdog(  542): Syncing state, reason: observing new packages
+12-24 15:15:45.128 I/PackageWatchdog(  542): Not pruning observers, elapsed time: 0ms
+12-24 15:15:45.128 D/PackageWatchdog(  542): rescue-party-observer added the following packages to monitor [android]
+12-24 15:15:45.128 I/PackageWatchdog(  542): Syncing state, reason: updated observers
+12-24 15:15:45.128 I/PackageWatchdog(  542): Not pruning observers, elapsed time: 0ms
+12-24 15:15:45.128 I/PackageWatchdog(  542): Saving observer state to file
+12-24 15:15:45.129 I/ExplicitHealthCheckController(  542): Explicit health check service is connected ComponentInfo{com.google.android.ext.services/android.ext.services.watchdog.ExplicitHealthCheckServiceImpl}
+12-24 15:15:45.137 I/PackageWatchdog(  542): Syncing health check requests for packages: {}
+12-24 15:15:45.138 D/PackageWatchdog(  542): Received supported packages [PackageConfig{com.google.android.networkstack, 86400000}]
+12-24 15:15:45.158 I/PackageWatchdog(  542): Syncing state, reason: observing new packages
+12-24 15:15:45.158 D/PackageWatchdog(  542): rescue-party-observer added the following packages to monitor [android]
+12-24 15:15:45.158 I/PackageWatchdog(  542): Syncing state, reason: updated observers
+12-24 15:15:45.158 I/PackageWatchdog(  542): Not pruning observers, elapsed time: 0ms
+12-24 15:15:45.158 I/PackageWatchdog(  542): Saving observer state to file
+12-24 15:15:45.167 I/PackageWatchdog(  542): Syncing state, reason: observing new packages
+12-24 15:15:45.167 D/PackageWatchdog(  542): rescue-party-observer added the following packages to monitor [android]
+12-24 15:15:45.167 I/PackageWatchdog(  542): Syncing state, reason: updated observers
+12-24 15:15:45.167 I/PackageWatchdog(  542): Not pruning observers, elapsed time: 0ms
+12-24 15:15:45.167 I/PackageWatchdog(  542): Saving observer state to file
+12-24 15:15:45.172 I/PackageWatchdog(  542): Syncing health check requests for packages: {}
+12-24 15:15:45.174 I/PackageWatchdog(  542): Syncing health check requests for packages: {}
+12-24 15:15:45.176 I/PackageWatchdog(  542): Syncing state, reason: observing new packages
+12-24 15:15:45.176 D/PackageWatchdog(  542): rescue-party-observer added the following packages to monitor [android]
+12-24 15:15:45.176 I/PackageWatchdog(  542): Syncing state, reason: updated observers
+12-24 15:15:45.176 I/PackageWatchdog(  542): Not pruning observers, elapsed time: 0ms
+12-24 15:15:45.176 I/PackageWatchdog(  542): Saving observer state to file
+12-24 15:15:45.176 I/ExplicitHealthCheckController(  542): Explicit health check service is connected ComponentInfo{com.google.android.ext.services/android.ext.services.watchdog.ExplicitHealthCheckServiceImpl}
+12-24 15:15:45.182 I/PackageWatchdog(  542): Syncing health check requests for packages: {}
+12-24 15:15:45.182 I/PackageWatchdog(  542): Syncing state, reason: observing new packages
+12-24 15:15:45.182 I/PackageWatchdog(  542): Syncing health check requests for packages: {}
+12-24 15:15:45.182 D/PackageWatchdog(  542): Received supported packages [PackageConfig{com.google.android.networkstack, 86400000}]
+12-24 15:15:45.182 D/PackageWatchdog(  542): rescue-party-observer added the following packages to monitor [android]
+12-24 15:15:45.182 I/PackageWatchdog(  542): Syncing state, reason: updated observers
+12-24 15:15:45.182 I/PackageWatchdog(  542): Not pruning observers, elapsed time: 0ms
+12-24 15:15:45.182 I/PackageWatchdog(  542): Syncing health check requests for packages: {}
+12-24 15:15:45.182 I/PackageWatchdog(  542): Saving observer state to file
+12-24 15:15:45.193 D/PackageWatchdog(  542): Received supported packages [PackageConfig{com.google.android.networkstack, 86400000}]
+12-24 15:15:45.193 D/PackageWatchdog(  542): Received supported packages [PackageConfig{com.google.android.networkstack, 86400000}]
+12-24 15:15:45.200 I/ExplicitHealthCheckController(  542): Explicit health check service is connected ComponentInfo{com.google.android.ext.services/android.ext.services.watchdog.ExplicitHealthCheckServiceImpl}
+12-24 15:15:45.200 I/PackageWatchdog(  542): Syncing health check requests for packages: {}
+12-24 15:15:45.202 I/PackageWatchdog(  542): Syncing state, reason: observing new packages
+12-24 15:15:45.202 D/PackageWatchdog(  542): rescue-party-observer added the following packages to monitor [android, com.google.android.networkstack]
+12-24 15:15:45.202 I/PackageWatchdog(  542): Syncing state, reason: updated observers
+12-24 15:15:45.202 I/PackageWatchdog(  542): Not pruning observers, elapsed time: 0ms
+12-24 15:15:45.202 I/PackageWatchdog(  542): Saving observer state to file
+12-24 15:15:45.206 I/PackageWatchdog(  542): Syncing health check requests for packages: {}
+12-24 15:15:45.206 D/PackageWatchdog(  542): Received supported packages [PackageConfig{com.google.android.networkstack, 86400000}]
+12-24 15:15:45.206 D/PackageWatchdog(  542): Received supported packages [PackageConfig{com.google.android.networkstack, 86400000}]
+12-24 15:15:45.229 I/PackageWatchdog(  542): Syncing state, reason: observing new packages
+12-24 15:15:45.230 D/PackageWatchdog(  542): rescue-party-observer added the following packages to monitor [com.google.android.permissioncontroller]
+12-24 15:15:45.230 I/PackageWatchdog(  542): Syncing state, reason: updated observers
+12-24 15:15:45.230 I/PackageWatchdog(  542): Not pruning observers, elapsed time: 0ms
+12-24 15:15:45.230 I/PackageWatchdog(  542): Saving observer state to file
+12-24 15:15:45.233 I/PackageWatchdog(  542): Syncing health check requests for packages: {}
+12-24 15:15:45.235 I/ExplicitHealthCheckController(  542): Explicit health check service is connected ComponentInfo{com.google.android.ext.services/android.ext.services.watchdog.ExplicitHealthCheckServiceImpl}
+12-24 15:15:45.236 I/PackageWatchdog(  542): Syncing health check requests for packages: {}
+12-24 15:15:45.245 D/PackageWatchdog(  542): Received supported packages [PackageConfig{com.google.android.networkstack, 86400000}]
+12-24 15:15:45.273 I/PackageWatchdog(  542): Syncing state, reason: observing new packages
+12-24 15:15:45.273 I/PackageWatchdog(  542): Syncing health check requests for packages: {}
+12-24 15:15:45.274 D/PackageWatchdog(  542): rescue-party-observer added the following packages to monitor [android]
+12-24 15:15:45.274 I/PackageWatchdog(  542): Syncing state, reason: updated observers
+12-24 15:15:45.274 I/PackageWatchdog(  542): Syncing health check requests for packages: {}
+12-24 15:15:45.274 I/PackageWatchdog(  542): Saving observer state to file
+12-24 15:15:45.276 I/ExplicitHealthCheckController(  542): Explicit health check service is connected ComponentInfo{com.google.android.ext.services/android.ext.services.watchdog.ExplicitHealthCheckServiceImpl}
+12-24 15:15:45.281 I/PackageWatchdog(  542): Syncing health check requests for packages: {}
+12-24 15:15:45.281 D/PackageWatchdog(  542): Received supported packages [PackageConfig{com.google.android.networkstack, 86400000}]
+12-24 15:15:45.292 I/PackageWatchdog(  542): Syncing state, reason: observing new packages
+12-24 15:15:45.293 D/PackageWatchdog(  542): rescue-party-observer added the following packages to monitor [android]
+12-24 15:15:45.293 I/PackageWatchdog(  542): Syncing state, reason: updated observers
+12-24 15:15:45.293 I/PackageWatchdog(  542): Not pruning observers, elapsed time: 0ms
+12-24 15:15:45.293 I/PackageWatchdog(  542): Saving observer state to file
+12-24 15:15:45.296 I/PackageWatchdog(  542): Syncing health check requests for packages: {}
+12-24 15:15:45.299 I/ExplicitHealthCheckController(  542): Explicit health check service is connected ComponentInfo{com.google.android.ext.services/android.ext.services.watchdog.ExplicitHealthCheckServiceImpl}
+12-24 15:15:45.299 I/PackageWatchdog(  542): Syncing health check requests for packages: {}
+12-24 15:15:45.299 D/PackageWatchdog(  542): Received supported packages [PackageConfig{com.google.android.networkstack, 86400000}]
+12-24 15:15:45.319 I/PackageWatchdog(  542): Syncing state, reason: observing new packages
+12-24 15:15:45.320 D/PackageWatchdog(  542): rescue-party-observer added the following packages to monitor [android]
+12-24 15:15:45.320 I/PackageWatchdog(  542): Syncing state, reason: updated observers
+12-24 15:15:45.320 I/PackageWatchdog(  542): Not pruning observers, elapsed time: 0ms
+12-24 15:15:45.320 I/PackageWatchdog(  542): Saving observer state to file
+12-24 15:15:45.330 I/PackageWatchdog(  542): Syncing health check requests for packages: {}
+12-24 15:15:45.335 I/PackageWatchdog(  542): Syncing health check requests for packages: {}
+12-24 15:15:45.336 I/ExplicitHealthCheckController(  542): Explicit health check service is connected ComponentInfo{com.google.android.ext.services/android.ext.services.watchdog.ExplicitHealthCheckServiceImpl}
+12-24 15:15:45.336 I/PackageWatchdog(  542): Syncing health check requests for packages: {}
+12-24 15:15:45.339 D/PackageWatchdog(  542): Received supported packages [PackageConfig{com.google.android.networkstack, 86400000}]
+12-24 15:15:45.350 I/PackageWatchdog(  542): Syncing state, reason: observing new packages
+12-24 15:15:45.351 I/PackageWatchdog(  542): Syncing health check requests for packages: {}
+12-24 15:15:45.356 I/ExplicitHealthCheckController(  542): Explicit health check service is connected ComponentInfo{com.google.android.ext.services/android.ext.services.watchdog.ExplicitHealthCheckServiceImpl}
+12-24 15:15:45.356 I/PackageWatchdog(  542): Syncing health check requests for packages: {}
+12-24 15:15:45.356 D/PackageWatchdog(  542): Received supported packages [PackageConfig{com.google.android.networkstack, 86400000}]
+12-24 15:15:45.357 D/PackageWatchdog(  542): rescue-party-observer added the following packages to monitor [com.google.android.apps.nexuslauncher, com.android.settings, com.android.systemui]
+12-24 15:15:45.357 I/PackageWatchdog(  542): Syncing state, reason: updated observers
+12-24 15:15:45.357 I/PackageWatchdog(  542): Syncing health check requests for packages: {}
+12-24 15:15:45.360 I/PackageWatchdog(  542): Saving observer state to file
+12-24 15:15:45.364 I/ExplicitHealthCheckController(  542): Explicit health check service is connected ComponentInfo{com.google.android.ext.services/android.ext.services.watchdog.ExplicitHealthCheckServiceImpl}
+12-24 15:15:45.365 I/PackageWatchdog(  542): Syncing health check requests for packages: {}
+12-24 15:15:45.367 D/PackageWatchdog(  542): Received supported packages [PackageConfig{com.google.android.networkstack, 86400000}]
+12-24 15:15:45.379 I/PackageWatchdog(  542): Syncing state, reason: observing new packages
+12-24 15:15:45.379 D/PackageWatchdog(  542): rescue-party-observer added the following packages to monitor [android]
+12-24 15:15:45.379 I/PackageWatchdog(  542): Syncing state, reason: updated observers
+12-24 15:15:45.379 I/PackageWatchdog(  542): Not pruning observers, elapsed time: 0ms
+12-24 15:15:45.379 I/PackageWatchdog(  542): Syncing state, reason: observing new packages
+12-24 15:15:45.379 I/PackageWatchdog(  542): Not pruning observers, elapsed time: 0ms
+12-24 15:15:45.380 D/PackageWatchdog(  542): rescue-party-observer added the following packages to monitor [android]
+12-24 15:15:45.380 I/PackageWatchdog(  542): Syncing state, reason: updated observers
+12-24 15:15:45.380 I/PackageWatchdog(  542): Not pruning observers, elapsed time: 0ms
+12-24 15:15:45.380 I/PackageWatchdog(  542): Saving observer state to file
+12-24 15:15:45.386 I/PackageWatchdog(  542): Syncing health check requests for packages: {}
+12-24 15:15:45.391 I/ExplicitHealthCheckController(  542): Explicit health check service is connected ComponentInfo{com.google.android.ext.services/android.ext.services.watchdog.ExplicitHealthCheckServiceImpl}
+12-24 15:15:45.391 I/PackageWatchdog(  542): Syncing health check requests for packages: {}
+12-24 15:15:45.391 D/PackageWatchdog(  542): Received supported packages [PackageConfig{com.google.android.networkstack, 86400000}]
+12-24 15:15:45.436 I/PackageWatchdog(  542): Syncing state, reason: observing new packages
+12-24 15:15:45.436 D/PackageWatchdog(  542): rescue-party-observer added the following packages to monitor [android]
+12-24 15:15:45.436 I/PackageWatchdog(  542): Syncing state, reason: updated observers
+12-24 15:15:45.436 I/PackageWatchdog(  542): Not pruning observers, elapsed time: 0ms
+12-24 15:15:45.436 I/PackageWatchdog(  542): Saving observer state to file
+12-24 15:15:45.438 I/PackageWatchdog(  542): Syncing health check requests for packages: {}
+12-24 15:15:45.441 I/ExplicitHealthCheckController(  542): Explicit health check service is connected ComponentInfo{com.google.android.ext.services/android.ext.services.watchdog.ExplicitHealthCheckServiceImpl}
+12-24 15:15:45.442 I/PackageWatchdog(  542): Syncing health check requests for packages: {}
+12-24 15:15:45.442 D/PackageWatchdog(  542): Received supported packages [PackageConfig{com.google.android.networkstack, 86400000}]
+12-24 15:15:45.481 I/PackageWatchdog(  542): Syncing state, reason: observing new packages
+12-24 15:15:45.482 I/PackageWatchdog(  542): Syncing health check requests for packages: {}
+12-24 15:15:45.483 D/PackageWatchdog(  542): rescue-party-observer added the following packages to monitor [android]
+12-24 15:15:45.483 I/PackageWatchdog(  542): Syncing state, reason: updated observers
+12-24 15:15:45.483 I/PackageWatchdog(  542): Syncing health check requests for packages: {}
+12-24 15:15:45.487 I/PackageWatchdog(  542): Saving observer state to file
+12-24 15:15:45.488 I/ExplicitHealthCheckController(  542): Explicit health check service is connected ComponentInfo{com.google.android.ext.services/android.ext.services.watchdog.ExplicitHealthCheckServiceImpl}
+12-24 15:15:45.497 I/PackageWatchdog(  542): Syncing health check requests for packages: {}
+12-24 15:15:45.499 D/PackageWatchdog(  542): Received supported packages [PackageConfig{com.google.android.networkstack, 86400000}]
+12-24 15:15:45.518 I/PackageWatchdog(  542): Syncing state, reason: observing new packages
+12-24 15:15:45.522 I/PackageWatchdog(  542): Syncing health check requests for packages: {}
+12-24 15:15:45.526 I/ExplicitHealthCheckController(  542): Explicit health check service is connected ComponentInfo{com.google.android.ext.services/android.ext.services.watchdog.ExplicitHealthCheckServiceImpl}
+12-24 15:15:45.528 I/PackageWatchdog(  542): Syncing health check requests for packages: {}
+12-24 15:15:45.530 D/PackageWatchdog(  542): Received supported packages [PackageConfig{com.google.android.networkstack, 86400000}]
+12-24 15:15:45.531 D/PackageWatchdog(  542): rescue-party-observer added the following packages to monitor [android]
+12-24 15:15:45.531 I/PackageWatchdog(  542): Syncing state, reason: updated observers
+12-24 15:15:45.531 I/PackageWatchdog(  542): Syncing health check requests for packages: {}
+12-24 15:15:45.534 D/PackageWatchdog(  542): Received supported packages [PackageConfig{com.google.android.networkstack, 86400000}]
+12-24 15:15:45.537 I/ExplicitHealthCheckController(  542): Explicit health check service is connected ComponentInfo{com.google.android.ext.services/android.ext.services.watchdog.ExplicitHealthCheckServiceImpl}
+12-24 15:15:45.538 I/PackageWatchdog(  542): Syncing health check requests for packages: {}
+12-24 15:15:45.538 D/PackageWatchdog(  542): Received supported packages [PackageConfig{com.google.android.networkstack, 86400000}]
+12-24 15:15:45.544 I/PackageWatchdog(  542): Saving observer state to file
+12-24 15:15:45.590 I/PackageWatchdog(  542): Syncing state, reason: observing new packages
+12-24 15:15:45.590 D/PackageWatchdog(  542): rescue-party-observer added the following packages to monitor [android]
+12-24 15:15:45.590 I/PackageWatchdog(  542): Syncing health check requests for packages: {}
+12-24 15:15:45.597 I/PackageWatchdog(  542): Syncing state, reason: updated observers
+12-24 15:15:45.600 I/PackageWatchdog(  542): Syncing health check requests for packages: {}
+12-24 15:15:45.600 I/PackageWatchdog(  542): Saving observer state to file
+12-24 15:15:45.602 I/ExplicitHealthCheckController(  542): Explicit health check service is connected ComponentInfo{com.google.android.ext.services/android.ext.services.watchdog.ExplicitHealthCheckServiceImpl}
+12-24 15:15:45.621 I/PackageWatchdog(  542): Syncing health check requests for packages: {}
+12-24 15:15:45.624 D/PackageWatchdog(  542): Received supported packages [PackageConfig{com.google.android.networkstack, 86400000}]
+12-24 15:15:45.625 I/PackageWatchdog(  542): Syncing state, reason: observing new packages
+12-24 15:15:45.626 I/PackageWatchdog(  542): Syncing health check requests for packages: {}
+12-24 15:15:45.633 D/PackageWatchdog(  542): rescue-party-observer added the following packages to monitor [android, com.android.settings]
+12-24 15:15:45.633 I/PackageWatchdog(  542): Syncing state, reason: updated observers
+12-24 15:15:45.633 I/PackageWatchdog(  542): Saving observer state to file
+12-24 15:15:45.657 I/PackageWatchdog(  542): Syncing health check requests for packages: {}
+12-24 15:15:45.659 I/ExplicitHealthCheckController(  542): Explicit health check service is connected ComponentInfo{com.google.android.ext.services/android.ext.services.watchdog.ExplicitHealthCheckServiceImpl}
+12-24 15:15:45.660 I/PackageWatchdog(  542): Syncing health check requests for packages: {}
+12-24 15:15:45.662 D/PackageWatchdog(  542): Received supported packages [PackageConfig{com.google.android.networkstack, 86400000}]
+12-24 15:15:45.718 I/PackageWatchdog(  542): Syncing state, reason: observing new packages
+12-24 15:15:45.718 D/PackageWatchdog(  542): rescue-party-observer added the following packages to monitor [com.google.android.as, com.google.android.as.oss]
+12-24 15:15:45.718 I/PackageWatchdog(  542): Syncing state, reason: updated observers
+12-24 15:15:45.718 I/PackageWatchdog(  542): Not pruning observers, elapsed time: 0ms
+12-24 15:15:45.718 I/PackageWatchdog(  542): Saving observer state to file
+12-24 15:15:45.727 I/PackageWatchdog(  542): Syncing health check requests for packages: {}
+12-24 15:15:45.730 I/ExplicitHealthCheckController(  542): Explicit health check service is connected ComponentInfo{com.google.android.ext.services/android.ext.services.watchdog.ExplicitHealthCheckServiceImpl}
+12-24 15:15:45.734 I/PackageWatchdog(  542): Syncing health check requests for packages: {}
+12-24 15:15:45.735 D/PackageWatchdog(  542): Received supported packages [PackageConfig{com.google.android.networkstack, 86400000}]
+12-24 15:15:45.746 I/PackageWatchdog(  542): Syncing state, reason: observing new packages
+12-24 15:15:45.746 D/PackageWatchdog(  542): rescue-party-observer added the following packages to monitor [android, com.android.systemui]
+12-24 15:15:45.746 I/PackageWatchdog(  542): Syncing state, reason: updated observers
+12-24 15:15:45.746 I/PackageWatchdog(  542): Not pruning observers, elapsed time: 0ms
+12-24 15:15:45.747 I/PackageWatchdog(  542): Saving observer state to file
+12-24 15:15:45.747 I/PackageWatchdog(  542): Syncing health check requests for packages: {}
+12-24 15:15:45.750 I/PackageWatchdog(  542): Syncing health check requests for packages: {}
+12-24 15:15:45.769 I/ExplicitHealthCheckController(  542): Explicit health check service is connected ComponentInfo{com.google.android.ext.services/android.ext.services.watchdog.ExplicitHealthCheckServiceImpl}
+12-24 15:15:45.770 I/PackageWatchdog(  542): Syncing health check requests for packages: {}
+12-24 15:15:45.770 D/PackageWatchdog(  542): Received supported packages [PackageConfig{com.google.android.networkstack, 86400000}]
+12-24 15:15:45.784 I/PackageWatchdog(  542): Syncing state, reason: observing new packages
+12-24 15:15:45.785 D/PackageWatchdog(  542): rescue-party-observer added the following packages to monitor [android]
+12-24 15:15:45.785 I/PackageWatchdog(  542): Syncing state, reason: updated observers
+12-24 15:15:45.785 I/PackageWatchdog(  542): Not pruning observers, elapsed time: 0ms
+12-24 15:15:45.785 I/PackageWatchdog(  542): Saving observer state to file
+12-24 15:15:45.806 I/PackageWatchdog(  542): Syncing health check requests for packages: {}
+12-24 15:15:45.813 I/ExplicitHealthCheckController(  542): Explicit health check service is connected ComponentInfo{com.google.android.ext.services/android.ext.services.watchdog.ExplicitHealthCheckServiceImpl}
+12-24 15:15:45.813 I/PackageWatchdog(  542): Syncing state, reason: observing new packages
+12-24 15:15:45.814 D/PackageWatchdog(  542): rescue-party-observer added the following packages to monitor [android]
+12-24 15:15:45.814 I/PackageWatchdog(  542): Syncing state, reason: updated observers
+12-24 15:15:45.814 I/PackageWatchdog(  542): Saving observer state to file
+12-24 15:15:45.815 I/PackageWatchdog(  542): Syncing health check requests for packages: {}
+12-24 15:15:45.823 D/PackageWatchdog(  542): Received supported packages [PackageConfig{com.google.android.networkstack, 86400000}]
+12-24 15:15:45.825 I/PackageWatchdog(  542): Syncing state, reason: observing new packages
+12-24 15:15:45.825 D/PackageWatchdog(  542): rescue-party-observer added the following packages to monitor [android, com.android.phone]
+12-24 15:15:45.825 I/PackageWatchdog(  542): Syncing state, reason: updated observers
+12-24 15:15:45.826 I/PackageWatchdog(  542): Saving observer state to file
+12-24 15:15:45.826 I/PackageWatchdog(  542): Syncing health check requests for packages: {}
+12-24 15:15:45.828 I/PackageWatchdog(  542): Syncing health check requests for packages: {}
+12-24 15:15:45.828 I/ExplicitHealthCheckController(  542): Explicit health check service is connected ComponentInfo{com.google.android.ext.services/android.ext.services.watchdog.ExplicitHealthCheckServiceImpl}
+12-24 15:15:45.828 I/PackageWatchdog(  542): Syncing health check requests for packages: {}
+12-24 15:15:45.829 D/PackageWatchdog(  542): Received supported packages [PackageConfig{com.google.android.networkstack, 86400000}]
+12-24 15:15:45.837 I/PackageWatchdog(  542): Syncing state, reason: observing new packages
+12-24 15:15:45.837 D/PackageWatchdog(  542): rescue-party-observer added the following packages to monitor [android]
+12-24 15:15:45.837 I/PackageWatchdog(  542): Syncing state, reason: updated observers
+12-24 15:15:45.837 I/PackageWatchdog(  542): Not pruning observers, elapsed time: 0ms
+12-24 15:15:45.837 I/PackageWatchdog(  542): Saving observer state to file
+12-24 15:15:45.844 I/PackageWatchdog(  542): Syncing state, reason: observing new packages
+12-24 15:15:45.844 D/PackageWatchdog(  542): rescue-party-observer added the following packages to monitor [android]
+12-24 15:15:45.844 I/PackageWatchdog(  542): Syncing state, reason: updated observers
+12-24 15:15:45.844 I/PackageWatchdog(  542): Not pruning observers, elapsed time: 0ms
+12-24 15:15:45.844 I/PackageWatchdog(  542): Saving observer state to file
+12-24 15:15:45.858 I/PackageWatchdog(  542): Syncing health check requests for packages: {}
+12-24 15:15:45.861 I/PackageWatchdog(  542): Syncing health check requests for packages: {}
+12-24 15:15:45.863 I/ExplicitHealthCheckController(  542): Explicit health check service is connected ComponentInfo{com.google.android.ext.services/android.ext.services.watchdog.ExplicitHealthCheckServiceImpl}
+12-24 15:15:45.863 I/PackageWatchdog(  542): Syncing health check requests for packages: {}
+12-24 15:15:45.864 D/PackageWatchdog(  542): Received supported packages [PackageConfig{com.google.android.networkstack, 86400000}]
+12-24 15:15:45.878 I/PackageWatchdog(  542): Syncing state, reason: observing new packages
+12-24 15:15:45.879 I/PackageWatchdog(  542): Syncing health check requests for packages: {}
+12-24 15:15:45.882 I/ExplicitHealthCheckController(  542): Explicit health check service is connected ComponentInfo{com.google.android.ext.services/android.ext.services.watchdog.ExplicitHealthCheckServiceImpl}
+12-24 15:15:45.882 I/PackageWatchdog(  542): Syncing health check requests for packages: {}
+12-24 15:15:45.883 D/PackageWatchdog(  542): Received supported packages [PackageConfig{com.google.android.networkstack, 86400000}]
+12-24 15:15:45.885 D/PackageWatchdog(  542): rescue-party-observer added the following packages to monitor [android]
+12-24 15:15:45.885 I/PackageWatchdog(  542): Syncing state, reason: updated observers
+12-24 15:15:45.886 I/PackageWatchdog(  542): Syncing health check requests for packages: {}
+12-24 15:15:45.887 I/PackageWatchdog(  542): Saving observer state to file
+12-24 15:15:45.894 I/ExplicitHealthCheckController(  542): Explicit health check service is connected ComponentInfo{com.google.android.ext.services/android.ext.services.watchdog.ExplicitHealthCheckServiceImpl}
+12-24 15:15:45.902 I/PackageWatchdog(  542): Syncing health check requests for packages: {}
+12-24 15:15:45.903 D/PackageWatchdog(  542): Received supported packages [PackageConfig{com.google.android.networkstack, 86400000}]
+12-24 15:15:45.915 I/PackageWatchdog(  542): Syncing state, reason: observing new packages
+12-24 15:15:45.915 D/PackageWatchdog(  542): rescue-party-observer added the following packages to monitor [com.google.android.apps.nexuslauncher]
+12-24 15:15:45.915 I/PackageWatchdog(  542): Syncing state, reason: updated observers
+12-24 15:15:45.915 I/PackageWatchdog(  542): Not pruning observers, elapsed time: 0ms
+12-24 15:15:45.915 I/PackageWatchdog(  542): Saving observer state to file
+12-24 15:15:45.924 I/PackageWatchdog(  542): Syncing health check requests for packages: {}
+12-24 15:15:45.927 I/ExplicitHealthCheckController(  542): Explicit health check service is connected ComponentInfo{com.google.android.ext.services/android.ext.services.watchdog.ExplicitHealthCheckServiceImpl}
+12-24 15:15:45.927 I/PackageWatchdog(  542): Syncing health check requests for packages: {}
+12-24 15:15:45.928 D/PackageWatchdog(  542): Received supported packages [PackageConfig{com.google.android.networkstack, 86400000}]
+12-24 15:15:45.940 I/PackageWatchdog(  542): Syncing state, reason: observing new packages
+12-24 15:15:45.941 D/PackageWatchdog(  542): rescue-party-observer added the following packages to monitor [android]
+12-24 15:15:45.941 I/PackageWatchdog(  542): Syncing state, reason: updated observers
+12-24 15:15:45.941 I/PackageWatchdog(  542): Not pruning observers, elapsed time: 0ms
+12-24 15:15:45.941 I/PackageWatchdog(  542): Saving observer state to file
+12-24 15:15:45.942 I/PackageWatchdog(  542): Syncing health check requests for packages: {}
+12-24 15:15:45.951 I/PackageWatchdog(  542): Syncing health check requests for packages: {}
+12-24 15:15:45.953 I/ExplicitHealthCheckController(  542): Explicit health check service is connected ComponentInfo{com.google.android.ext.services/android.ext.services.watchdog.ExplicitHealthCheckServiceImpl}
+12-24 15:15:45.953 I/PackageWatchdog(  542): Syncing health check requests for packages: {}
+12-24 15:15:45.954 I/PackageWatchdog(  542): Syncing state, reason: observing new packages
+12-24 15:15:45.954 D/PackageWatchdog(  542): Received supported packages [PackageConfig{com.google.android.networkstack, 86400000}]
+12-24 15:15:45.955 I/PackageWatchdog(  542): Syncing health check requests for packages: {}
+12-24 15:15:45.955 D/PackageWatchdog(  542): rescue-party-observer added the following packages to monitor [android]
+12-24 15:15:45.955 I/PackageWatchdog(  542): Syncing state, reason: updated observers
+12-24 15:15:45.955 I/PackageWatchdog(  542): Syncing health check requests for packages: {}
+12-24 15:15:45.955 I/PackageWatchdog(  542): Saving observer state to file
+12-24 15:15:45.965 D/PackageWatchdog(  542): Received supported packages [PackageConfig{com.google.android.networkstack, 86400000}]
+12-24 15:15:45.969 D/PackageWatchdog(  542): Received supported packages [PackageConfig{com.google.android.networkstack, 86400000}]
+12-24 15:15:45.974 I/PackageWatchdog(  542): Syncing state, reason: observing new packages
+12-24 15:15:45.975 I/PackageWatchdog(  542): Syncing health check requests for packages: {}
+12-24 15:15:45.975 D/PackageWatchdog(  542): rescue-party-observer added the following packages to monitor [android]
+12-24 15:15:45.975 I/PackageWatchdog(  542): Syncing state, reason: updated observers
+12-24 15:15:45.975 I/PackageWatchdog(  542): Not pruning observers, elapsed time: 0ms
+12-24 15:15:45.976 I/PackageWatchdog(  542): Syncing health check requests for packages: {}
+12-24 15:15:45.976 I/PackageWatchdog(  542): Saving observer state to file
+12-24 15:15:46.003 I/ExplicitHealthCheckController(  542): Explicit health check service is connected ComponentInfo{com.google.android.ext.services/android.ext.services.watchdog.ExplicitHealthCheckServiceImpl}
+12-24 15:15:46.004 I/PackageWatchdog(  542): Syncing health check requests for packages: {}
+12-24 15:15:46.009 D/PackageWatchdog(  542): Received supported packages [PackageConfig{com.google.android.networkstack, 86400000}]
+12-24 15:15:46.047 I/PackageWatchdog(  542): Syncing state, reason: observing new packages
+12-24 15:15:46.075 D/PackageWatchdog(  542): rescue-party-observer added the following packages to monitor [android, com.google.android.permissioncontroller, com.android.settings, com.android.systemui]
+12-24 15:15:46.075 I/PackageWatchdog(  542): Syncing state, reason: updated observers
+12-24 15:15:46.076 I/PackageWatchdog(  542): Syncing health check requests for packages: {}
+12-24 15:15:46.078 I/PackageWatchdog(  542): Syncing health check requests for packages: {}
+12-24 15:15:46.081 I/ExplicitHealthCheckController(  542): Explicit health check service is connected ComponentInfo{com.google.android.ext.services/android.ext.services.watchdog.ExplicitHealthCheckServiceImpl}
+12-24 15:15:46.081 I/PackageWatchdog(  542): Syncing health check requests for packages: {}
+12-24 15:15:46.081 I/PackageWatchdog(  542): Saving observer state to file
+12-24 15:15:46.101 D/PackageWatchdog(  542): Received supported packages [PackageConfig{com.google.android.networkstack, 86400000}]
+12-24 15:15:46.106 I/PackageWatchdog(  542): Syncing state, reason: observing new packages
+12-24 15:15:46.106 D/PackageWatchdog(  542): rescue-party-observer added the following packages to monitor [android, com.google.android.as, com.android.systemui]
+12-24 15:15:46.106 I/PackageWatchdog(  542): Syncing state, reason: updated observers
+12-24 15:15:46.106 I/PackageWatchdog(  542): Not pruning observers, elapsed time: 0ms
+12-24 15:15:46.106 I/PackageWatchdog(  542): Saving observer state to file
+12-24 15:15:46.129 I/PackageWatchdog(  542): Syncing health check requests for packages: {}
+12-24 15:15:46.129 I/PackageWatchdog(  542): Syncing state, reason: observing new packages
+12-24 15:15:46.129 D/PackageWatchdog(  542): rescue-party-observer added the following packages to monitor [android]
+12-24 15:15:46.129 I/PackageWatchdog(  542): Syncing state, reason: updated observers
+12-24 15:15:46.129 I/PackageWatchdog(  542): Not pruning observers, elapsed time: 0ms
+12-24 15:15:46.129 I/PackageWatchdog(  542): Saving observer state to file
+12-24 15:15:46.133 I/PackageWatchdog(  542): Syncing health check requests for packages: {}
+12-24 15:15:46.140 I/ExplicitHealthCheckController(  542): Explicit health check service is connected ComponentInfo{com.google.android.ext.services/android.ext.services.watchdog.ExplicitHealthCheckServiceImpl}
+12-24 15:15:46.140 I/PackageWatchdog(  542): Syncing health check requests for packages: {}
+12-24 15:15:46.141 D/PackageWatchdog(  542): Received supported packages [PackageConfig{com.google.android.networkstack, 86400000}]
+12-24 15:15:46.149 I/PackageWatchdog(  542): Syncing state, reason: observing new packages
+12-24 15:15:46.149 D/PackageWatchdog(  542): rescue-party-observer added the following packages to monitor [android]
+12-24 15:15:46.149 I/PackageWatchdog(  542): Syncing state, reason: updated observers
+12-24 15:15:46.149 I/PackageWatchdog(  542): Not pruning observers, elapsed time: 0ms
+12-24 15:15:46.149 I/PackageWatchdog(  542): Saving observer state to file
+12-24 15:15:46.153 I/PackageWatchdog(  542): Syncing health check requests for packages: {}
+12-24 15:15:46.156 I/ExplicitHealthCheckController(  542): Explicit health check service is connected ComponentInfo{com.google.android.ext.services/android.ext.services.watchdog.ExplicitHealthCheckServiceImpl}
+12-24 15:15:46.156 I/PackageWatchdog(  542): Syncing health check requests for packages: {}
+12-24 15:15:46.157 D/PackageWatchdog(  542): Received supported packages [PackageConfig{com.google.android.networkstack, 86400000}]
+12-24 15:15:46.179 I/PackageWatchdog(  542): Syncing state, reason: observing new packages
+12-24 15:15:46.179 D/PackageWatchdog(  542): rescue-party-observer added the following packages to monitor [android, com.android.settings]
+12-24 15:15:46.179 I/PackageWatchdog(  542): Syncing state, reason: updated observers
+12-24 15:15:46.179 I/PackageWatchdog(  542): Not pruning observers, elapsed time: 0ms
+12-24 15:15:46.179 I/PackageWatchdog(  542): Saving observer state to file
+12-24 15:15:46.181 I/PackageWatchdog(  542): Syncing health check requests for packages: {}
+12-24 15:15:46.195 I/ExplicitHealthCheckController(  542): Explicit health check service is connected ComponentInfo{com.google.android.ext.services/android.ext.services.watchdog.ExplicitHealthCheckServiceImpl}
+12-24 15:15:46.196 I/PackageWatchdog(  542): Syncing health check requests for packages: {}
+12-24 15:15:46.203 I/PackageWatchdog(  542): Syncing state, reason: observing new packages
+12-24 15:15:46.203 D/PackageWatchdog(  542): rescue-party-observer added the following packages to monitor [android, com.android.systemui]
+12-24 15:15:46.204 I/PackageWatchdog(  542): Syncing state, reason: updated observers
+12-24 15:15:46.204 I/PackageWatchdog(  542): Saving observer state to file
+12-24 15:15:46.204 I/PackageWatchdog(  542): Syncing health check requests for packages: {}
+12-24 15:15:46.210 I/PackageWatchdog(  542): Syncing health check requests for packages: {}
+12-24 15:15:46.231 D/PackageWatchdog(  542): Received supported packages [PackageConfig{com.google.android.networkstack, 86400000}]
+12-24 15:15:46.231 D/PackageWatchdog(  542): Received supported packages [PackageConfig{com.google.android.networkstack, 86400000}]
+12-24 15:15:46.235 D/PackageWatchdog(  542): Received supported packages [PackageConfig{com.google.android.networkstack, 86400000}]
+12-24 15:15:46.239 I/Capacitor/Console( 8354): File:  - Line 349 - Msg: [object Object]
+12-24 15:15:46.240 V/Capacitor/Plugin( 8354): To native (Capacitor plugin): callbackId: 83781563, pluginId: RvTelefono, methodName: barras
+12-24 15:15:46.240 V/Capacitor( 8354): callback: 83781563, pluginId: RvTelefono, methodName: barras, methodData: {"color":"#e9edf1","claro":true}
+12-24 15:15:46.256 I/ExplicitHealthCheckController(  542): Explicit health check service is connected ComponentInfo{com.google.android.ext.services/android.ext.services.watchdog.ExplicitHealthCheckServiceImpl}
+12-24 15:15:46.259 I/PackageWatchdog(  542): Syncing health check requests for packages: {}
+12-24 15:15:46.265 D/PackageWatchdog(  542): Received supported packages [PackageConfig{com.google.android.networkstack, 86400000}]
+12-24 15:15:46.280 I/PackageWatchdog(  542): Syncing state, reason: observing new packages
+12-24 15:15:46.280 D/PackageWatchdog(  542): rescue-party-observer added the following packages to monitor [android, com.google.android.bluetooth]
+12-24 15:15:46.281 I/PackageWatchdog(  542): Syncing state, reason: updated observers
+12-24 15:15:46.282 I/PackageWatchdog(  542): Saving observer state to file
+12-24 15:15:46.285 I/PackageWatchdog(  542): Syncing health check requests for packages: {}
+12-24 15:15:46.288 I/ExplicitHealthCheckController(  542): Explicit health check service is connected ComponentInfo{com.google.android.ext.services/android.ext.services.watchdog.ExplicitHealthCheckServiceImpl}
+12-24 15:15:46.289 I/PackageWatchdog(  542): Syncing health check requests for packages: {}
+12-24 15:15:46.289 D/PackageWatchdog(  542): Received supported packages [PackageConfig{com.google.android.networkstack, 86400000}]
+12-24 15:15:46.317 I/PackageWatchdog(  542): Syncing state, reason: observing new packages
+12-24 15:15:46.322 I/PackageWatchdog(  542): Syncing health check requests for packages: {}
+12-24 15:15:46.329 I/ExplicitHealthCheckController(  542): Explicit health check service is connected ComponentInfo{com.google.android.ext.services/android.ext.services.watchdog.ExplicitHealthCheckServiceImpl}
+12-24 15:15:46.329 I/PackageWatchdog(  542): Syncing health check requests for packages: {}
+12-24 15:15:46.330 D/PackageWatchdog(  542): Received supported packages [PackageConfig{com.google.android.networkstack, 86400000}]
+12-24 15:15:46.331 D/PackageWatchdog(  542): rescue-party-observer added the following packages to monitor [android, com.google.android.apps.nexuslauncher, com.android.systemui]
+12-24 15:15:46.331 I/PackageWatchdog(  542): Syncing state, reason: updated observers
+12-24 15:15:46.334 I/PackageWatchdog(  542): Syncing health check requests for packages: {}
+12-24 15:15:46.342 I/ExplicitHealthCheckController(  542): Explicit health check service is connected ComponentInfo{com.google.android.ext.services/android.ext.services.watchdog.ExplicitHealthCheckServiceImpl}
+12-24 15:15:46.344 I/PackageWatchdog(  542): Syncing health check requests for packages: {}
+12-24 15:15:46.345 D/PackageWatchdog(  542): Received supported packages [PackageConfig{com.google.android.networkstack, 86400000}]
+12-24 15:15:46.347 I/PackageWatchdog(  542): Saving observer state to file
+12-24 15:15:46.366 I/PackageWatchdog(  542): Syncing state, reason: observing new packages
+12-24 15:15:46.366 D/PackageWatchdog(  542): rescue-party-observer added the following packages to monitor [android]
+12-24 15:15:46.366 I/PackageWatchdog(  542): Syncing state, reason: updated observers
+12-24 15:15:46.366 I/PackageWatchdog(  542): Not pruning observers, elapsed time: 0ms
+12-24 15:15:46.366 I/PackageWatchdog(  542): Saving observer state to file
+12-24 15:15:46.387 I/PackageWatchdog(  542): Syncing state, reason: observing new packages
+12-24 15:15:46.389 D/PackageWatchdog(  542): rescue-party-observer added the following packages to monitor [android]
+12-24 15:15:46.393 I/PackageWatchdog(  542): Syncing state, reason: updated observers
+12-24 15:15:46.395 I/PackageWatchdog(  542): Saving observer state to file
+12-24 15:15:46.414 I/PackageWatchdog(  542): Syncing state, reason: observing new packages
+12-24 15:15:46.414 D/PackageWatchdog(  542): rescue-party-observer added the following packages to monitor [android]
+12-24 15:15:46.414 I/PackageWatchdog(  542): Syncing state, reason: updated observers
+12-24 15:15:46.415 I/PackageWatchdog(  542): Not pruning observers, elapsed time: 0ms
+12-24 15:15:46.415 I/PackageWatchdog(  542): Saving observer state to file
+12-24 15:15:46.426 I/PackageWatchdog(  542): Syncing state, reason: observing new packages
+12-24 15:15:46.426 D/PackageWatchdog(  542): rescue-party-observer added the following packages to monitor [android]
+12-24 15:15:46.426 I/PackageWatchdog(  542): Syncing state, reason: updated observers
+12-24 15:15:46.426 I/PackageWatchdog(  542): Not pruning observers, elapsed time: 0ms
+12-24 15:15:46.426 I/PackageWatchdog(  542): Saving observer state to file
+12-24 15:15:46.430 I/PackageWatchdog(  542): Syncing state, reason: observing new packages
+12-24 15:15:46.430 D/PackageWatchdog(  542): rescue-party-observer added the following packages to monitor [android, com.google.android.networkstack]
+12-24 15:15:46.430 I/PackageWatchdog(  542): Syncing state, reason: updated observers
+12-24 15:15:46.430 I/PackageWatchdog(  542): Not pruning observers, elapsed time: 0ms
+12-24 15:15:46.430 I/PackageWatchdog(  542): Saving observer state to file
+12-24 15:15:46.442 I/PackageWatchdog(  542): Syncing health check requests for packages: {}
+12-24 15:15:46.445 I/ExplicitHealthCheckController(  542): Explicit health check service is connected ComponentInfo{com.google.android.ext.services/android.ext.services.watchdog.ExplicitHealthCheckServiceImpl}
+12-24 15:15:46.445 I/PackageWatchdog(  542): Syncing health check requests for packages: {}
+12-24 15:15:46.446 D/PackageWatchdog(  542): Received supported packages [PackageConfig{com.google.android.networkstack, 86400000}]
+12-24 15:15:46.456 I/PackageWatchdog(  542): Syncing state, reason: observing new packages
+12-24 15:15:46.460 I/PackageWatchdog(  542): Syncing health check requests for packages: {}
+12-24 15:15:46.464 I/ExplicitHealthCheckController(  542): Explicit health check service is connected ComponentInfo{com.google.android.ext.services/android.ext.services.watchdog.ExplicitHealthCheckServiceImpl}
+12-24 15:15:46.464 I/PackageWatchdog(  542): Syncing health check requests for packages: {}
+12-24 15:15:46.466 D/PackageWatchdog(  542): Received supported packages [PackageConfig{com.google.android.networkstack, 86400000}]
+12-24 15:15:46.467 D/PackageWatchdog(  542): rescue-party-observer added the following packages to monitor [android]
+12-24 15:15:46.468 I/PackageWatchdog(  542): Syncing state, reason: updated observers
+12-24 15:15:46.468 I/PackageWatchdog(  542): Syncing health check requests for packages: {}
+12-24 15:15:46.472 I/ExplicitHealthCheckController(  542): Explicit health check service is connected ComponentInfo{com.google.android.ext.services/android.ext.services.watchdog.ExplicitHealthCheckServiceImpl}
+12-24 15:15:46.473 I/PackageWatchdog(  542): Syncing health check requests for packages: {}
+12-24 15:15:46.473 D/PackageWatchdog(  542): Received supported packages [PackageConfig{com.google.android.networkstack, 86400000}]
+12-24 15:15:46.475 I/PackageWatchdog(  542): Saving observer state to file
+12-24 15:15:46.849 I/Capacitor/Console( 8354): File:  - Line 333 - Msg: undefined
