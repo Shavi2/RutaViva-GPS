@@ -51,25 +51,33 @@ jobs:
       - name: Firma de publicación
         id: firma
         env:
+          FIRMA: ${{ secrets.RV_FIRMA }}
           KS: ${{ secrets.RV_KEYSTORE_B64 }}
         run: |
           # en un pull_request nunca se firma para publicar (aunque sea del mismo repositorio y tenga los secretos)
-          if [ -n "$KS" ] && [ "${{ github.event_name }}" != "pull_request" ]; then
+          if [ -n "$FIRMA$KS" ] && [ "${{ github.event_name }}" != "pull_request" ]; then
             echo "firmado=true" >> "$GITHUB_OUTPUT"
           else
             echo "firmado=false" >> "$GITHUB_OUTPUT"
-            echo "::warning title=APK sin firmar::Faltan los secretos RV_KEYSTORE_*: se compila un APK de PRUEBA y no se publica Release"
+            echo "::warning title=APK sin firmar::Falta el secreto RV_FIRMA: se compila un APK de PRUEBA y no se publica Release"
           fi
       - name: Compilar APK firmado
         if: steps.firma.outputs.firmado == 'true'
         working-directory: build/android
         env:
+          FIRMA: ${{ secrets.RV_FIRMA }}
           KS: ${{ secrets.RV_KEYSTORE_B64 }}
           RV_KEYSTORE_PASSWORD: ${{ secrets.RV_KEYSTORE_PASSWORD }}
           RV_KEY_ALIAS: ${{ secrets.RV_KEY_ALIAS }}
           RV_KEY_PASSWORD: ${{ secrets.RV_KEY_PASSWORD }}
         run: |
           set +x
+          # RV_FIRMA lo lleva todo en una línea (alias:contraseña:almacén en base64); si no está, valen los cuatro secretos sueltos
+          if [ -n "$FIRMA" ]; then
+            FIRMA=$(printf %s "$FIRMA" | tr -d '[:space:]')
+            IFS=: read -r RV_KEY_ALIAS RV_KEYSTORE_PASSWORD KS <<< "$FIRMA"; RV_KEY_PASSWORD=$RV_KEYSTORE_PASSWORD
+            echo "::add-mask::$RV_KEYSTORE_PASSWORD"; echo "::add-mask::$KS"
+          fi
           echo "$KS" | base64 -d > "$RUNNER_TEMP/rv.jks"
           chmod +x gradlew
           ./gradlew assembleRelease -Pandroid.injected.signing.store.file="$RUNNER_TEMP/rv.jks" \

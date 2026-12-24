@@ -59,9 +59,9 @@ test('calidad gráfica: se elige en Capas, se guarda y cambia lo que se dibuja',
 test('en ruta: calle despejada por delante, flecha en el giro, intermitente y todo limpio al salir', async () => {
   const app = await open(); const pts = lib.resample(lib.coordsOf('car'), 15); await app.fix({ lat: pts[44].lat, lng: pts[44].lng, speed: 0, heading: pts[44].heading });
   await lib.searchAndPick(app); await app.page.click('#pGo'); await app.page.waitForSelector('#go'); await app.page.click('#go'); await app.page.waitForSelector('#navTop:not(.hide)');
-  await app.drive(pts.slice(44, 58), { speed: 9, ms: 120 }); await app.page.waitForTimeout(600); await listo(app);
+  await app.drive(pts.slice(44, 59), { speed: 9, ms: 120 }); await app.page.waitForTimeout(600); await listo(app);
   const v = await app.page.evaluate(() => { const e = window.__map.escena, s = window.__map.m.getSource('rv-giro'); return { camino: e.ciudad.camino && e.ciudad.camino.length, seg: e.ciudad.seg && e.ciudad.seg.k, inter: e.coche.inter, giro: s && s._data.features.length }; });
-  assert.ok(v.camino >= 2 && v.camino <= 7, 'tramo por delante: ' + JSON.stringify(v)); assert.ok(v.seg >= 1); assert.equal(v.inter, 'izq', 'a 40 m del giro a la izquierda'); assert.equal(v.giro, 2, 'flecha: línea y punta');
+  assert.ok(v.camino >= 2 && v.camino <= 7, 'tramo por delante: ' + JSON.stringify(v)); assert.ok(v.seg >= 1); assert.equal(v.inter, 'izq', 'a 30 m del giro a la izquierda'); assert.equal(v.giro, 2, 'flecha: línea y punta');
   const o = await orden(app), ruta = o.filter(x => /^rvl\d+$/.test(x)); assert.ok(ruta.length && ruta.every(x => o.indexOf(x) < o.indexOf('rv-ciudad')), 'la ruta va por el suelo'); assert.ok(o.indexOf('rv-signs') > o.indexOf('t-rio') && o.indexOf('rv-signs') < o.indexOf('rv-vehiculo'));
   assert.ok(await variedad(app, { x: 40, y: 260, width: 300, height: 200 }) > 15); await app.shot('10-ruta');
   await app.page.click('#nEnd'); await app.page.waitForTimeout(500); const f = await app.page.evaluate(() => { const e = window.__map.escena, s = window.__map.m.getSource('rv-giro'); return [e.ciudad.camino, e.coche.inter, s ? s._data.features.length : 0]; }); assert.deepEqual(f, [null, null, 0]);
