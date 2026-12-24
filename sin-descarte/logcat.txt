@@ -1,0 +1,400 @@
+12-24 15:11:41.496 D/PackageWatchdog(  544): Received supported packages [PackageConfig{com.google.android.networkstack, 86400000}]
+12-24 15:11:41.510 I/PackageWatchdog(  544): Saving observer state to file
+12-24 15:11:41.526 I/PackageWatchdog(  544): Syncing state, reason: observing new packages
+12-24 15:11:41.527 D/PackageWatchdog(  544): rescue-party-observer added the following packages to monitor [com.google.android.permissioncontroller]
+12-24 15:11:41.527 I/PackageWatchdog(  544): Syncing state, reason: updated observers
+12-24 15:11:41.527 I/PackageWatchdog(  544): Not pruning observers, elapsed time: 0ms
+12-24 15:11:41.527 I/PackageWatchdog(  544): Saving observer state to file
+12-24 15:11:41.547 I/PackageWatchdog(  544): Syncing health check requests for packages: {com.google.android.permissioncontroller}
+12-24 15:11:41.564 I/ExplicitHealthCheckController(  544): Explicit health check service is connected ComponentInfo{com.google.android.ext.services/android.ext.services.watchdog.ExplicitHealthCheckServiceImpl}
+12-24 15:11:41.564 I/PackageWatchdog(  544): Syncing health check requests for packages: {com.google.android.permissioncontroller}
+12-24 15:11:41.565 D/PackageWatchdog(  544): Received supported packages [PackageConfig{com.google.android.networkstack, 86400000}]
+12-24 15:11:41.565 I/PackageWatchdog(  544): Updated health check state for package com.google.android.permissioncontroller: INACTIVE -> PASSED
+12-24 15:11:41.565 I/PackageWatchdog(  544): Syncing state, reason: updated health check supported packages [PackageConfig{com.google.android.networkstack, 86400000}]
+12-24 15:11:41.565 I/PackageWatchdog(  544): Saving observer state to file
+12-24 15:11:41.566 I/PackageWatchdog(  544): Syncing health check requests for packages: {}
+12-24 15:11:41.569 I/ExplicitHealthCheckController(  544): Explicit health check service is connected ComponentInfo{com.google.android.ext.services/android.ext.services.watchdog.ExplicitHealthCheckServiceImpl}
+12-24 15:11:41.570 I/PackageWatchdog(  544): Syncing health check requests for packages: {}
+12-24 15:11:41.570 D/PackageWatchdog(  544): Received supported packages [PackageConfig{com.google.android.networkstack, 86400000}]
+12-24 15:11:41.732 D/WifiClientModeImpl[23941:wlan0](  544): Start Connecting Watchdog 2
+12-24 15:11:42.089 W/A       ( 1918): Can't format flag AndroidGsaVelourJars__velour_crashtest_jar__name to integer.
+12-24 15:11:42.170 W/libc    ( 1143): Access denied finding property "ro.vendor.aware_available"
+12-24 15:11:42.188 W/libc    ( 1143): Access denied finding property "ro.vendor.aware_available"
+12-24 15:11:42.237 W/libc    ( 1143): Access denied finding property "ro.vendor.aware_available"
+12-24 15:11:42.238 W/libc    ( 1143): Access denied finding property "ro.vendor.aware_available"
+12-24 15:11:42.290 W/libc    ( 1143): Access denied finding property "ro.vendor.aware_available"
+12-24 15:11:42.381 W/ActivityManager(  544): Scheduling restart of crashed service com.google.android.settings.intelligence/.modules.routines.impl.ComputeNewInferencesJobService in 1000ms for connection
+12-24 15:11:42.381 W/ActivityManager(  544): Scheduling restart of crashed service com.google.android.settings.intelligence/.modules.routines.impl.RoutinesJobIntentService in 11000ms for connection
+12-24 15:11:42.381 W/ActivityManager(  544): Scheduling restart of crashed service com.google.android.settings.intelligence/.modules.routines.impl.PruneDatabaseJobService in 21000ms for connection
+12-24 15:11:42.387 W/libc    ( 1143): Access denied finding property "ro.vendor.aware_available"
+12-24 15:11:42.398 W/libc    ( 1143): Access denied finding property "ro.vendor.aware_available"
+12-24 15:11:42.424 W/libc    ( 1143): Access denied finding property "ro.vendor.aware_available"
+12-24 15:11:42.458 W/libc    ( 1143): Access denied finding property "ro.vendor.aware_available"
+12-24 15:11:42.514 W/libc    ( 1143): Access denied finding property "ro.vendor.aware_available"
+12-24 15:11:42.624 W/libc    ( 1143): Access denied finding property "ro.vendor.aware_available"
+12-24 15:11:42.904 I/binder  (    0): undelivered transaction 405904, process died.
+12-24 15:11:42.916 I/binder  (    0): undelivered transaction 406408, process died.
+12-24 15:11:42.663 W/libc    ( 1143): Access denied finding property "ro.vendor.aware_available"
+12-24 15:11:42.946 I/binder  (    0): undelivered transaction 405915, process died.
+12-24 15:11:42.789 W/libc    ( 1143): Access denied finding property "ro.vendor.aware_available"
+12-24 15:11:42.886 W/libc    ( 1143): Access denied finding property "ro.incremental.enable"
+12-24 15:11:42.949 W/libc    ( 1143): Access denied finding property "ro.vendor.aware_available"
+12-24 15:11:43.141 W/libc    ( 1143): Access denied finding property "ro.vendor.aware_available"
+12-24 15:11:43.173 W/A       ( 1918): Can't format flag AndroidGsaVelourJars__velour_crashtest_jar__name to integer.
+12-24 15:11:43.194 W/libc    ( 1143): Access denied finding property "ro.vendor.aware_available"
+12-24 15:11:44.483 I/PackageWatchdog(  544): Syncing state, reason: observing new packages
+12-24 15:11:44.483 I/PackageWatchdog(  544): Syncing health check requests for packages: {}
+12-24 15:11:44.485 I/ExplicitHealthCheckController(  544): Explicit health check service is connected ComponentInfo{com.google.android.ext.services/android.ext.services.watchdog.ExplicitHealthCheckServiceImpl}
+12-24 15:11:44.485 I/PackageWatchdog(  544): Syncing health check requests for packages: {}
+12-24 15:11:44.485 D/PackageWatchdog(  544): Received supported packages [PackageConfig{com.google.android.networkstack, 86400000}]
+12-24 15:11:44.486 D/PackageWatchdog(  544): rescue-party-observer added the following packages to monitor [android]
+12-24 15:11:44.486 I/PackageWatchdog(  544): Syncing state, reason: updated observers
+12-24 15:11:44.486 I/PackageWatchdog(  544): Syncing health check requests for packages: {}
+12-24 15:11:44.487 I/ExplicitHealthCheckController(  544): Explicit health check service is connected ComponentInfo{com.google.android.ext.services/android.ext.services.watchdog.ExplicitHealthCheckServiceImpl}
+12-24 15:11:44.487 I/PackageWatchdog(  544): Syncing health check requests for packages: {}
+12-24 15:11:44.488 D/PackageWatchdog(  544): Received supported packages [PackageConfig{com.google.android.networkstack, 86400000}]
+12-24 15:11:44.546 I/PackageWatchdog(  544): Saving observer state to file
+12-24 15:11:45.184 W/A       ( 1918): Can't format flag AndroidGsaVelourJars__velour_crashtest_jar__name to integer.
+12-24 15:11:45.713 W/A       ( 1918): Can't format flag AndroidGsaVelourJars__velour_crashtest_jar__name to integer.
+12-24 15:11:45.867 W/libc    ( 3032): Access denied finding property "persist.adb.tls_server.enable"
+12-24 15:11:45.868 W/libc    ( 3032): Access denied finding property "service.adb.tls.port"
+12-24 15:11:45.938 I/PackageWatchdog(  544): Syncing state, reason: observing new packages
+12-24 15:11:45.986 D/PackageWatchdog(  544): rescue-party-observer added the following packages to monitor [android]
+12-24 15:11:45.989 I/PackageWatchdog(  544): Syncing health check requests for packages: {}
+12-24 15:11:45.993 I/ExplicitHealthCheckController(  544): Explicit health check service is connected ComponentInfo{com.google.android.ext.services/android.ext.services.watchdog.ExplicitHealthCheckServiceImpl}
+12-24 15:11:45.993 I/PackageWatchdog(  544): Syncing health check requests for packages: {}
+12-24 15:11:45.994 D/PackageWatchdog(  544): Received supported packages [PackageConfig{com.google.android.networkstack, 86400000}]
+12-24 15:11:46.004 I/PackageWatchdog(  544): Syncing state, reason: updated observers
+12-24 15:11:46.005 I/PackageWatchdog(  544): Syncing health check requests for packages: {}
+12-24 15:11:46.008 I/ExplicitHealthCheckController(  544): Explicit health check service is connected ComponentInfo{com.google.android.ext.services/android.ext.services.watchdog.ExplicitHealthCheckServiceImpl}
+12-24 15:11:46.008 I/PackageWatchdog(  544): Syncing health check requests for packages: {}
+12-24 15:11:46.010 I/PackageWatchdog(  544): Saving observer state to file
+12-24 15:11:46.032 D/PackageWatchdog(  544): Received supported packages [PackageConfig{com.google.android.networkstack, 86400000}]
+12-24 15:11:46.059 W/A       ( 1918): Can't format flag AndroidGsaVelourJars__velour_crashtest_jar__name to integer.
+12-24 15:11:46.077 I/PackageWatchdog(  544): Syncing state, reason: observing new packages
+12-24 15:11:46.077 D/PackageWatchdog(  544): rescue-party-observer added the following packages to monitor [android, com.android.phone]
+12-24 15:11:46.077 I/PackageWatchdog(  544): Syncing state, reason: updated observers
+12-24 15:11:46.077 I/PackageWatchdog(  544): Not pruning observers, elapsed time: 0ms
+12-24 15:11:46.077 I/PackageWatchdog(  544): Saving observer state to file
+12-24 15:11:46.101 I/PackageWatchdog(  544): Syncing health check requests for packages: {com.android.phone}
+12-24 15:11:46.113 I/ExplicitHealthCheckController(  544): Explicit health check service is connected ComponentInfo{com.google.android.ext.services/android.ext.services.watchdog.ExplicitHealthCheckServiceImpl}
+12-24 15:11:46.114 I/PackageWatchdog(  544): Syncing health check requests for packages: {com.android.phone}
+12-24 15:11:46.118 D/PackageWatchdog(  544): Received supported packages [PackageConfig{com.google.android.networkstack, 86400000}]
+12-24 15:11:46.118 I/PackageWatchdog(  544): Updated health check state for package com.android.phone: INACTIVE -> PASSED
+12-24 15:11:46.118 I/PackageWatchdog(  544): Syncing state, reason: updated health check supported packages [PackageConfig{com.google.android.networkstack, 86400000}]
+12-24 15:11:46.120 I/PackageWatchdog(  544): Saving observer state to file
+12-24 15:11:46.120 I/PackageWatchdog(  544): Syncing health check requests for packages: {}
+12-24 15:11:46.124 D/PackageWatchdog(  544): Received supported packages [PackageConfig{com.google.android.networkstack, 86400000}]
+12-24 15:11:46.133 I/ExplicitHealthCheckController(  544): Explicit health check service is connected ComponentInfo{com.google.android.ext.services/android.ext.services.watchdog.ExplicitHealthCheckServiceImpl}
+12-24 15:11:46.133 I/PackageWatchdog(  544): Syncing health check requests for packages: {}
+12-24 15:11:46.136 D/PackageWatchdog(  544): Received supported packages [PackageConfig{com.google.android.networkstack, 86400000}]
+12-24 15:11:46.337 I/PackageWatchdog(  544): Syncing state, reason: observing new packages
+12-24 15:11:46.337 D/PackageWatchdog(  544): rescue-party-observer added the following packages to monitor [com.google.android.apps.nexuslauncher, com.android.settings, com.android.systemui]
+12-24 15:11:46.337 I/PackageWatchdog(  544): Syncing state, reason: updated observers
+12-24 15:11:46.337 I/PackageWatchdog(  544): Not pruning observers, elapsed time: 0ms
+12-24 15:11:46.337 I/PackageWatchdog(  544): Saving observer state to file
+12-24 15:11:46.347 I/PackageWatchdog(  544): Syncing health check requests for packages: {com.google.android.apps.nexuslauncher, com.android.settings, com.android.systemui}
+12-24 15:11:46.370 I/ExplicitHealthCheckController(  544): Explicit health check service is connected ComponentInfo{com.google.android.ext.services/android.ext.services.watchdog.ExplicitHealthCheckServiceImpl}
+12-24 15:11:46.370 I/PackageWatchdog(  544): Syncing health check requests for packages: {com.google.android.apps.nexuslauncher, com.android.settings, com.android.systemui}
+12-24 15:11:46.370 D/PackageWatchdog(  544): Received supported packages [PackageConfig{com.google.android.networkstack, 86400000}]
+12-24 15:11:46.370 I/PackageWatchdog(  544): Updated health check state for package com.google.android.apps.nexuslauncher: INACTIVE -> PASSED
+12-24 15:11:46.370 I/PackageWatchdog(  544): Updated health check state for package com.android.settings: INACTIVE -> PASSED
+12-24 15:11:46.370 I/PackageWatchdog(  544): Updated health check state for package com.android.systemui: INACTIVE -> PASSED
+12-24 15:11:46.370 I/PackageWatchdog(  544): Syncing state, reason: updated health check supported packages [PackageConfig{com.google.android.networkstack, 86400000}]
+12-24 15:11:46.370 I/PackageWatchdog(  544): Syncing health check requests for packages: {}
+12-24 15:11:46.370 D/PackageWatchdog(  544): Received supported packages [PackageConfig{com.google.android.networkstack, 86400000}]
+12-24 15:11:46.374 I/PackageWatchdog(  544): Saving observer state to file
+12-24 15:11:46.451 W/A       ( 1918): Can't format flag AndroidGsaVelourJars__velour_crashtest_jar__name to integer.
+12-24 15:11:47.477 I/PackageWatchdog(  544): Syncing state, reason: observing new packages
+12-24 15:11:47.483 D/PackageWatchdog(  544): rescue-party-observer added the following packages to monitor [android]
+12-24 15:11:47.483 I/PackageWatchdog(  544): Syncing state, reason: updated observers
+12-24 15:11:47.483 I/PackageWatchdog(  544): Not pruning observers, elapsed time: 0ms
+12-24 15:11:47.484 I/PackageWatchdog(  544): Syncing health check requests for packages: {}
+12-24 15:11:47.484 I/PackageWatchdog(  544): Saving observer state to file
+12-24 15:11:47.485 I/PackageWatchdog(  544): Syncing health check requests for packages: {}
+12-24 15:11:47.494 I/ExplicitHealthCheckController(  544): Explicit health check service is connected ComponentInfo{com.google.android.ext.services/android.ext.services.watchdog.ExplicitHealthCheckServiceImpl}
+12-24 15:11:47.551 I/PackageWatchdog(  544): Syncing health check requests for packages: {}
+12-24 15:11:47.551 D/PackageWatchdog(  544): Received supported packages [PackageConfig{com.google.android.networkstack, 86400000}]
+12-24 15:11:47.891 W/A       ( 1918): Can't format flag AndroidGsaVelourJars__velour_crashtest_jar__name to integer.
+12-24 15:11:48.266 I/PackageWatchdog(  544): Syncing state, reason: observing new packages
+12-24 15:11:48.266 D/PackageWatchdog(  544): rescue-party-observer added the following packages to monitor [com.google.android.apps.nexuslauncher]
+12-24 15:11:48.266 I/PackageWatchdog(  544): Syncing state, reason: updated observers
+12-24 15:11:48.266 I/PackageWatchdog(  544): Not pruning observers, elapsed time: 0ms
+12-24 15:11:48.266 I/PackageWatchdog(  544): Saving observer state to file
+12-24 15:11:48.285 I/PackageWatchdog(  544): Syncing health check requests for packages: {}
+12-24 15:11:48.292 I/ExplicitHealthCheckController(  544): Explicit health check service is connected ComponentInfo{com.google.android.ext.services/android.ext.services.watchdog.ExplicitHealthCheckServiceImpl}
+12-24 15:11:48.292 I/PackageWatchdog(  544): Syncing health check requests for packages: {}
+12-24 15:11:48.293 D/PackageWatchdog(  544): Received supported packages [PackageConfig{com.google.android.networkstack, 86400000}]
+12-24 15:11:48.467 W/A       ( 1918): Can't format flag AndroidGsaVelourJars__velour_crashtest_jar__name to integer.
+12-24 15:11:48.913 W/A       ( 1918): Can't format flag AndroidGsaVelourJars__velour_crashtest_jar__name to integer.
+12-24 15:11:49.058 I/PackageWatchdog(  544): Syncing state, reason: observing new packages
+12-24 15:11:49.058 D/PackageWatchdog(  544): rescue-party-observer added the following packages to monitor [android]
+12-24 15:11:49.058 I/PackageWatchdog(  544): Syncing state, reason: updated observers
+12-24 15:11:49.058 I/PackageWatchdog(  544): Not pruning observers, elapsed time: 0ms
+12-24 15:11:49.058 I/PackageWatchdog(  544): Saving observer state to file
+12-24 15:11:49.067 I/PackageWatchdog(  544): Syncing health check requests for packages: {}
+12-24 15:11:49.077 I/ExplicitHealthCheckController(  544): Explicit health check service is connected ComponentInfo{com.google.android.ext.services/android.ext.services.watchdog.ExplicitHealthCheckServiceImpl}
+12-24 15:11:49.082 I/PackageWatchdog(  544): Syncing health check requests for packages: {}
+12-24 15:11:49.120 D/PackageWatchdog(  544): Received supported packages [PackageConfig{com.google.android.networkstack, 86400000}]
+12-24 15:11:49.815 I/PackageWatchdog(  544): Syncing state, reason: observing new packages
+12-24 15:11:49.815 D/PackageWatchdog(  544): rescue-party-observer added the following packages to monitor [android]
+12-24 15:11:49.815 I/PackageWatchdog(  544): Syncing state, reason: updated observers
+12-24 15:11:49.815 I/PackageWatchdog(  544): Not pruning observers, elapsed time: 0ms
+12-24 15:11:49.815 I/PackageWatchdog(  544): Saving observer state to file
+12-24 15:11:49.898 I/PackageWatchdog(  544): Syncing health check requests for packages: {}
+12-24 15:11:49.904 I/ExplicitHealthCheckController(  544): Explicit health check service is connected ComponentInfo{com.google.android.ext.services/android.ext.services.watchdog.ExplicitHealthCheckServiceImpl}
+12-24 15:11:49.904 I/PackageWatchdog(  544): Syncing health check requests for packages: {}
+12-24 15:11:49.906 D/PackageWatchdog(  544): Received supported packages [PackageConfig{com.google.android.networkstack, 86400000}]
+12-24 15:11:50.079 W/A       ( 1918): Can't format flag AndroidGsaVelourJars__velour_crashtest_jar__name to integer.
+12-24 15:11:50.136 I/PackageWatchdog(  544): Syncing state, reason: observing new packages
+12-24 15:11:50.136 D/PackageWatchdog(  544): rescue-party-observer added the following packages to monitor [android, com.google.android.permissioncontroller, com.android.settings, com.android.systemui]
+12-24 15:11:50.137 I/PackageWatchdog(  544): Syncing state, reason: updated observers
+12-24 15:11:50.137 I/PackageWatchdog(  544): Saving observer state to file
+12-24 15:11:50.157 I/PackageWatchdog(  544): Syncing health check requests for packages: {}
+12-24 15:11:50.168 I/ExplicitHealthCheckController(  544): Explicit health check service is connected ComponentInfo{com.google.android.ext.services/android.ext.services.watchdog.ExplicitHealthCheckServiceImpl}
+12-24 15:11:50.168 I/PackageWatchdog(  544): Syncing health check requests for packages: {}
+12-24 15:11:50.169 D/PackageWatchdog(  544): Received supported packages [PackageConfig{com.google.android.networkstack, 86400000}]
+12-24 15:11:50.550 I/PackageWatchdog(  544): Syncing state, reason: observing new packages
+12-24 15:11:50.550 D/PackageWatchdog(  544): rescue-party-observer added the following packages to monitor [android, com.google.android.as, com.android.systemui]
+12-24 15:11:50.550 I/PackageWatchdog(  544): Syncing state, reason: updated observers
+12-24 15:11:50.550 I/PackageWatchdog(  544): Not pruning observers, elapsed time: 0ms
+12-24 15:11:50.550 I/PackageWatchdog(  544): Saving observer state to file
+12-24 15:11:50.573 I/PackageWatchdog(  544): Syncing state, reason: observing new packages
+12-24 15:11:50.573 D/PackageWatchdog(  544): rescue-party-observer added the following packages to monitor [android]
+12-24 15:11:50.573 I/PackageWatchdog(  544): Syncing state, reason: updated observers
+12-24 15:11:50.573 I/PackageWatchdog(  544): Not pruning observers, elapsed time: 0ms
+12-24 15:11:50.573 I/PackageWatchdog(  544): Saving observer state to file
+12-24 15:11:50.597 I/PackageWatchdog(  544): Syncing health check requests for packages: {}
+12-24 15:11:50.598 I/PackageWatchdog(  544): Syncing health check requests for packages: {}
+12-24 15:11:50.652 I/ExplicitHealthCheckController(  544): Explicit health check service is connected ComponentInfo{com.google.android.ext.services/android.ext.services.watchdog.ExplicitHealthCheckServiceImpl}
+12-24 15:11:50.652 I/PackageWatchdog(  544): Syncing health check requests for packages: {}
+12-24 15:11:50.652 D/PackageWatchdog(  544): Received supported packages [PackageConfig{com.google.android.networkstack, 86400000}]
+12-24 15:11:51.092 I/PackageWatchdog(  544): Syncing state, reason: observing new packages
+12-24 15:11:51.093 D/PackageWatchdog(  544): rescue-party-observer added the following packages to monitor [android]
+12-24 15:11:51.093 I/PackageWatchdog(  544): Syncing state, reason: updated observers
+12-24 15:11:51.093 I/PackageWatchdog(  544): Saving observer state to file
+12-24 15:11:51.160 I/PackageWatchdog(  544): Syncing health check requests for packages: {}
+12-24 15:11:51.162 I/ExplicitHealthCheckController(  544): Explicit health check service is connected ComponentInfo{com.google.android.ext.services/android.ext.services.watchdog.ExplicitHealthCheckServiceImpl}
+12-24 15:11:51.165 I/PackageWatchdog(  544): Syncing health check requests for packages: {}
+12-24 15:11:51.165 D/PackageWatchdog(  544): Received supported packages [PackageConfig{com.google.android.networkstack, 86400000}]
+12-24 15:11:51.175 W/A       ( 1918): Can't format flag AndroidGsaVelourJars__velour_crashtest_jar__name to integer.
+12-24 15:11:51.535 I/PackageWatchdog(  544): Syncing state, reason: observing new packages
+12-24 15:11:51.542 I/PackageWatchdog(  544): Syncing health check requests for packages: {}
+12-24 15:11:51.543 D/PackageWatchdog(  544): rescue-party-observer added the following packages to monitor [android, com.android.settings]
+12-24 15:11:51.543 I/PackageWatchdog(  544): Syncing state, reason: updated observers
+12-24 15:11:51.543 I/PackageWatchdog(  544): Not pruning observers, elapsed time: 0ms
+12-24 15:11:51.543 I/PackageWatchdog(  544): Syncing health check requests for packages: {}
+12-24 15:11:51.543 I/PackageWatchdog(  544): Saving observer state to file
+12-24 15:11:51.547 I/ExplicitHealthCheckController(  544): Explicit health check service is connected ComponentInfo{com.google.android.ext.services/android.ext.services.watchdog.ExplicitHealthCheckServiceImpl}
+12-24 15:11:51.574 I/PackageWatchdog(  544): Syncing health check requests for packages: {}
+12-24 15:11:51.590 D/PackageWatchdog(  544): Received supported packages [PackageConfig{com.google.android.networkstack, 86400000}]
+12-24 15:11:51.863 I/PackageWatchdog(  544): Syncing state, reason: observing new packages
+12-24 15:11:51.863 D/PackageWatchdog(  544): rescue-party-observer added the following packages to monitor [android]
+12-24 15:11:51.863 I/PackageWatchdog(  544): Syncing state, reason: updated observers
+12-24 15:11:51.863 I/PackageWatchdog(  544): Not pruning observers, elapsed time: 0ms
+12-24 15:11:51.863 I/PackageWatchdog(  544): Saving observer state to file
+12-24 15:11:51.878 I/PackageWatchdog(  544): Syncing health check requests for packages: {}
+12-24 15:11:51.884 I/ExplicitHealthCheckController(  544): Explicit health check service is connected ComponentInfo{com.google.android.ext.services/android.ext.services.watchdog.ExplicitHealthCheckServiceImpl}
+12-24 15:11:51.884 I/PackageWatchdog(  544): Syncing health check requests for packages: {}
+12-24 15:11:51.888 D/PackageWatchdog(  544): Received supported packages [PackageConfig{com.google.android.networkstack, 86400000}]
+12-24 15:11:52.015 I/PackageWatchdog(  544): Syncing state, reason: observing new packages
+12-24 15:11:52.015 D/PackageWatchdog(  544): rescue-party-observer added the following packages to monitor [android, com.android.systemui]
+12-24 15:11:52.015 I/PackageWatchdog(  544): Syncing state, reason: updated observers
+12-24 15:11:52.015 I/PackageWatchdog(  544): Saving observer state to file
+12-24 15:11:52.031 I/PackageWatchdog(  544): Syncing health check requests for packages: {}
+12-24 15:11:52.033 I/ExplicitHealthCheckController(  544): Explicit health check service is connected ComponentInfo{com.google.android.ext.services/android.ext.services.watchdog.ExplicitHealthCheckServiceImpl}
+12-24 15:11:52.033 I/PackageWatchdog(  544): Syncing health check requests for packages: {}
+12-24 15:11:52.037 D/PackageWatchdog(  544): Received supported packages [PackageConfig{com.google.android.networkstack, 86400000}]
+12-24 15:11:52.278 I/PackageWatchdog(  544): Syncing state, reason: observing new packages
+12-24 15:11:52.278 D/PackageWatchdog(  544): rescue-party-observer added the following packages to monitor [android]
+12-24 15:11:52.278 I/PackageWatchdog(  544): Syncing state, reason: updated observers
+12-24 15:11:52.278 I/PackageWatchdog(  544): Not pruning observers, elapsed time: 0ms
+12-24 15:11:52.278 I/PackageWatchdog(  544): Saving observer state to file
+12-24 15:11:52.294 I/PackageWatchdog(  544): Syncing health check requests for packages: {}
+12-24 15:11:52.335 I/ExplicitHealthCheckController(  544): Explicit health check service is connected ComponentInfo{com.google.android.ext.services/android.ext.services.watchdog.ExplicitHealthCheckServiceImpl}
+12-24 15:11:52.336 I/PackageWatchdog(  544): Syncing health check requests for packages: {}
+12-24 15:11:52.337 I/PackageWatchdog(  544): Syncing state, reason: observing new packages
+12-24 15:11:52.337 D/PackageWatchdog(  544): rescue-party-observer added the following packages to monitor [android, com.google.android.bluetooth]
+12-24 15:11:52.337 I/PackageWatchdog(  544): Syncing state, reason: updated observers
+12-24 15:11:52.337 I/PackageWatchdog(  544): Not pruning observers, elapsed time: 0ms
+12-24 15:11:52.340 I/PackageWatchdog(  544): Syncing health check requests for packages: {com.google.android.bluetooth}
+12-24 15:11:52.340 I/PackageWatchdog(  544): Saving observer state to file
+12-24 15:11:52.351 D/PackageWatchdog(  544): Received supported packages [PackageConfig{com.google.android.networkstack, 86400000}]
+12-24 15:11:52.351 I/PackageWatchdog(  544): Updated health check state for package com.google.android.bluetooth: INACTIVE -> PASSED
+12-24 15:11:52.351 I/PackageWatchdog(  544): Syncing state, reason: updated health check supported packages [PackageConfig{com.google.android.networkstack, 86400000}]
+12-24 15:11:52.352 I/PackageWatchdog(  544): Saving observer state to file
+12-24 15:11:52.364 D/PackageWatchdog(  544): Received supported packages [PackageConfig{com.google.android.networkstack, 86400000}]
+12-24 15:11:52.366 I/PackageWatchdog(  544): Syncing health check requests for packages: {}
+12-24 15:11:52.370 I/ExplicitHealthCheckController(  544): Explicit health check service is connected ComponentInfo{com.google.android.ext.services/android.ext.services.watchdog.ExplicitHealthCheckServiceImpl}
+12-24 15:11:52.371 I/PackageWatchdog(  544): Syncing health check requests for packages: {}
+12-24 15:11:52.371 D/PackageWatchdog(  544): Received supported packages [PackageConfig{com.google.android.networkstack, 86400000}]
+12-24 15:11:52.372 I/PackageWatchdog(  544): Syncing state, reason: observing new packages
+12-24 15:11:52.372 I/PackageWatchdog(  544): Syncing health check requests for packages: {}
+12-24 15:11:52.375 I/ExplicitHealthCheckController(  544): Explicit health check service is connected ComponentInfo{com.google.android.ext.services/android.ext.services.watchdog.ExplicitHealthCheckServiceImpl}
+12-24 15:11:52.375 I/PackageWatchdog(  544): Syncing health check requests for packages: {}
+12-24 15:11:52.377 D/PackageWatchdog(  544): Received supported packages [PackageConfig{com.google.android.networkstack, 86400000}]
+12-24 15:11:52.380 D/PackageWatchdog(  544): rescue-party-observer added the following packages to monitor [android, com.google.android.apps.nexuslauncher, com.android.systemui]
+12-24 15:11:52.380 I/PackageWatchdog(  544): Syncing state, reason: updated observers
+12-24 15:11:52.386 I/PackageWatchdog(  544): Syncing health check requests for packages: {}
+12-24 15:11:52.404 I/ExplicitHealthCheckController(  544): Explicit health check service is connected ComponentInfo{com.google.android.ext.services/android.ext.services.watchdog.ExplicitHealthCheckServiceImpl}
+12-24 15:11:52.404 I/PackageWatchdog(  544): Syncing health check requests for packages: {}
+12-24 15:11:52.405 D/PackageWatchdog(  544): Received supported packages [PackageConfig{com.google.android.networkstack, 86400000}]
+12-24 15:11:52.406 I/PackageWatchdog(  544): Saving observer state to file
+12-24 15:11:52.424 I/PackageWatchdog(  544): Syncing state, reason: observing new packages
+12-24 15:11:52.425 I/PackageWatchdog(  544): Syncing health check requests for packages: {}
+12-24 15:11:52.427 I/ExplicitHealthCheckController(  544): Explicit health check service is connected ComponentInfo{com.google.android.ext.services/android.ext.services.watchdog.ExplicitHealthCheckServiceImpl}
+12-24 15:11:52.427 I/PackageWatchdog(  544): Syncing health check requests for packages: {}
+12-24 15:11:52.427 D/PackageWatchdog(  544): Received supported packages [PackageConfig{com.google.android.networkstack, 86400000}]
+12-24 15:11:52.428 D/PackageWatchdog(  544): rescue-party-observer added the following packages to monitor [android]
+12-24 15:11:52.429 I/PackageWatchdog(  544): Syncing state, reason: updated observers
+12-24 15:11:52.430 I/PackageWatchdog(  544): Syncing health check requests for packages: {}
+12-24 15:11:52.431 I/ExplicitHealthCheckController(  544): Explicit health check service is connected ComponentInfo{com.google.android.ext.services/android.ext.services.watchdog.ExplicitHealthCheckServiceImpl}
+12-24 15:11:52.432 I/PackageWatchdog(  544): Syncing health check requests for packages: {}
+12-24 15:11:52.432 D/PackageWatchdog(  544): Received supported packages [PackageConfig{com.google.android.networkstack, 86400000}]
+12-24 15:11:52.434 I/PackageWatchdog(  544): Syncing state, reason: observing new packages
+12-24 15:11:52.434 I/PackageWatchdog(  544): Syncing health check requests for packages: {}
+12-24 15:11:52.437 I/ExplicitHealthCheckController(  544): Explicit health check service is connected ComponentInfo{com.google.android.ext.services/android.ext.services.watchdog.ExplicitHealthCheckServiceImpl}
+12-24 15:11:52.437 I/PackageWatchdog(  544): Syncing health check requests for packages: {}
+12-24 15:11:52.437 D/PackageWatchdog(  544): Received supported packages [PackageConfig{com.google.android.networkstack, 86400000}]
+12-24 15:11:52.438 D/PackageWatchdog(  544): rescue-party-observer added the following packages to monitor [android]
+12-24 15:11:52.438 I/PackageWatchdog(  544): Syncing state, reason: updated observers
+12-24 15:11:52.439 I/PackageWatchdog(  544): Syncing health check requests for packages: {}
+12-24 15:11:52.440 I/ExplicitHealthCheckController(  544): Explicit health check service is connected ComponentInfo{com.google.android.ext.services/android.ext.services.watchdog.ExplicitHealthCheckServiceImpl}
+12-24 15:11:52.440 I/PackageWatchdog(  544): Syncing health check requests for packages: {}
+12-24 15:11:52.441 D/PackageWatchdog(  544): Received supported packages [PackageConfig{com.google.android.networkstack, 86400000}]
+12-24 15:11:52.442 I/PackageWatchdog(  544): Saving observer state to file
+12-24 15:11:52.491 I/PackageWatchdog(  544): Syncing state, reason: observing new packages
+12-24 15:11:52.491 I/PackageWatchdog(  544): Syncing health check requests for packages: {}
+12-24 15:11:52.493 I/ExplicitHealthCheckController(  544): Explicit health check service is connected ComponentInfo{com.google.android.ext.services/android.ext.services.watchdog.ExplicitHealthCheckServiceImpl}
+12-24 15:11:52.494 I/PackageWatchdog(  544): Syncing health check requests for packages: {}
+12-24 15:11:52.494 D/PackageWatchdog(  544): Received supported packages [PackageConfig{com.google.android.networkstack, 86400000}]
+12-24 15:11:52.495 D/PackageWatchdog(  544): rescue-party-observer added the following packages to monitor [android, com.google.android.networkstack]
+12-24 15:11:52.495 I/PackageWatchdog(  544): Syncing state, reason: updated observers
+12-24 15:11:52.499 I/PackageWatchdog(  544): Syncing health check requests for packages: {}
+12-24 15:11:52.502 I/ExplicitHealthCheckController(  544): Explicit health check service is connected ComponentInfo{com.google.android.ext.services/android.ext.services.watchdog.ExplicitHealthCheckServiceImpl}
+12-24 15:11:52.502 I/PackageWatchdog(  544): Syncing health check requests for packages: {}
+12-24 15:11:52.502 D/PackageWatchdog(  544): Received supported packages [PackageConfig{com.google.android.networkstack, 86400000}]
+12-24 15:11:52.508 I/PackageWatchdog(  544): Syncing state, reason: observing new packages
+12-24 15:11:52.508 I/PackageWatchdog(  544): Syncing health check requests for packages: {}
+12-24 15:11:52.511 I/ExplicitHealthCheckController(  544): Explicit health check service is connected ComponentInfo{com.google.android.ext.services/android.ext.services.watchdog.ExplicitHealthCheckServiceImpl}
+12-24 15:11:52.511 I/PackageWatchdog(  544): Syncing health check requests for packages: {}
+12-24 15:11:52.512 D/PackageWatchdog(  544): Received supported packages [PackageConfig{com.google.android.networkstack, 86400000}]
+12-24 15:11:52.513 D/PackageWatchdog(  544): rescue-party-observer added the following packages to monitor [com.android.settings]
+12-24 15:11:52.513 I/PackageWatchdog(  544): Syncing state, reason: updated observers
+12-24 15:11:52.513 I/PackageWatchdog(  544): Syncing health check requests for packages: {}
+12-24 15:11:52.516 I/ExplicitHealthCheckController(  544): Explicit health check service is connected ComponentInfo{com.google.android.ext.services/android.ext.services.watchdog.ExplicitHealthCheckServiceImpl}
+12-24 15:11:52.520 I/PackageWatchdog(  544): Syncing health check requests for packages: {}
+12-24 15:11:52.520 D/PackageWatchdog(  544): Received supported packages [PackageConfig{com.google.android.networkstack, 86400000}]
+12-24 15:11:52.547 I/PackageWatchdog(  544): Saving observer state to file
+12-24 15:11:52.998 I/PackageWatchdog(  544): Syncing state, reason: observing new packages
+12-24 15:11:52.998 D/PackageWatchdog(  544): rescue-party-observer added the following packages to monitor [com.google.android.as, com.google.android.as.oss]
+12-24 15:11:52.998 I/PackageWatchdog(  544): Syncing state, reason: updated observers
+12-24 15:11:52.998 I/PackageWatchdog(  544): Not pruning observers, elapsed time: 0ms
+12-24 15:11:52.998 I/PackageWatchdog(  544): Saving observer state to file
+12-24 15:11:53.025 I/PackageWatchdog(  544): Syncing health check requests for packages: {}
+12-24 15:11:53.055 I/ExplicitHealthCheckController(  544): Explicit health check service is connected ComponentInfo{com.google.android.ext.services/android.ext.services.watchdog.ExplicitHealthCheckServiceImpl}
+12-24 15:11:53.055 I/PackageWatchdog(  544): Syncing health check requests for packages: {}
+12-24 15:11:53.056 D/PackageWatchdog(  544): Received supported packages [PackageConfig{com.google.android.networkstack, 86400000}]
+12-24 15:11:54.478 I/keystore2(  175): system/security/keystore2/src/watchdog.rs:319 - Watchdog thread idle -> terminating. Have a great day.
+12-24 15:11:54.535 I/ActivityManager(  544): Process com.google.android.gms.persistent (pid 1503) has died: fg  FGS 
+12-24 15:11:54.547 D/PackageManager(  544): Binder to instant app resolver died
+12-24 15:11:54.574 D/BtGatt.ScanManager( 1102): app died, unregister scanner - 2
+12-24 15:11:54.848 I/binder  (    0): undelivered transaction 462920, process died.
+12-24 15:11:54.592 D/BtGatt.ScanManager( 1102): app died, unregister scanner - 1
+12-24 15:11:54.603 W/ActivityManager(  544): Scheduling restart of crashed service com.google.android.gms/.wearable.service.WearableService in 1000ms for connection
+12-24 15:11:54.603 W/ActivityManager(  544): Scheduling restart of crashed service com.google.android.gms/com.google.android.location.fused.FusedLocationService in 11000ms for connection
+12-24 15:11:54.604 W/ActivityManager(  544): Scheduling restart of crashed service com.google.android.gms/.nearby.sharing.ReceiveSurfaceService in 20999ms for start-requested
+12-24 15:11:54.604 W/ActivityManager(  544): Scheduling restart of crashed service com.google.android.gms/.chimera.PersistentBoundBrokerService in 30999ms for connection
+12-24 15:11:54.604 W/ActivityManager(  544): Scheduling restart of crashed service com.google.android.gms/.auth.setup.devicesignals.LockScreenService in 40999ms for start-requested
+12-24 15:11:54.604 W/ActivityManager(  544): Scheduling restart of crashed service com.google.android.gms/.clearcut.debug.ClearcutDebugDumpService in 50999ms for start-requested
+12-24 15:11:54.605 W/ActivityManager(  544): Scheduling restart of crashed service com.google.android.gms/.chimera.PersistentIntentOperationService in 60999ms for start-requested
+12-24 15:11:54.605 W/ActivityManager(  544): Scheduling restart of crashed service com.google.android.gms/com.google.android.contextmanager.service.ContextManagerService in 70998ms for start-requested
+12-24 15:11:54.605 W/ActivityManager(  544): Scheduling restart of crashed service com.google.android.gms/.thunderbird.EmergencyPersistentService in 80998ms for start-requested
+12-24 15:11:54.605 W/ActivityManager(  544): Scheduling restart of crashed service com.google.android.gms/.common.stats.GmsCoreStatsService in 90998ms for start-requested
+12-24 15:11:54.605 W/ActivityManager(  544): Scheduling restart of crashed service com.google.android.gms/.lockbox.service.LockboxBrokerService in 100998ms for connection
+12-24 15:11:54.605 W/ActivityManager(  544): Scheduling restart of crashed service com.google.android.gms/.nearby.messages.service.NearbyMessagesService in 110998ms for start-requested
+12-24 15:11:54.605 W/ActivityManager(  544): Scheduling restart of crashed service com.google.android.gms/.geotimezone.GeoTimeZoneService in 120998ms for connection
+12-24 15:11:54.605 W/ActivityManager(  544): Scheduling restart of crashed service com.google.android.gms/.chimera.PersistentApiService in 130998ms for connection
+12-24 15:11:54.605 W/ActivityManager(  544): Scheduling restart of crashed service com.google.android.gms/.nearby.exposurenotification.service.ExposureMatchingService in 140998ms for start-requested
+12-24 15:11:54.606 W/ActivityManager(  544): Scheduling restart of crashed service com.google.android.gms/.nearby.exposurenotification.service.ExposureNotificationInternalService in 150997ms for start-requested
+12-24 15:11:54.606 W/ActivityManager(  544): Scheduling restart of crashed service com.google.android.gms/com.google.android.location.internal.server.HardwareArProviderService in 160997ms for connection
+12-24 15:11:54.607 W/ActivityManager(  544): Scheduling restart of crashed service com.google.android.gms/.location.geocode.GeocodeService in 170996ms for connection
+12-24 15:11:54.607 W/ActivityManager(  544): Scheduling restart of crashed service com.google.android.gms/com.google.android.location.network.NetworkLocationService in 180996ms for connection
+12-24 15:11:54.607 W/ActivityManager(  544): Scheduling restart of crashed service com.google.android.gms/.location.persistent.LocationPersistentService in 190996ms for start-requested
+12-24 15:11:54.607 W/ActivityManager(  544): Scheduling restart of crashed service com.google.android.gms/.gcm.GcmService in 200996ms for start-requested
+12-24 15:11:54.607 W/ActivityManager(  544): Scheduling restart of crashed service com.google.android.gms/.gcm.PushMessagingRegistrarProxy in 210996ms for connection
+12-24 15:11:54.607 W/ActivityManager(  544): Scheduling restart of crashed service com.google.android.gms/com.google.android.location.internal.server.GoogleLocationService in 220996ms for start-requested
+12-24 15:11:54.607 W/ActivityManager(  544): Scheduling restart of crashed service com.google.android.gms/.presencemanager.service.PresenceManagerPresenceReportService in 230996ms for start-requested
+12-24 15:11:54.607 W/ActivityManager(  544): Scheduling restart of crashed service com.google.android.gms/.gcm.nts.SchedulerService in 240996ms for start-requested
+12-24 15:11:54.607 W/ActivityManager(  544): Scheduling restart of crashed service com.google.android.gms/.chimera.PersistentDirectBootAwareApiService in 250996ms for connection
+12-24 15:11:54.608 W/ActivityManager(  544): Scheduling restart of crashed service com.google.android.gms/.deviceconnection.service.DeviceConnectionWatcherService in 260996ms for start-requested
+12-24 15:11:54.608 W/ActivityManager(  544): Scheduling restart of crashed service com.google.android.gms/com.google.android.location.internal.GoogleLocationManagerService in 270996ms for start-requested
+12-24 15:11:54.620 I/ActivityManager(  544): Process com.google.android.gms (pid 1570) has died: fg  BFGS
+12-24 15:11:54.620 W/ActivityManager(  544): Scheduling restart of crashed service com.google.android.gms/.chimera.GmsApiService in 280983ms for connection
+12-24 15:11:54.620 W/ActivityManager(  544): Scheduling restart of crashed service com.google.android.gms/.chimera.GmsIntentOperationService in 290983ms for start-requested
+12-24 15:11:54.620 W/ActivityManager(  544): Scheduling restart of crashed service com.google.android.gms/.chimera.GmsBoundBrokerService in 300983ms for connection
+12-24 15:11:54.620 W/ActivityManager(  544): Scheduling restart of crashed service com.google.android.gms/.chimera.container.ExternalFileApkService in 310983ms for start-requested
+12-24 15:11:55.074 W/ActivityManager(  544): Rescheduling restart of crashed service com.google.android.gms/.chimera.GmsApiService in 547ms for other
+12-24 15:11:55.074 W/ActivityManager(  544): Rescheduling restart of crashed service com.google.android.gms/.chimera.GmsIntentOperationService in 10547ms for other
+12-24 15:11:55.074 W/ActivityManager(  544): Rescheduling restart of crashed service com.google.android.gms/.chimera.GmsBoundBrokerService in 20547ms for other
+12-24 15:11:55.074 W/ActivityManager(  544): Rescheduling restart of crashed service com.google.android.gms/.chimera.container.ExternalFileApkService in 30547ms for other
+12-24 15:11:55.259 W/OverlayManager(  544): service 'idmap' died
+12-24 15:11:56.233 I/ActivityManager(  544): Process com.google.android.gms.ui (pid 5002) has died: fg  SVC 
+12-24 15:11:56.234 W/ActivityManager(  544): Scheduling restart of crashed service com.google.android.gms/.chimera.UiIntentOperationService in 1000ms for start-requested
+12-24 15:11:56.526 I/NamespaceManager( 5620): Package com.google.android.crashrecovery name not found! Using module version.
+12-24 15:11:56.753 I/NamespaceManager( 5620): Package com.google.android.crashrecovery name not found! Using module version.
+12-24 15:11:56.763 W/libc    ( 5695): Access denied finding property "ro.hardware.chipname"
+12-24 15:11:57.564 W/libc    ( 3032): Access denied finding property "persist.adb.tls_server.enable"
+12-24 15:11:57.566 W/libc    ( 3032): Access denied finding property "service.adb.tls.port"
+12-24 15:11:57.811 W/libc    ( 3032): Access denied finding property "persist.adb.tls_server.enable"
+12-24 15:11:57.811 W/libc    ( 3032): Access denied finding property "service.adb.tls.port"
+12-24 15:11:58.282 I/cr_CronetUrlRequestContext( 4991): destroyNativeStreamLocked org.chromium.net.impl.CronetBidirectionalStream@943c0da
+12-24 15:11:59.476 W/libc    ( 5695): Access denied finding property "ro.incremental.enable"
+12-24 15:12:05.396 I/NamespaceManager( 5695): Package com.google.android.crashrecovery name not found! Using module version.
+12-24 15:12:06.329 I/NamespaceManager( 5620): Package com.google.android.crashrecovery name not found! Using module version.
+12-24 15:12:11.956 I/NamespaceManager( 5620): Package com.google.android.crashrecovery name not found! Using module version.
+12-24 15:12:12.301 I/NamespaceManager( 5620): Package com.google.android.crashrecovery name not found! Using module version.
+12-24 15:12:12.308 I/NamespaceManager( 5620): Package com.google.android.crashrecovery name not found! Using module version.
+12-24 15:12:12.336 I/NamespaceManager( 5620): Package com.google.android.crashrecovery name not found! Using module version.
+12-24 15:12:12.416 I/NamespaceManager( 5620): Package com.google.android.crashrecovery name not found! Using module version.
+12-24 15:12:12.527 I/NamespaceManager( 5620): Package com.google.android.crashrecovery name not found! Using module version.
+12-24 15:12:12.598 I/NamespaceManager( 5620): Package com.google.android.crashrecovery name not found! Using module version.
+12-24 15:12:12.632 I/NamespaceManager( 5620): Package com.google.android.crashrecovery name not found! Using module version.
+12-24 15:12:12.637 I/NamespaceManager( 5620): Package com.google.android.crashrecovery name not found! Using module version.
+12-24 15:12:12.761 I/NamespaceManager( 5620): Package com.google.android.crashrecovery name not found! Using module version.
+12-24 15:12:12.796 I/NamespaceManager( 5620): Package com.google.android.crashrecovery name not found! Using module version.
+12-24 15:12:12.844 I/NamespaceManager( 5620): Package com.google.android.crashrecovery name not found! Using module version.
+12-24 15:12:12.973 I/NamespaceManager( 5620): Package com.google.android.crashrecovery name not found! Using module version.
+12-24 15:12:12.981 I/NamespaceManager( 5620): Package com.google.android.crashrecovery name not found! Using module version.
+12-24 15:12:13.184 W/A       ( 1918): Can't format flag AndroidGsaVelourJars__velour_crashtest_jar__name to integer.
+12-24 15:12:13.223 I/NamespaceManager( 5620): Package com.google.android.crashrecovery name not found! Using module version.
+12-24 15:12:13.395 I/NamespaceManager( 5620): Package com.google.android.crashrecovery name not found! Using module version.
+12-24 15:12:13.398 I/NamespaceManager( 5620): Package com.google.android.crashrecovery name not found! Using module version.
+12-24 15:12:13.692 W/A       ( 1918): Can't format flag AndroidGsaVelourJars__velour_crashtest_jar__name to integer.
+12-24 15:12:14.110 I/NamespaceManager( 5620): Package com.google.android.crashrecovery name not found! Using module version.
+12-24 15:12:14.503 I/NamespaceManager( 5620): Package com.google.android.crashrecovery name not found! Using module version.
+12-24 15:12:14.519 I/NamespaceManager( 5620): Package com.google.android.crashrecovery name not found! Using module version.
+12-24 15:12:14.551 I/NamespaceManager( 5620): Package com.google.android.crashrecovery name not found! Using module version.
+12-24 15:12:14.581 I/NamespaceManager( 5620): Package com.google.android.crashrecovery name not found! Using module version.
+12-24 15:12:14.602 I/NamespaceManager( 5620): Package com.google.android.crashrecovery name not found! Using module version.
+12-24 15:12:14.622 I/NamespaceManager( 5620): Package com.google.android.crashrecovery name not found! Using module version.
+12-24 15:12:14.656 I/NamespaceManager( 5620): Package com.google.android.crashrecovery name not found! Using module version.
+12-24 15:12:14.766 I/NamespaceManager( 5620): Package com.google.android.crashrecovery name not found! Using module version.
+12-24 15:12:14.938 W/libc    ( 3032): Access denied finding property "persist.adb.tls_server.enable"
+12-24 15:12:14.938 W/libc    ( 3032): Access denied finding property "service.adb.tls.port"
+12-24 15:12:14.944 I/NamespaceManager( 5620): Package com.google.android.crashrecovery name not found! Using module version.
+12-24 15:12:14.963 I/NamespaceManager( 5620): Package com.google.android.crashrecovery name not found! Using module version.
+12-24 15:12:15.208 I/NamespaceManager( 5620): Package com.google.android.crashrecovery name not found! Using module version.
+12-24 15:12:15.257 I/NamespaceManager( 5620): Package com.google.android.crashrecovery name not found! Using module version.
+12-24 15:12:15.427 I/NamespaceManager( 5620): Package com.google.android.crashrecovery name not found! Using module version.
+12-24 15:12:15.615 I/NamespaceManager( 5620): Package com.google.android.crashrecovery name not found! Using module version.
+12-24 15:12:15.632 I/NamespaceManager( 5620): Package com.google.android.crashrecovery name not found! Using module version.
+12-24 15:12:15.925 I/NamespaceManager( 5620): Package com.google.android.crashrecovery name not found! Using module version.
+12-24 15:12:15.982 I/NamespaceManager( 5620): Package com.google.android.crashrecovery name not found! Using module version.
+12-24 15:12:15.986 I/NamespaceManager( 5620): Package com.google.android.crashrecovery name not found! Using module version.
+12-24 15:12:16.002 I/NamespaceManager( 5620): Package com.google.android.crashrecovery name not found! Using module version.
+12-24 15:12:16.056 I/NamespaceManager( 5620): Package com.google.android.crashrecovery name not found! Using module version.
+12-24 15:12:16.104 I/NamespaceManager( 5620): Package com.google.android.crashrecovery name not found! Using module version.
+12-24 15:12:16.281 I/NamespaceManager( 5620): Package com.google.android.crashrecovery name not found! Using module version.
+12-24 15:12:16.388 I/NamespaceManager( 5620): Package com.google.android.crashrecovery name not found! Using module version.
+12-24 15:12:16.505 I/NamespaceManager( 5620): Package com.google.android.crashrecovery name not found! Using module version.
