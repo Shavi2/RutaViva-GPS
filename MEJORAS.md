@@ -1,6 +1,6 @@
 # MEJORAS.md — Plan de mejora de RutaViva GPS
 
-> **Estado final:** hechos todos los ítems de las Fases 0, 1 y 2, salvo los de «No se hace». Pruebas: 255 unitarias (`node --test "tests/unit/*.test.js"`) y 140 e2e (`node tests/run.cjs`: 136 en verde, 2 en vivo que se saltan sin `RV_LIVE=1` y las 2 de `07-capturas`, que necesitan el mapa real), sin `[BUG]` abiertos.
+> **Estado final:** hechos todos los ítems de las Fases 0, 1 y 2, salvo los de «No se hace». Pruebas: 255 unitarias (`node --test "tests/unit/*.test.js"`) y 144 e2e (`node tests/run.cjs`: 140 en verde, 2 en vivo que se saltan sin `RV_LIVE=1` y las 2 de `07-capturas`, que necesitan el mapa real), sin `[BUG]` abiertos.
 
 Rama: `mejoras-oficina`. Fuentes: auditorías de arquitecto, revisor (REQUEST CHANGES: 1 ALTA, 12 MEDIAS, 22 BAJAS) y qa (13 bugs). Arnés e2e de qa en `tests/`: 100 tests, 86 pasan, 12 `[BUG]` fallan a propósito y 2 son en vivo (se saltan).
 
@@ -573,5 +573,8 @@ La disposición de la pantalla no cambia; cambian el mapa, los edificios, el mod
 
 - **Orden de las capas:** suelo → ruta → `rv-ciudad` → `rv-faros` → ruta atenuada → `rv-giro` → textos → `rv-signs` → `rv-vehiculo`. En satélite no hay ciudad ni textos, pero el resto del orden es el mismo.
 - **Calidad** (`settings.calidad`): `auto`, `alta`, `media` o `baja`. En `auto` se parte de la tarjeta gráfica y se baja un nivel si los cuadros tardan más de 46 ms de media; se recuerda en `rv_gpu`. La geometría en memoria está limitada (190, 110 y 60 MB).
-- **Interfaz añadida:** ids `mVeh gL gOtro gPl calP`; atributos `data-cal data-modelo data-color data-ex`; clases `vCard gEsc gMod gCol gOtro gPl` y `body.v3d`; `html[data-tema]`. Claves nuevas dentro de `rv_settings`: `calidad` y `vehiculo`.
+- **Contextos WebGL:** solo hay dos, el del mapa y `contextoEstudio()` (garaje, miniaturas y nombre de la tarjeta). No se crea ninguno más y nunca se llama a `loseContext()`: en Android 14 con la WebView de fábrica, el garaje y el mapa se quedaban en blanco. El escaparate `#gL` es un lienzo 2D al que se copia lo dibujado.
+- **Si Android retira la tarjeta gráfica** (`webglcontextrestored`), `escena.js` lanza `recargar` y el controlador vuelve a poner el estilo entero: MapLibre 4 no repone por sí solo las calles, los nombres ni la ruta.
+- **`movil/RvTelefono.java`** (el workflow lo copia en el proyecto de Capacitor): `barras({ color, claro })` pone las barras del teléfono a juego con el mapa (`ponTema()`), y `window.RvSeguro` recuerda si la app se cerró de golpe al estrenar los gráficos 3D. En ese caso `escena.sencillos` es `true` y se dibujan los bloques lisos y la flecha hasta que se toque una calidad en Capas.
+- **Interfaz añadida:** ids `mVeh gL gOtro gPl calP`; atributos `data-cal data-modelo data-color data-ex`; clases `vCard gEsc gMod gCol gOtro gPl` y `body.v3d`; `html[data-tema]`. Claves nuevas dentro de `rv_settings`: `calidad` y `vehiculo`; aparte, `rv_gpu` y `rv_avisoSencillos`.
 - **Pruebas:** `tests/unit/mapa3d.test.js`, `tests/unit/vehiculo.test.js` y `tests/10-graficos.test.cjs`, con una ciudad inventada (`tests/unit/mvt.js`). `node tools/escenas.cjs [filtro]` hace capturas con el mapa real donde haya red.

@@ -168,7 +168,7 @@ select{font:inherit;font-size:15px;color:var(--ink);background:var(--bg2);border
 .gPl{width:100%;height:52px;border-radius:12px;border:2px solid #15181d;background:#f4f5f7;color:#15181d;font:800 24px/1 Inter,system-ui,sans-serif;letter-spacing:.08em;text-align:center;text-transform:uppercase;box-shadow:inset 22px 0 0 #1238a8}
 /* tipo de mapa con miniaturas */
 .styles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:16px}
-.sty{display:flex;flex-direction:column;gap:8px;font-weight:600;font-size:14px;text-align:left}
+.sty{display:flex;flex-direction:column;align-items:stretch;gap:8px;font-weight:600;font-size:14px;text-align:left}
 .sty i{display:block;height:86px;border-radius:16px;border:3px solid transparent;background-origin:border-box!important;box-shadow:inset 0 0 0 1px rgba(0,0,0,.08)}
 .sty.on i{border-color:var(--blue)}.sty.on{color:var(--blueTxt)}
 

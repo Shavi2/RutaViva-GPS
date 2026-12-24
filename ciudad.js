@@ -14,12 +14,13 @@ float h21(vec2 p){ vec3 q=fract(vec3(p.xyx)*.1031); q+=dot(q,q.yzx+33.33); retur
 vec3 cielo(vec3 d){ return mix(uHor,uCen,pow(clamp(d.z,0.,1.),.6)); }
 vec3 conNiebla(vec3 c,float d){ float f=smoothstep(uLejos.x,uLejos.y,d); return mix(c,uNiebla,f*f*(3.-2.*f)*.96); }
 /* edificios transparentes donde estorban: los que tapan tu vehículo y los que tapan la calle por la que vas a pasar.
-   Es un tramado que se abre hacia el centro (sin ordenar triángulos ni mezclar capas) */
-uniform vec4 uSeg[6]; uniform vec2 uSegW[6]; uniform int uNSeg; uniform float uRad;
+   Es un tramado que se abre hacia el centro (sin ordenar triángulos ni mezclar capas). A propósito sin enteros, «break» ni «return»:
+   la primera versión los usaba y hacía cerrarse a un Android 14 con un controlador gráfico antiguo */
+uniform vec4 uSeg[6]; uniform vec2 uSegW[6]; uniform float uNSeg; uniform float uRad;
 void ventana(){
-  float a=0.; if(uVeh.z>0.&&1./gl_FragCoord.w<=uVeh.w) a=1.-smoothstep(.45,1.,length((gl_FragCoord.xy-uVeh.xy)/vec2(uVeh.z,uVeh.z*1.2)));
-  for(int i=0;i<6;i++){ if(i>=uNSeg) break; vec2 d=uSeg[i].zw-uSeg[i].xy,q=gl_FragCoord.xy-uSeg[i].xy; float t=clamp(dot(q,d)/max(dot(d,d),1.),0.,1.),w=mix(uSegW[i].x,uSegW[i].y,t); if(gl_FragCoord.w>w*1.012) a=max(a,1.-smoothstep(.55,1.15,length(q-d*t)/(uRad*w))); }
-  if(a<=0.) return; ivec2 p=ivec2(gl_FragCoord.xy)&3; int b=((p.x^p.y)&1)*8+((p.y&1)*4)+(((p.x>>1)^(p.y>>1))&1)*2+((p.y>>1)&1); if(1.-a<(float(b)+.5)/16.) discard;
+  float a=step(.5,uVeh.z)*step(1.,gl_FragCoord.w*uVeh.w)*(1.-smoothstep(.45,1.,length((gl_FragCoord.xy-uVeh.xy)/(max(uVeh.z,1.)*vec2(1.,1.2)))));
+  if(uNSeg>0.) for(int i=0;i<6;i++){ vec2 d=uSeg[i].zw-uSeg[i].xy,q=gl_FragCoord.xy-uSeg[i].xy; float t=clamp(dot(q,d)/max(dot(d,d),1.),0.,1.),w=mix(uSegW[i].x,uSegW[i].y,t); a=max(a,step(float(i)+.5,uNSeg)*step(w*1.012,gl_FragCoord.w)*(1.-smoothstep(.55,1.15,length(q-d*t)/max(uRad*w,1e-4)))); }
+  vec2 p=mod(floor(gl_FragCoord.xy),4.),h=floor(p*.5),l=p-2.*h; if(1.-a<(8.*abs(l.x-l.y)+4.*l.y+2.*abs(h.x-h.y)+h.y+.5)/16.) discard;
 }`;
 const VS = COMUN + `
 layout(location=0) in vec4 a0; layout(location=1) in vec2 a1; layout(location=2) in vec4 a2; layout(location=3) in vec4 a3; layout(location=4) in vec4 a4;
@@ -225,7 +226,7 @@ export class Ciudad {
   ambiente(u) {
     const gl = this.gl, a = this.luz, v = (n, c) => gl.uniform3f(u[n], c[0], c[1], c[2]); v('uSol', a.sol); v('uSolC', a.solC); v('uCieloC', a.cieloC); v('uSueloC', a.sueloC); v('uNiebla', lin(a.niebla)); v('uHor', lin(a.horizonte)); v('uCen', lin(a.cenit)); v('uFarola', lin(a.farola)); gl.uniform1f(u.uNoche, a.noche);
     const q = this.veh; gl.uniform4f(u.uVeh, q ? q[0] : 0, q ? q[1] : 0, q ? q[2] : 0, q ? q[3] : 0);
-    const g = this.seg; gl.uniform1i(u.uNSeg, g ? g.k : 0); if (g) { gl.uniform4fv(u['uSeg[0]'], g.a); gl.uniform2fv(u['uSegW[0]'], g.w); gl.uniform1f(u.uRad, g.r); }
+    const g = this.seg; gl.uniform1f(u.uNSeg, g ? g.k : 0); if (g) { gl.uniform4fv(u['uSeg[0]'], g.a); gl.uniform2fv(u['uSegW[0]'], g.w); gl.uniform1f(u.uRad, g.r); }
   }
   /* dibuja los trozos visibles juntando los que van seguidos. que(trozo) → ¿toca ahora? */
   trozos(l, detalles, que) {
@@ -233,7 +234,7 @@ export class Ciudad {
     r.sort((a, b) => a[0] - b[0]); for (let i = 0; i < r.length;) { let a = r[i][0], n = r[i][1]; i++; while (i < r.length && r[i][0] === a + n) { n += r[i][1]; i++; } gl.drawElements(gl.TRIANGLES, n, gl.UNSIGNED_INT, a * 4); }
   }
   dibujaArboles(sombra) {
-    const gl = this.gl, u = this.pA.u, s = this.luz.sol; let hay = false; for (const l of this.lista) hay = hay || !!l.t.va; if (!hay) return; gl.useProgram(this.pA.p); if (!sombra) this.ambiente(u); else { gl.uniform4f(u.uVeh, 0, 0, 0, 0); gl.uniform1i(u.uNSeg, 0); }
+    const gl = this.gl, u = this.pA.u, s = this.luz.sol; let hay = false; for (const l of this.lista) hay = hay || !!l.t.va; if (!hay) return; gl.useProgram(this.pA.p); if (!sombra) this.ambiente(u); else { gl.uniform4f(u.uVeh, 0, 0, 0, 0); gl.uniform1f(u.uNSeg, 0); }
     gl.uniform1f(u.uPlano, sombra ? 1 : 0); const cerca = this.nivel === 'alta' ? 380 : 200, tope = this.lejos[1] * (sombra ? .6 : .97);
     for (const l of this.lista) if (l.t.va) {
       this.vista(u, l); gl.uniform2f(u.uDir, -s[0] / s[2] / l.mq, s[1] / s[2] / l.mq); gl.bindVertexArray(l.t.va); gl.bindBuffer(gl.ARRAY_BUFFER, l.t.ba);
