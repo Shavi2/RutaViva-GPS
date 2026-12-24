@@ -1,0 +1,15 @@
+[   58.418477] pci 7fd9:00:02.0: 0.000 Gb/s available PCIe bandwidth, limited by Unknown x0 link at 7fd9:00:02.0 (capable of 63.008 Gb/s with 8.0 GT/s PCIe x8 link)
+[   58.425455] pci_bus 7fd9:00: busn_res: [bus 00-ff] end is updated to 00
+[   58.425465] pci 7fd9:00:02.0: BAR 0 [mem 0xfc0000000-0xfc00fffff 64bit pref]: assigned
+[   58.678765] mlx5_core 7fd9:00:02.0: enabling device (0000 -> 0002)
+[   58.682001] mlx5_core 7fd9:00:02.0: firmware version: 14.30.5032
+[   58.818905] mlx5_core 7fd9:00:02.0: Flow counters bulk query buffer size increased, bulk_query_len(8)
+[   58.897877] hv_netvsc 7c1e5216-6370-7c1e-5216-63707c1e5216 eth0: VF registering: eth1
+[   58.898366] mlx5_core 7fd9:00:02.0 eth1: joined to eth0
+[   58.899057] mlx5_core 7fd9:00:02.0: MLX5E: StrdRq(0) RqSz(1024) StrdSz(256) RxCqeCmprss(0 basic)
+[   58.918818] mlx5_core 7fd9:00:02.0 enP32729s1: renamed from eth1
+[   58.945336] MACsec IEEE 802.1AE
+[   59.054900] mlx5_core 7fd9:00:02.0 enP32729s1: Link up
+[   59.083696] hv_netvsc 7c1e5216-6370-7c1e-5216-63707c1e5216 eth0: Data path switched to VF: enP32729s1
+[   59.083928] mlx5_core 7fd9:00:02.0 mlx5_0: Port: 1 Link ACTIVE
+[  129.892090] kvm: kvm [2723]: vcpu0, guest rIP: 0xffffffffa0403a51 Unhandled WRMSR(0xc0010007) = 0xffff
