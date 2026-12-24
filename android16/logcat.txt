@@ -1,0 +1,400 @@
+12-24 15:11:23.915 W/AutofillManagerServiceImpl(  674): remote service died: RemoteInlineSuggestionRenderService[ComponentInfo{com.google.android.ext.services/android.ext.services.autofill.InlineSuggestionRenderServiceImpl} 256909452 (unbound)]
+12-24 15:11:24.099 W/ActivityManager(  674): Scheduling restart of crashed service com.android.devicelockcontroller/.DeviceLockControllerService in 1000ms for connection
+12-24 15:11:24.125 W/ActivityManager(  674): Scheduling restart of crashed service com.android.devicelockcontroller/androidx.work.impl.background.systemjob.SystemJobService in 10974ms for connection
+12-24 15:11:24.153 E/JobServiceContext(  674): Binding died for com.android.devicelockcontroller but no running job on this context
+12-24 15:11:24.154 W/DeviceLockControllerConnectorImpl(  674): Binding died: com.android.devicelockcontroller/.DeviceLockControllerService but not bound, ignore.
+12-24 15:11:24.492 I/binder  (    0): undelivered transaction 110771, process died.
+12-24 15:11:26.501 I/AiAiEcho( 1909): Settings changed for uri: content://settings/secure/dropbox:data_app_crash
+12-24 15:11:26.711 I/binder  (    0): undelivered transaction 121416, process died.
+12-24 15:11:27.279 I/AiAiEcho( 1909): Settings changed for uri: content://settings/secure/dropbox:data_app_crash
+12-24 15:11:28.332 I/binder  (    0): undelivered transaction 129692, process died.
+12-24 15:11:28.770 W/libc    ( 2510): Access denied finding property "persist.adb.tls_server.enable"
+12-24 15:11:28.770 W/libc    ( 2510): Access denied finding property "service.adb.tls.port"
+12-24 15:11:29.032 W/LegacyMessageQueue( 3077): 	at org.chromium.support_lib_boundary.util.BoundaryInterfaceReflectionUtil$InvocationHandlerWithDelegateGetter.invoke(BoundaryInterfaceReflectionUtil.java:159)
+12-24 15:11:29.032 W/LegacyMessageQueue( 3077): 	at WV.ZY.run(chromium-TrichromeWebViewGoogle6432.aab-stable-694313738:98)
+12-24 15:11:29.096 W/LegacyMessageQueue( 3077): 	at org.chromium.support_lib_boundary.util.BoundaryInterfaceReflectionUtil$InvocationHandlerWithDelegateGetter.invoke(BoundaryInterfaceReflectionUtil.java:159)
+12-24 15:11:29.096 W/LegacyMessageQueue( 3077): 	at WV.ZY.run(chromium-TrichromeWebViewGoogle6432.aab-stable-694313738:98)
+12-24 15:11:29.378 W/libc    ( 2510): Access denied finding property "persist.adb.tls_server.enable"
+12-24 15:11:29.389 W/libc    ( 2510): Access denied finding property "service.adb.tls.port"
+12-24 15:11:31.957 W/chromium( 1798): [1224/151131.957829:WARNING:url_request_context_config.cc(715)] Unrecognized Cronet experimental option "enable_telemetry" with params "true
+12-24 15:11:31.957 W/chromium( 1798): 
+12-24 15:11:34.581 W/libc    ( 2510): Access denied finding property "persist.adb.tls_server.enable"
+12-24 15:11:34.581 W/libc    ( 2510): Access denied finding property "service.adb.tls.port"
+12-24 15:11:38.964 V/WifiLastResortWatchdog(  674): updateAvailableNetworks: size = 0
+12-24 15:11:38.964 V/WifiLastResortWatchdog(  674): mWatchdogFeatureEnabled: true
+12-24 15:11:38.964 V/WifiLastResortWatchdog(  674): mWatchdogAllowedToTrigger: true
+12-24 15:11:38.964 V/WifiLastResortWatchdog(  674): mRecentAvailableNetworks: 1
+12-24 15:11:38.964 V/WifiLastResortWatchdog(  674):  02:15:b2:00:00:01: "AndroidWifi" HasEverConnected: false, Failures: {Assoc: 0, Auth: 0, Dhcp: 0}, Age: 3
+12-24 15:11:38.964 V/WifiLastResortWatchdog(  674): mSsidFailureCount:
+12-24 15:11:38.964 V/WifiLastResortWatchdog(  674): "AndroidWifi": 1, HasEverConnected: false, Failures: {Assoc: 0, Auth: 0, Dhcp: 0}
+12-24 15:11:39.058 W/libc    ( 2510): Access denied finding property "persist.adb.tls_server.enable"
+12-24 15:11:39.058 W/libc    ( 2510): Access denied finding property "service.adb.tls.port"
+12-24 15:11:39.082 I/cn_CronetUrlRequestContext( 1415): destroyNativeStreamLocked org.chromium.net.impl.CronetBidirectionalStream@4b681d5
+12-24 15:11:39.979 W/Bugle   ( 3883): No subscription info to log for Primes crash metrics [CONTEXT sub_id=1 ]
+12-24 15:11:40.786 W/libc    ( 2510): Access denied finding property "persist.adb.tls_server.enable"
+12-24 15:11:40.787 W/libc    ( 2510): Access denied finding property "service.adb.tls.port"
+12-24 15:11:41.466 W/OverlayManager(  674): service 'idmap' died
+12-24 15:11:44.922 W/libc    ( 2510): Access denied finding property "persist.adb.tls_server.enable"
+12-24 15:11:44.940 W/libc    ( 2510): Access denied finding property "service.adb.tls.port"
+12-24 15:11:45.279 W/Bugle   ( 4144): No subscription info to log for Primes crash metrics [CONTEXT sub_id=1 ]
+12-24 15:11:45.476 W/libc    ( 1577): Access denied finding property "ro.hardware.chipname"
+12-24 15:11:45.707 W/libc    ( 1577): Access denied finding property "ro.hardware.chipname"
+12-24 15:11:46.070 W/libc    ( 1577): Access denied finding property "ro.hardware.chipname"
+12-24 15:11:46.142 W/libc    ( 1577): Access denied finding property "ro.hardware.chipname"
+12-24 15:11:49.653 I/cn_CronetUrlRequestContext( 3883): destroyNativeStreamLocked org.chromium.net.impl.CronetBidirectionalStream@6cf1da4
+12-24 15:11:49.890 W/libc    ( 2510): Access denied finding property "persist.adb.tls_server.enable"
+12-24 15:11:49.890 W/libc    ( 2510): Access denied finding property "service.adb.tls.port"
+12-24 15:11:50.262 I/cn_CronetUrlRequestContext( 3883): destroyNativeStreamLocked org.chromium.net.impl.CronetBidirectionalStream@ac617ce
+12-24 15:11:51.823 I/cn_CronetUrlRequestContext( 1577): destroyNativeStreamLocked org.chromium.net.impl.CronetBidirectionalStream@6245bec
+12-24 15:11:52.105 I/HeterodyneSyncScheduler( 1415): Scheduling Phenotype for a PhenotypeSyncImmediately(16, com.google.android.platform.system_server_watchdog) one off with window [1, 2] in seconds [CONTEXT service_id=51 ]
+12-24 15:11:53.346 W/OverlayManager(  674): service 'idmap' died
+12-24 15:11:55.489 W/libc    ( 2510): Access denied finding property "persist.adb.tls_server.enable"
+12-24 15:11:55.489 W/libc    ( 2510): Access denied finding property "service.adb.tls.port"
+12-24 15:11:57.546 W/libc    ( 2510): Access denied finding property "persist.adb.tls_server.enable"
+12-24 15:11:57.547 W/libc    ( 2510): Access denied finding property "service.adb.tls.port"
+12-24 15:12:05.207 D/nativeloader( 4583): Load /product/priv-app/Velvet/Velvet.apk!/lib/x86_64/libnative_crash_handler_jni.so using class loader ns product-clns-10 (caller=/product/priv-app/Velvet/Velvet.apk!classes2.dex): ok
+12-24 15:12:05.413 D/nativeloader( 4583): Load /system/lib64/libwebviewchromium_plat_support.so using class loader ns clns-12 (caller=/data/app/~~c-Hm2WseIjdhd1vNdT8z-g==/com.google.android.webview-oGclJ3kxOj2-01OIqOsYnQ==/WebViewGoogle.apk): ok
+12-24 15:12:05.420 I/chromium( 4583): [1224/151205.420451:INFO:variations_seed_loader.cc(67)] Failed to open file for reading.: No such file or directory (2)
+12-24 15:12:05.429 I/chromium( 4583): [1224/151205.429614:INFO:variations_seed_loader.cc(67)] Failed to open file for reading.: No such file or directory (2)
+12-24 15:12:05.596 I/ActivityManager(  674): Start proc 4621:com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0/u0i1 for  {com.google.android.googlequicksearchbox/org.chromium.content.app.SandboxedProcessService0:0}
+12-24 15:12:05.670 I/cr_WebViewApkApp( 4621): version=133.0.6943.137 (694313738) minSdkVersion=29 isBundle=false processName=com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0
+12-24 15:12:05.774 E/chromium( 4583): [ERROR:simple_file_enumerator.cc(21)] opendir /data/user/0/com.google.android.googlequicksearchbox/cache/webview_assistant/Default/HTTP Cache/Code Cache/wasm: No such file or directory (2)
+12-24 15:12:05.774 E/chromium( 4583): [ERROR:simple_index_file.cc(613)] Could not reconstruct index from disk
+12-24 15:12:05.774 E/chromium( 4583): [ERROR:simple_file_enumerator.cc(21)] opendir /data/user/0/com.google.android.googlequicksearchbox/cache/webview_assistant/Default/HTTP Cache/Code Cache/js: No such file or directory (2)
+12-24 15:12:05.774 E/chromium( 4583): [ERROR:simple_index_file.cc(613)] Could not reconstruct index from disk
+12-24 15:12:05.828 W/libc    ( 4583): Access denied finding property "vendor.mesa.log"
+12-24 15:12:05.828 W/libc    ( 4583): Access denied finding property "vendor.mesa.log.file"
+12-24 15:12:06.024 W/chromium( 4621): [WARNING:runtime_features.cc(560)] Fenced frames cannot be enabled in this configuration. Use --enable-features=FencedFrames instead.
+12-24 15:12:06.034 W/chromium( 4621): [WARNING:runtime_features.cc(585)] Topics cannot be enabled in this configuration. Use --enable-features=BrowsingTopics in addition.
+12-24 15:12:06.034 W/chromium( 4621): [WARNING:runtime_features.cc(606)] SharedStorage cannot be enabled in this configuration. Use --enable-features=SharedStorageAPI in addition.
+12-24 15:12:06.245 W/libc    ( 4583): Access denied finding property "vendor.mesa.vk.trace.per.submit"
+12-24 15:12:06.245 W/libc    ( 4583): Access denied finding property "vendor.mesa.gallium.print.optio"
+12-24 15:12:06.245 W/libc    ( 4583): Access denied finding property "vendor.mesa.vk.trace.frame"
+12-24 15:12:06.262 W/libc    ( 4583): Access denied finding property "vendor.mesa.vk.wsi.headless.swa"
+12-24 15:12:06.538 W/chromium( 4583): [1224/151206.538935:WARNING:components/cronet/url_request_context_config.cc:769] Unrecognized Cronet experimental option "enable_telemetry" with params "true
+12-24 15:12:06.538 W/chromium( 4583): 
+12-24 15:12:06.871 W/chromium( 4583): [WARNING:viz_main_impl.cc(85)] VizNullHypothesis is disabled (not a warning)
+12-24 15:12:08.163 I/keystore2(  253): system/security/keystore2/watchdog/src/lib.rs:377 - Watchdog thread idle -> terminating. Have a great day.
+12-24 15:12:14.457 W/ActivityTaskManager(  674): Force removing ActivityRecord{186580099 u0 com.rutaviva.app/.MainActivity t8 f}}: app died, no saved state
+12-24 15:12:14.458 I/AndroidRuntime( 3136): VM exiting with result code 0, cleanup skipped.
+12-24 15:12:14.467 I/ActivityManager(  674): Killing 3136:com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0/u0a216i0 (adj 0): isolated not needed
+12-24 15:12:14.680 I/binder  (    0): undelivered transaction 273051, process died.
+12-24 15:12:14.685 I/binder  (    0): undelivered transaction 272985, process died.
+12-24 15:12:16.048 I/cn_CronetUrlRequestContext( 1577): destroyNativeStreamLocked org.chromium.net.impl.CronetBidirectionalStream@1aaa2ea
+12-24 15:12:17.022 D/nativeloader( 4798): Load /system/lib64/libwebviewchromium_plat_support.so using class loader ns clns-11 (caller=/data/app/~~c-Hm2WseIjdhd1vNdT8z-g==/com.google.android.webview-oGclJ3kxOj2-01OIqOsYnQ==/WebViewGoogle.apk): ok
+12-24 15:12:17.031 I/chromium( 4798): [1224/151217.029911:INFO:variations_seed_loader.cc(67)] Failed to open file for reading.: No such file or directory (2)
+12-24 15:12:17.145 I/chromium( 4798): [INFO:variations_seed_loader.cc(67)] Failed to open file for reading.: No such file or directory (2)
+12-24 15:12:17.173 I/ActivityManager(  674): Start proc 4829:com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0/u0i2 for  {com.rutaviva.app/org.chromium.content.app.SandboxedProcessService0:0}
+12-24 15:12:17.185 W/chromium( 4798): [WARNING:dns_config_service_android.cc(81)] Failed to read DnsConfig.
+12-24 15:12:17.371 I/cr_WebViewApkApp( 4829): version=133.0.6943.137 (694313738) minSdkVersion=29 isBundle=false processName=com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0
+12-24 15:12:17.664 W/Capacitor( 4798): Unable to read file at path public/plugins
+12-24 15:12:17.732 W/libc    ( 4798): Access denied finding property "vendor.mesa.log"
+12-24 15:12:17.735 W/libc    ( 4798): Access denied finding property "vendor.mesa.log.file"
+12-24 15:12:17.782 V/Capacitor/AppPlugin( 4798): Notifying listeners for event appStateChange
+12-24 15:12:17.847 W/chromium( 4829): [WARNING:runtime_features.cc(560)] Fenced frames cannot be enabled in this configuration. Use --enable-features=FencedFrames instead.
+12-24 15:12:17.850 W/chromium( 4829): [WARNING:runtime_features.cc(585)] Topics cannot be enabled in this configuration. Use --enable-features=BrowsingTopics in addition.
+12-24 15:12:17.850 W/chromium( 4829): [WARNING:runtime_features.cc(606)] SharedStorage cannot be enabled in this configuration. Use --enable-features=SharedStorageAPI in addition.
+12-24 15:12:17.892 W/libc    ( 4798): Access denied finding property "vendor.mesa.vk.trace.per.submit"
+12-24 15:12:17.892 W/libc    ( 4798): Access denied finding property "vendor.mesa.gallium.print.optio"
+12-24 15:12:17.892 W/libc    ( 4798): Access denied finding property "vendor.mesa.vk.trace.frame"
+12-24 15:12:18.030 W/libc    ( 4798): Access denied finding property "vendor.mesa.vk.wsi.headless.swa"
+12-24 15:12:18.159 W/chromium( 4798): [WARNING:viz_main_impl.cc(85)] VizNullHypothesis is disabled (not a warning)
+12-24 15:12:18.826 V/WifiLastResortWatchdog(  674): updateAvailableNetworks: size = 0
+12-24 15:12:18.826 V/WifiLastResortWatchdog(  674): mWatchdogFeatureEnabled: true
+12-24 15:12:18.826 V/WifiLastResortWatchdog(  674): mWatchdogAllowedToTrigger: true
+12-24 15:12:18.826 V/WifiLastResortWatchdog(  674): mRecentAvailableNetworks: 1
+12-24 15:12:18.826 V/WifiLastResortWatchdog(  674):  02:15:b2:00:00:01: "AndroidWifi" HasEverConnected: false, Failures: {Assoc: 0, Auth: 0, Dhcp: 0}, Age: 4
+12-24 15:12:18.826 V/WifiLastResortWatchdog(  674): mSsidFailureCount:
+12-24 15:12:18.826 V/WifiLastResortWatchdog(  674): "AndroidWifi": 1, HasEverConnected: false, Failures: {Assoc: 0, Auth: 0, Dhcp: 0}
+12-24 15:12:20.700 I/Capacitor/Console( 4798): File:  - Line 349 - Msg: [object Object]
+12-24 15:12:20.702 I/Capacitor/Console( 4798): File: https://localhost/controlador.js - Line 648 - Msg: RVPLUGINS TextToSpeech,KeepAwake,Share,Filesystem,App
+12-24 15:12:20.702 I/Capacitor/Console( 4798): File:  - Line 349 - Msg: [object Object]
+12-24 15:12:20.861 V/Capacitor/Plugin( 4798): To native (Capacitor plugin): callbackId: 131325080, pluginId: RvTelefono, methodName: barras
+12-24 15:12:20.875 V/Capacitor( 4798): callback: 131325080, pluginId: RvTelefono, methodName: barras, methodData: {"color":"#e9edf1","claro":true}
+12-24 15:12:20.876 V/Capacitor/Plugin( 4798): To native (Capacitor plugin): callbackId: 131325081, pluginId: App, methodName: addListener
+12-24 15:12:20.876 V/Capacitor( 4798): callback: 131325081, pluginId: App, methodName: addListener, methodData: {"eventName":"backButton"}
+12-24 15:12:21.551 I/Capacitor/Console( 4798): File:  - Line 333 - Msg: undefined
+12-24 15:12:25.745 I/keystore2(  253): system/security/keystore2/watchdog/src/lib.rs:377 - Watchdog thread idle -> terminating. Have a great day.
+12-24 15:12:34.179 I/Capacitor/Console( 4798): File:  - Line 349 - Msg: [object Object]
+12-24 15:12:34.182 I/Capacitor/Console( 4798): File: https://localhost/controlador.js - Line 648 - Msg: RVPLUGINS TextToSpeech,KeepAwake,Share,Filesystem,App
+12-24 15:12:34.182 I/Capacitor/Console( 4798): File:  - Line 349 - Msg: [object Object]
+12-24 15:12:34.218 V/Capacitor/Plugin( 4798): To native (Capacitor plugin): callbackId: 98908788, pluginId: RvTelefono, methodName: barras
+12-24 15:12:34.218 V/Capacitor( 4798): callback: 98908788, pluginId: RvTelefono, methodName: barras, methodData: {"color":"#e9edf1","claro":true}
+12-24 15:12:34.219 V/Capacitor/Plugin( 4798): To native (Capacitor plugin): callbackId: 98908789, pluginId: App, methodName: addListener
+12-24 15:12:34.220 V/Capacitor( 4798): callback: 98908789, pluginId: App, methodName: addListener, methodData: {"eventName":"backButton"}
+12-24 15:12:34.412 V/WifiLastResortWatchdog(  674): updateAvailableNetworks: size = 0
+12-24 15:12:34.412 V/WifiLastResortWatchdog(  674): mWatchdogFeatureEnabled: true
+12-24 15:12:34.412 V/WifiLastResortWatchdog(  674): mWatchdogAllowedToTrigger: true
+12-24 15:12:34.412 V/WifiLastResortWatchdog(  674): mRecentAvailableNetworks: 1
+12-24 15:12:34.412 V/WifiLastResortWatchdog(  674):  02:15:b2:00:00:01: "AndroidWifi" HasEverConnected: false, Failures: {Assoc: 0, Auth: 0, Dhcp: 0}, Age: 5
+12-24 15:12:34.412 V/WifiLastResortWatchdog(  674): mSsidFailureCount:
+12-24 15:12:34.412 V/WifiLastResortWatchdog(  674): "AndroidWifi": 1, HasEverConnected: false, Failures: {Assoc: 0, Auth: 0, Dhcp: 0}
+12-24 15:12:34.545 I/Capacitor/Console( 4798): File:  - Line 333 - Msg: undefined
+12-24 15:12:36.398 I/xyq     ( 1769): processToken binder died, :search process likely died
+12-24 15:12:36.399 I/Opa2NgaEvent( 1769): Search process died, resetting state.
+12-24 15:12:36.399 W/OpaStateMachine( 1769): Search process died, entering IDLE
+12-24 15:12:36.402 I/ActivityManager(  674): Process com.google.android.googlequicksearchbox:search (pid 1798) has died: cch+5 CEM 
+12-24 15:12:46.424 D/ActivityManager(  674): freezing 4621 com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0
+12-24 15:12:46.578 D/nativeloader( 5222): Load /product/priv-app/Velvet/Velvet.apk!/lib/x86_64/libnative_crash_handler_jni.so using class loader ns product-clns-10 (caller=/product/priv-app/Velvet/Velvet.apk!classes2.dex): ok
+12-24 15:12:49.622 W/ActivityManager(  674): Scheduling restart of crashed service com.google.android.settings.intelligence/.modules.appsearchindexing.impl.AppSearchIndexUpdateJobService in 1000ms for connection
+12-24 15:12:49.854 I/binder  (    0): undelivered transaction 302070, process died.
+12-24 15:12:49.868 I/binder  (    0): undelivered transaction 302072, process died.
+12-24 15:12:49.880 I/binder  (    0): undelivered transaction 302071, process died.
+12-24 15:12:49.883 I/binder  (    0): undelivered transaction 302394, process died.
+12-24 15:12:50.447 W/Capacitor/Console( 4798): File:  - Line 1 - Msg: Canvas2D: Multiple readback operations using getImageData are faster with the willReadFrequently attribute set to true. See: https://html.spec.whatwg.org/multipage/canvas.html#concept-canvas-will-read-frequently
+12-24 15:12:51.604 V/WifiLastResortWatchdog(  674): updateAvailableNetworks: size = 0
+12-24 15:12:51.604 V/WifiLastResortWatchdog(  674): mWatchdogFeatureEnabled: true
+12-24 15:12:51.604 V/WifiLastResortWatchdog(  674): mWatchdogAllowedToTrigger: true
+12-24 15:12:51.604 V/WifiLastResortWatchdog(  674): mRecentAvailableNetworks: 1
+12-24 15:12:51.604 V/WifiLastResortWatchdog(  674):  02:15:b2:00:00:01: "AndroidWifi" HasEverConnected: false, Failures: {Assoc: 0, Auth: 0, Dhcp: 0}, Age: 6
+12-24 15:12:51.604 V/WifiLastResortWatchdog(  674): mSsidFailureCount:
+12-24 15:12:51.604 V/WifiLastResortWatchdog(  674): "AndroidWifi": 1, HasEverConnected: false, Failures: {Assoc: 0, Auth: 0, Dhcp: 0}
+12-24 15:12:57.483 I/Capacitor/Console( 4798): File:  - Line 349 - Msg: [object Object]
+12-24 15:12:57.486 I/Capacitor/Console( 4798): File: https://localhost/controlador.js - Line 648 - Msg: RVPLUGINS TextToSpeech,KeepAwake,Share,Filesystem,App
+12-24 15:12:57.486 I/Capacitor/Console( 4798): File:  - Line 349 - Msg: [object Object]
+12-24 15:12:57.618 V/Capacitor/Plugin( 4798): To native (Capacitor plugin): callbackId: 89033347, pluginId: RvTelefono, methodName: barras
+12-24 15:12:57.618 V/Capacitor( 4798): callback: 89033347, pluginId: RvTelefono, methodName: barras, methodData: {"color":"#0f1a30","claro":false}
+12-24 15:12:57.619 V/Capacitor/Plugin( 4798): To native (Capacitor plugin): callbackId: 89033348, pluginId: App, methodName: addListener
+12-24 15:12:57.619 V/Capacitor( 4798): callback: 89033348, pluginId: App, methodName: addListener, methodData: {"eventName":"backButton"}
+12-24 15:12:58.161 I/Capacitor/Console( 4798): File:  - Line 333 - Msg: undefined
+12-24 15:13:12.802 W/chromium( 4798): [WARNING:spdy_session.cc(2980)] Received HEADERS for invalid stream 23
+12-24 15:13:20.105 I/Capacitor/Console( 4798): File:  - Line 349 - Msg: [object Object]
+12-24 15:13:20.106 I/Capacitor/Console( 4798): File:  - Line 349 - Msg: [object Object]
+12-24 15:13:20.106 V/Capacitor/Plugin( 4798): To native (Capacitor plugin): callbackId: 89033349, pluginId: KeepAwake, methodName: keepAwake
+12-24 15:13:20.106 V/Capacitor( 4798): callback: 89033349, pluginId: KeepAwake, methodName: keepAwake, methodData: {}
+12-24 15:13:20.106 V/Capacitor/Plugin( 4798): To native (Capacitor plugin): callbackId: 89033350, pluginId: TextToSpeech, methodName: speak
+12-24 15:13:20.106 V/Capacitor( 4798): callback: 89033350, pluginId: TextToSpeech, methodName: speak, methodData: {"text":"Ruta de 1,2 kilómetros, unos 3 minutos. Comienza la ruta por Calle de Tetuán.","lang":"es-ES","rate":1,"pitch":1,"volume":1}
+12-24 15:13:21.000 V/Capacitor/TextToSpeechPlugin( 4798): Notifying listeners for event onRangeStart
+12-24 15:13:21.114 V/Capacitor/TextToSpeechPlugin( 4798): Notifying listeners for event onRangeStart
+12-24 15:13:21.185 V/Capacitor/TextToSpeechPlugin( 4798): Notifying listeners for event onRangeStart
+12-24 15:13:21.583 I/Capacitor/Console( 4798): File:  - Line 333 - Msg: undefined
+12-24 15:13:21.949 V/Capacitor/TextToSpeechPlugin( 4798): Notifying listeners for event onRangeStart
+12-24 15:13:22.084 V/Capacitor/TextToSpeechPlugin( 4798): Notifying listeners for event onRangeStart
+12-24 15:13:22.568 V/Capacitor/TextToSpeechPlugin( 4798): Notifying listeners for event onRangeStart
+12-24 15:13:22.805 V/Capacitor/TextToSpeechPlugin( 4798): Notifying listeners for event onRangeStart
+12-24 15:13:22.860 V/Capacitor/TextToSpeechPlugin( 4798): Notifying listeners for event onRangeStart
+12-24 15:13:23.012 V/Capacitor/TextToSpeechPlugin( 4798): Notifying listeners for event onRangeStart
+12-24 15:13:23.113 V/Capacitor/TextToSpeechPlugin( 4798): Notifying listeners for event onRangeStart
+12-24 15:13:23.263 V/Capacitor/TextToSpeechPlugin( 4798): Notifying listeners for event onRangeStart
+12-24 15:13:23.320 V/Capacitor/TextToSpeechPlugin( 4798): Notifying listeners for event onRangeStart
+12-24 15:13:27.154 I/Capacitor/Console( 4798): File:  - Line 333 - Msg: undefined
+12-24 15:13:27.155 I/Capacitor/Console( 4798): File:  - Line 349 - Msg: [object Object]
+12-24 15:13:28.272 V/Capacitor/Plugin( 4798): To native (Capacitor plugin): callbackId: 89033351, pluginId: TextToSpeech, methodName: speak
+12-24 15:13:28.272 V/Capacitor( 4798): callback: 89033351, pluginId: TextToSpeech, methodName: speak, methodData: {"text":"Ahora, gira a la izquierda por Plaza del Carmen","lang":"es-ES","rate":1,"pitch":1,"volume":1}
+12-24 15:13:29.458 V/Capacitor/TextToSpeechPlugin( 4798): Notifying listeners for event onRangeStart
+12-24 15:13:30.022 V/Capacitor/TextToSpeechPlugin( 4798): Notifying listeners for event onRangeStart
+12-24 15:13:30.296 V/Capacitor/TextToSpeechPlugin( 4798): Notifying listeners for event onRangeStart
+12-24 15:13:30.450 V/Capacitor/TextToSpeechPlugin( 4798): Notifying listeners for event onRangeStart
+12-24 15:13:30.572 V/Capacitor/TextToSpeechPlugin( 4798): Notifying listeners for event onRangeStart
+12-24 15:13:31.127 V/Capacitor/TextToSpeechPlugin( 4798): Notifying listeners for event onRangeStart
+12-24 15:13:31.314 V/Capacitor/TextToSpeechPlugin( 4798): Notifying listeners for event onRangeStart
+12-24 15:13:31.693 V/Capacitor/TextToSpeechPlugin( 4798): Notifying listeners for event onRangeStart
+12-24 15:13:31.850 V/Capacitor/TextToSpeechPlugin( 4798): Notifying listeners for event onRangeStart
+12-24 15:13:34.066 I/Capacitor/Console( 4798): File:  - Line 333 - Msg: undefined
+12-24 15:13:36.292 I/Capacitor/Console( 4798): File:  - Line 349 - Msg: [object Object]
+12-24 15:13:37.159 V/Capacitor/Plugin( 4798): To native (Capacitor plugin): callbackId: 89033352, pluginId: TextToSpeech, methodName: speak
+12-24 15:13:37.159 V/Capacitor( 4798): callback: 89033352, pluginId: TextToSpeech, methodName: speak, methodData: {"text":"Ahora, gira a la derecha por Calle de las Tres Cruces","lang":"es-ES","rate":1,"pitch":1,"volume":1}
+12-24 15:13:37.476 V/Capacitor/TextToSpeechPlugin( 4798): Notifying listeners for event onRangeStart
+12-24 15:13:37.967 V/Capacitor/TextToSpeechPlugin( 4798): Notifying listeners for event onRangeStart
+12-24 15:13:38.252 V/Capacitor/TextToSpeechPlugin( 4798): Notifying listeners for event onRangeStart
+12-24 15:13:38.402 V/Capacitor/TextToSpeechPlugin( 4798): Notifying listeners for event onRangeStart
+12-24 15:13:38.568 V/Capacitor/TextToSpeechPlugin( 4798): Notifying listeners for event onRangeStart
+12-24 15:13:38.820 V/WifiLastResortWatchdog(  674): updateAvailableNetworks: size = 0
+12-24 15:13:38.820 V/WifiLastResortWatchdog(  674): mWatchdogFeatureEnabled: true
+12-24 15:13:38.820 V/WifiLastResortWatchdog(  674): mWatchdogAllowedToTrigger: true
+12-24 15:13:38.820 V/WifiLastResortWatchdog(  674): mRecentAvailableNetworks: 1
+12-24 15:13:38.820 V/WifiLastResortWatchdog(  674):  02:15:b2:00:00:01: "AndroidWifi" HasEverConnected: false, Failures: {Assoc: 0, Auth: 0, Dhcp: 0}, Age: 7
+12-24 15:13:38.820 V/WifiLastResortWatchdog(  674): mSsidFailureCount:
+12-24 15:13:38.820 V/WifiLastResortWatchdog(  674): "AndroidWifi": 1, HasEverConnected: false, Failures: {Assoc: 0, Auth: 0, Dhcp: 0}
+12-24 15:13:38.989 V/Capacitor/TextToSpeechPlugin( 4798): Notifying listeners for event onRangeStart
+12-24 15:13:39.194 V/Capacitor/TextToSpeechPlugin( 4798): Notifying listeners for event onRangeStart
+12-24 15:13:39.540 V/Capacitor/TextToSpeechPlugin( 4798): Notifying listeners for event onRangeStart
+12-24 15:13:39.640 V/Capacitor/TextToSpeechPlugin( 4798): Notifying listeners for event onRangeStart
+12-24 15:13:39.828 V/Capacitor/TextToSpeechPlugin( 4798): Notifying listeners for event onRangeStart
+12-24 15:13:40.104 V/Capacitor/TextToSpeechPlugin( 4798): Notifying listeners for event onRangeStart
+12-24 15:13:43.030 I/Capacitor/Console( 4798): File:  - Line 333 - Msg: undefined
+12-24 15:13:43.030 I/Capacitor/Console( 4798): File:  - Line 349 - Msg: [object Object]
+12-24 15:13:43.618 V/Capacitor/Plugin( 4798): To native (Capacitor plugin): callbackId: 89033353, pluginId: TextToSpeech, methodName: speak
+12-24 15:13:43.618 V/Capacitor( 4798): callback: 89033353, pluginId: TextToSpeech, methodName: speak, methodData: {"text":"En 150 metros, gira a la derecha por Gran Vía","lang":"es-ES","rate":1,"pitch":1,"volume":1}
+12-24 15:13:43.848 W/chromium( 5222): [1224/151343.848240:WARNING:url_request_context_config.cc(715)] Unrecognized Cronet experimental option "enable_telemetry" with params "true
+12-24 15:13:43.848 W/chromium( 5222): 
+12-24 15:13:44.342 V/Capacitor/TextToSpeechPlugin( 4798): Notifying listeners for event onRangeStart
+12-24 15:13:44.529 V/Capacitor/TextToSpeechPlugin( 4798): Notifying listeners for event onRangeStart
+12-24 15:13:46.122 V/Capacitor/TextToSpeechPlugin( 4798): Notifying listeners for event onRangeStart
+12-24 15:13:46.399 V/Capacitor/TextToSpeechPlugin( 4798): Notifying listeners for event onRangeStart
+12-24 15:13:46.562 V/Capacitor/TextToSpeechPlugin( 4798): Notifying listeners for event onRangeStart
+12-24 15:13:46.618 W/libc    ( 2510): Access denied finding property "persist.adb.tls_server.enable"
+12-24 15:13:46.618 W/libc    ( 2510): Access denied finding property "service.adb.tls.port"
+12-24 15:13:46.697 V/Capacitor/TextToSpeechPlugin( 4798): Notifying listeners for event onRangeStart
+12-24 15:13:47.188 V/Capacitor/TextToSpeechPlugin( 4798): Notifying listeners for event onRangeStart
+12-24 15:13:47.378 V/Capacitor/TextToSpeechPlugin( 4798): Notifying listeners for event onRangeStart
+12-24 15:13:47.644 I/Capacitor/Console( 4798): File:  - Line 349 - Msg: [object Object]
+12-24 15:13:47.644 I/Capacitor/Console( 4798): File:  - Line 349 - Msg: [object Object]
+12-24 15:13:47.658 V/Capacitor/Plugin( 4798): To native (Capacitor plugin): callbackId: 89033354, pluginId: TextToSpeech, methodName: stop
+12-24 15:13:47.658 V/Capacitor( 4798): callback: 89033354, pluginId: TextToSpeech, methodName: stop, methodData: {}
+12-24 15:13:47.658 V/Capacitor/Plugin( 4798): To native (Capacitor plugin): callbackId: 89033355, pluginId: TextToSpeech, methodName: speak
+12-24 15:13:47.658 V/Capacitor( 4798): callback: 89033355, pluginId: TextToSpeech, methodName: speak, methodData: {"text":"Ahora, gira a la derecha por Gran Vía","lang":"es-ES","rate":1,"pitch":1,"volume":1}
+12-24 15:13:47.970 V/Capacitor/TextToSpeechPlugin( 4798): Notifying listeners for event onRangeStart
+12-24 15:13:48.067 I/Capacitor/Console( 4798): File:  - Line 333 - Msg: undefined
+12-24 15:13:48.502 V/Capacitor/TextToSpeechPlugin( 4798): Notifying listeners for event onRangeStart
+12-24 15:13:48.767 V/Capacitor/TextToSpeechPlugin( 4798): Notifying listeners for event onRangeStart
+12-24 15:13:48.990 V/Capacitor/TextToSpeechPlugin( 4798): Notifying listeners for event onRangeStart
+12-24 15:13:49.084 V/Capacitor/TextToSpeechPlugin( 4798): Notifying listeners for event onRangeStart
+12-24 15:13:49.552 V/Capacitor/TextToSpeechPlugin( 4798): Notifying listeners for event onRangeStart
+12-24 15:13:49.728 V/Capacitor/TextToSpeechPlugin( 4798): Notifying listeners for event onRangeStart
+12-24 15:13:50.079 V/Capacitor/TextToSpeechPlugin( 4798): Notifying listeners for event onRangeStart
+12-24 15:13:53.037 I/Capacitor/Console( 4798): File:  - Line 333 - Msg: undefined
+12-24 15:13:53.551 I/Capacitor/Console( 4798): File:  - Line 349 - Msg: [object Object]
+12-24 15:13:54.778 V/Capacitor/Plugin( 4798): To native (Capacitor plugin): callbackId: 89033356, pluginId: TextToSpeech, methodName: speak
+12-24 15:13:54.779 V/Capacitor( 4798): callback: 89033356, pluginId: TextToSpeech, methodName: speak, methodData: {"text":"Semáforo a 150 metros","lang":"es-ES","rate":1,"pitch":1,"volume":1}
+12-24 15:13:54.940 V/Capacitor/TextToSpeechPlugin( 4798): Notifying listeners for event onRangeStart
+12-24 15:13:55.574 V/Capacitor/TextToSpeechPlugin( 4798): Notifying listeners for event onRangeStart
+12-24 15:13:55.671 V/Capacitor/TextToSpeechPlugin( 4798): Notifying listeners for event onRangeStart
+12-24 15:13:58.408 I/Capacitor/Console( 4798): File:  - Line 333 - Msg: undefined
+12-24 15:13:58.408 I/Capacitor/Console( 4798): File:  - Line 349 - Msg: [object Object]
+12-24 15:13:59.756 V/Capacitor/Plugin( 4798): To native (Capacitor plugin): callbackId: 89033357, pluginId: TextToSpeech, methodName: speak
+12-24 15:13:59.757 V/Capacitor( 4798): callback: 89033357, pluginId: TextToSpeech, methodName: speak, methodData: {"text":"En 500 metros, gira a la izquierda por Calle de Alcalá","lang":"es-ES","rate":1,"pitch":1,"volume":1}
+12-24 15:13:59.988 V/Capacitor/TextToSpeechPlugin( 4798): Notifying listeners for event onRangeStart
+12-24 15:14:00.169 V/Capacitor/TextToSpeechPlugin( 4798): Notifying listeners for event onRangeStart
+12-24 15:14:01.381 V/Capacitor/TextToSpeechPlugin( 4798): Notifying listeners for event onRangeStart
+12-24 15:14:01.621 V/Capacitor/TextToSpeechPlugin( 4798): Notifying listeners for event onRangeStart
+12-24 15:14:01.788 V/Capacitor/TextToSpeechPlugin( 4798): Notifying listeners for event onRangeStart
+12-24 15:14:01.913 V/Capacitor/TextToSpeechPlugin( 4798): Notifying listeners for event onRangeStart
+12-24 15:14:02.457 V/Capacitor/TextToSpeechPlugin( 4798): Notifying listeners for event onRangeStart
+12-24 15:14:02.659 V/Capacitor/TextToSpeechPlugin( 4798): Notifying listeners for event onRangeStart
+12-24 15:14:03.002 V/Capacitor/TextToSpeechPlugin( 4798): Notifying listeners for event onRangeStart
+12-24 15:14:03.193 V/Capacitor/TextToSpeechPlugin( 4798): Notifying listeners for event onRangeStart
+12-24 15:14:04.544 I/Capacitor/Console( 4798): File:  - Line 333 - Msg: undefined
+12-24 15:14:06.749 I/Capacitor/Console( 4798): File:  - Line 349 - Msg: [object Object]
+12-24 15:14:07.865 V/Capacitor/AppPlugin( 4798): Notifying listeners for event pause
+12-24 15:14:07.869 V/Capacitor/Plugin( 4798): To native (Capacitor plugin): callbackId: 89033358, pluginId: TextToSpeech, methodName: speak
+12-24 15:14:07.870 V/Capacitor( 4798): callback: 89033358, pluginId: TextToSpeech, methodName: speak, methodData: {"text":"Límite de velocidad, 30","lang":"es-ES","rate":1,"pitch":1,"volume":1}
+12-24 15:14:08.222 V/Capacitor/TextToSpeechPlugin( 4798): Notifying listeners for event onRangeStart
+12-24 15:14:08.680 V/Capacitor/TextToSpeechPlugin( 4798): Notifying listeners for event onRangeStart
+12-24 15:14:08.791 V/Capacitor/TextToSpeechPlugin( 4798): Notifying listeners for event onRangeStart
+12-24 15:14:09.575 V/Capacitor/TextToSpeechPlugin( 4798): Notifying listeners for event onRangeStart
+12-24 15:14:09.858 V/Capacitor/AppPlugin( 4798): Notifying listeners for event appStateChange
+12-24 15:14:10.078 E/chromium( 4829): [ERROR:tile_manager.cc(937)] WARNING: tile memory limits exceeded, some content may not draw
+12-24 15:14:10.078 E/chromium( 4829): [ERROR:tile_manager.cc(937)] WARNING: tile memory limits exceeded, some content may not draw
+12-24 15:14:10.529 I/Capacitor/Console( 4798): File:  - Line 333 - Msg: undefined
+12-24 15:14:10.683 I/Capacitor/Console( 4798): File:  - Line 349 - Msg: [object Object]
+12-24 15:14:10.684 V/Capacitor/Plugin( 4798): To native (Capacitor plugin): callbackId: 89033359, pluginId: TextToSpeech, methodName: speak
+12-24 15:14:10.684 V/Capacitor( 4798): callback: 89033359, pluginId: TextToSpeech, methodName: speak, methodData: {"text":"Atención, vas a 50. El límite es 30","lang":"es-ES","rate":1,"pitch":1,"volume":1}
+12-24 15:14:10.984 V/Capacitor/TextToSpeechPlugin( 4798): Notifying listeners for event onRangeStart
+12-24 15:14:11.779 V/Capacitor/TextToSpeechPlugin( 4798): Notifying listeners for event onRangeStart
+12-24 15:14:12.031 V/Capacitor/AppPlugin( 4798): Notifying listeners for event appStateChange
+12-24 15:14:12.031 V/Capacitor/AppPlugin( 4798): Notifying listeners for event resume
+12-24 15:14:12.115 V/Capacitor/TextToSpeechPlugin( 4798): Notifying listeners for event onRangeStart
+12-24 15:14:12.208 V/Capacitor/TextToSpeechPlugin( 4798): Notifying listeners for event onRangeStart
+12-24 15:14:13.273 V/Capacitor/TextToSpeechPlugin( 4798): Notifying listeners for event onRangeStart
+12-24 15:14:13.443 V/Capacitor/TextToSpeechPlugin( 4798): Notifying listeners for event onRangeStart
+12-24 15:14:13.840 V/Capacitor/TextToSpeechPlugin( 4798): Notifying listeners for event onRangeStart
+12-24 15:14:14.115 V/Capacitor/TextToSpeechPlugin( 4798): Notifying listeners for event onRangeStart
+12-24 15:14:15.107 I/Capacitor/Console( 4798): File:  - Line 333 - Msg: undefined
+12-24 15:14:15.651 I/Capacitor/Console( 4798): File:  - Line 349 - Msg: [object Object]
+12-24 15:14:16.577 V/Capacitor/Plugin( 4798): To native (Capacitor plugin): callbackId: 89033360, pluginId: TextToSpeech, methodName: speak
+12-24 15:14:16.578 V/Capacitor( 4798): callback: 89033360, pluginId: TextToSpeech, methodName: speak, methodData: {"text":"Semáforo a 150 metros","lang":"es-ES","rate":1,"pitch":1,"volume":1}
+12-24 15:14:16.949 V/Capacitor/TextToSpeechPlugin( 4798): Notifying listeners for event onRangeStart
+12-24 15:14:17.635 V/Capacitor/TextToSpeechPlugin( 4798): Notifying listeners for event onRangeStart
+12-24 15:14:17.722 V/Capacitor/TextToSpeechPlugin( 4798): Notifying listeners for event onRangeStart
+12-24 15:14:20.009 I/Capacitor/Console( 4798): File:  - Line 333 - Msg: undefined
+12-24 15:14:21.023 I/Capacitor/Console( 4798): File:  - Line 349 - Msg: [object Object]
+12-24 15:14:22.065 V/Capacitor/Plugin( 4798): To native (Capacitor plugin): callbackId: 89033361, pluginId: TextToSpeech, methodName: speak
+12-24 15:14:22.066 V/Capacitor( 4798): callback: 89033361, pluginId: TextToSpeech, methodName: speak, methodData: {"text":"En 300 metros, gira a la izquierda por Calle de Alcalá","lang":"es-ES","rate":1,"pitch":1,"volume":1}
+12-24 15:14:22.381 V/Capacitor/TextToSpeechPlugin( 4798): Notifying listeners for event onRangeStart
+12-24 15:14:22.551 V/Capacitor/TextToSpeechPlugin( 4798): Notifying listeners for event onRangeStart
+12-24 15:14:23.797 V/Capacitor/TextToSpeechPlugin( 4798): Notifying listeners for event onRangeStart
+12-24 15:14:23.848 W/libc    ( 6141): Access denied finding property "ro.debuggable"
+12-24 15:14:23.913 D/nativeloader( 6141): Load /product/app/Photos/Photos.apk!/lib/x86_64/libnative_crash_handler_jni.so using class loader ns product-clns-9 (caller=/product/app/Photos/Photos.apk!classes4.dex): ok
+12-24 15:14:24.054 V/Capacitor/TextToSpeechPlugin( 4798): Notifying listeners for event onRangeStart
+12-24 15:14:24.208 V/Capacitor/TextToSpeechPlugin( 4798): Notifying listeners for event onRangeStart
+12-24 15:14:24.339 V/Capacitor/TextToSpeechPlugin( 4798): Notifying listeners for event onRangeStart
+12-24 15:14:24.909 V/Capacitor/TextToSpeechPlugin( 4798): Notifying listeners for event onRangeStart
+12-24 15:14:25.083 I/Capacitor/Console( 4798): File:  - Line 349 - Msg: [object Object]
+12-24 15:14:25.083 I/Capacitor/Console( 4798): File:  - Line 349 - Msg: [object Object]
+12-24 15:14:25.137 V/Capacitor/TextToSpeechPlugin( 4798): Notifying listeners for event onRangeStart
+12-24 15:14:25.455 V/Capacitor/TextToSpeechPlugin( 4798): Notifying listeners for event onRangeStart
+12-24 15:14:25.597 V/Capacitor/TextToSpeechPlugin( 4798): Notifying listeners for event onRangeStart
+12-24 15:14:26.042 V/Capacitor/Plugin( 4798): To native (Capacitor plugin): callbackId: 89033362, pluginId: TextToSpeech, methodName: stop
+12-24 15:14:26.042 V/Capacitor( 4798): callback: 89033362, pluginId: TextToSpeech, methodName: stop, methodData: {}
+12-24 15:14:26.042 V/Capacitor/Plugin( 4798): To native (Capacitor plugin): callbackId: 89033363, pluginId: TextToSpeech, methodName: speak
+12-24 15:14:26.042 V/Capacitor( 4798): callback: 89033363, pluginId: TextToSpeech, methodName: speak, methodData: {"text":"Ahora, gira a la izquierda por Calle de Alcalá","lang":"es-ES","rate":1,"pitch":1,"volume":1}
+12-24 15:14:26.199 V/Capacitor/TextToSpeechPlugin( 4798): Notifying listeners for event onRangeStart
+12-24 15:14:26.765 V/Capacitor/TextToSpeechPlugin( 4798): Notifying listeners for event onRangeStart
+12-24 15:14:26.768 I/Capacitor/Console( 4798): File:  - Line 349 - Msg: [object Object]
+12-24 15:14:26.768 I/Capacitor/Console( 4798): File: https://localhost/controlador.js - Line 648 - Msg: RVPLUGINS TextToSpeech,KeepAwake,Share,Filesystem,App
+12-24 15:14:26.769 I/Capacitor/Console( 4798): File:  - Line 349 - Msg: [object Object]
+12-24 15:14:26.928 V/Capacitor/Plugin( 4798): To native (Capacitor plugin): callbackId: 74057067, pluginId: RvTelefono, methodName: barras
+12-24 15:14:26.928 V/Capacitor( 4798): callback: 74057067, pluginId: RvTelefono, methodName: barras, methodData: {"color":"#e9edf1","claro":true}
+12-24 15:14:26.929 V/Capacitor/Plugin( 4798): To native (Capacitor plugin): callbackId: 74057068, pluginId: App, methodName: addListener
+12-24 15:14:26.929 V/Capacitor( 4798): callback: 74057068, pluginId: App, methodName: addListener, methodData: {"eventName":"backButton"}
+12-24 15:14:27.040 V/Capacitor/TextToSpeechPlugin( 4798): Notifying listeners for event onRangeStart
+12-24 15:14:27.193 V/Capacitor/TextToSpeechPlugin( 4798): Notifying listeners for event onRangeStart
+12-24 15:14:27.310 V/Capacitor/TextToSpeechPlugin( 4798): Notifying listeners for event onRangeStart
+12-24 15:14:27.420 I/Capacitor/Console( 4798): File:  - Line 333 - Msg: undefined
+12-24 15:14:27.882 V/Capacitor/TextToSpeechPlugin( 4798): Notifying listeners for event onRangeStart
+12-24 15:14:28.078 V/Capacitor/TextToSpeechPlugin( 4798): Notifying listeners for event onRangeStart
+12-24 15:14:28.425 V/Capacitor/TextToSpeechPlugin( 4798): Notifying listeners for event onRangeStart
+12-24 15:14:28.565 V/Capacitor/TextToSpeechPlugin( 4798): Notifying listeners for event onRangeStart
+12-24 15:14:29.563 I/Capacitor/Console( 4798): File:  - Line 333 - Msg: undefined
+12-24 15:14:45.036 W/ActivityTaskManager(  674): Force removing ActivityRecord{5905911 u0 com.rutaviva.app/.MainActivity t9 f}}: app died, no saved state
+12-24 15:14:45.041 I/AndroidRuntime( 4829): VM exiting with result code 0, cleanup skipped.
+12-24 15:14:45.058 I/ActivityManager(  674): Killing 4829:com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0/u0a217i2 (adj 0): isolated not needed
+12-24 15:14:45.324 I/binder  (    0): undelivered transaction 336137, process died.
+12-24 15:14:45.346 I/binder  (    0): undelivered transaction 336019, process died.
+12-24 15:14:47.049 D/nativeloader( 6361): Load /system/lib64/libwebviewchromium_plat_support.so using class loader ns clns-11 (caller=/data/app/~~c-Hm2WseIjdhd1vNdT8z-g==/com.google.android.webview-oGclJ3kxOj2-01OIqOsYnQ==/WebViewGoogle.apk): ok
+12-24 15:14:47.139 I/ActivityManager(  674): Start proc 6400:com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0/u0i3 for  {com.rutaviva.app/org.chromium.content.app.SandboxedProcessService0:0}
+12-24 15:14:47.149 W/chromium( 6361): [WARNING:dns_config_service_android.cc(81)] Failed to read DnsConfig.
+12-24 15:14:47.189 I/cr_WebViewApkApp( 6400): version=133.0.6943.137 (694313738) minSdkVersion=29 isBundle=false processName=com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0
+12-24 15:14:47.357 W/Capacitor( 6361): Unable to read file at path public/plugins
+12-24 15:14:47.379 W/libc    ( 6361): Access denied finding property "vendor.mesa.log"
+12-24 15:14:47.379 W/libc    ( 6361): Access denied finding property "vendor.mesa.log.file"
+12-24 15:14:47.397 V/Capacitor/AppPlugin( 6361): Notifying listeners for event appStateChange
+12-24 15:14:47.406 W/chromium( 6400): [WARNING:runtime_features.cc(560)] Fenced frames cannot be enabled in this configuration. Use --enable-features=FencedFrames instead.
+12-24 15:14:47.406 W/chromium( 6400): [WARNING:runtime_features.cc(585)] Topics cannot be enabled in this configuration. Use --enable-features=BrowsingTopics in addition.
+12-24 15:14:47.406 W/chromium( 6400): [WARNING:runtime_features.cc(606)] SharedStorage cannot be enabled in this configuration. Use --enable-features=SharedStorageAPI in addition.
+12-24 15:14:47.482 W/libc    ( 6361): Access denied finding property "vendor.mesa.vk.trace.per.submit"
+12-24 15:14:47.482 W/libc    ( 6361): Access denied finding property "vendor.mesa.gallium.print.optio"
+12-24 15:14:47.482 W/libc    ( 6361): Access denied finding property "vendor.mesa.vk.trace.frame"
+12-24 15:14:47.561 W/libc    ( 6361): Access denied finding property "vendor.mesa.vk.wsi.headless.swa"
+12-24 15:14:47.659 W/chromium( 6361): [WARNING:viz_main_impl.cc(85)] VizNullHypothesis is disabled (not a warning)
+12-24 15:14:49.382 I/Capacitor/Console( 6361): File:  - Line 349 - Msg: [object Object]
+12-24 15:14:49.384 I/Capacitor/Console( 6361): File: https://localhost/controlador.js - Line 648 - Msg: RVPLUGINS TextToSpeech,KeepAwake,Share,Filesystem,App
+12-24 15:14:49.384 I/Capacitor/Console( 6361): File:  - Line 349 - Msg: [object Object]
+12-24 15:14:49.493 I/ActivityManager(  674): Killing 6400:com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0/u0a217i3 (adj 1): isolated not needed
+12-24 15:14:49.495 W/ActivityTaskManager(  674): Force removing ActivityRecord{215545274 u0 com.rutaviva.app/.MainActivity t10 f}}: app died, no saved state
+12-24 15:14:49.675 I/binder  (    0): undelivered transaction 339583, process died.
+12-24 15:14:51.586 D/nativeloader( 6532): Load /system/lib64/libwebviewchromium_plat_support.so using class loader ns clns-11 (caller=/data/app/~~c-Hm2WseIjdhd1vNdT8z-g==/com.google.android.webview-oGclJ3kxOj2-01OIqOsYnQ==/WebViewGoogle.apk): ok
+12-24 15:14:51.618 I/chromium( 6532): [1224/151451.614826:INFO:variations_seed_loader.cc(67)] Failed to open file for reading.: No such file or directory (2)
+12-24 15:14:51.713 I/ActivityManager(  674): Start proc 6556:com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0/u0i4 for  {com.rutaviva.app/org.chromium.content.app.SandboxedProcessService0:0}
+12-24 15:14:51.739 W/chromium( 6532): [WARNING:dns_config_service_android.cc(81)] Failed to read DnsConfig.
+12-24 15:14:51.759 I/cr_WebViewApkApp( 6556): version=133.0.6943.137 (694313738) minSdkVersion=29 isBundle=false processName=com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0
+12-24 15:14:51.940 W/Capacitor( 6532): Unable to read file at path public/plugins
+12-24 15:14:51.980 W/libc    ( 6532): Access denied finding property "vendor.mesa.log"
+12-24 15:14:51.980 W/libc    ( 6532): Access denied finding property "vendor.mesa.log.file"
+12-24 15:14:52.024 W/chromium( 6556): [WARNING:runtime_features.cc(560)] Fenced frames cannot be enabled in this configuration. Use --enable-features=FencedFrames instead.
+12-24 15:14:52.024 W/chromium( 6556): [WARNING:runtime_features.cc(585)] Topics cannot be enabled in this configuration. Use --enable-features=BrowsingTopics in addition.
+12-24 15:14:52.024 W/chromium( 6556): [WARNING:runtime_features.cc(606)] SharedStorage cannot be enabled in this configuration. Use --enable-features=SharedStorageAPI in addition.
+12-24 15:14:52.025 V/Capacitor/AppPlugin( 6532): Notifying listeners for event appStateChange
+12-24 15:14:52.027 W/libc    ( 6532): Access denied finding property "vendor.mesa.vk.trace.per.submit"
+12-24 15:14:52.027 W/libc    ( 6532): Access denied finding property "vendor.mesa.gallium.print.optio"
+12-24 15:14:52.027 W/libc    ( 6532): Access denied finding property "vendor.mesa.vk.trace.frame"
+12-24 15:14:52.033 W/libc    ( 6532): Access denied finding property "vendor.mesa.vk.wsi.headless.swa"
+12-24 15:14:52.257 W/chromium( 6532): [WARNING:viz_main_impl.cc(85)] VizNullHypothesis is disabled (not a warning)
+12-24 15:14:54.116 I/Capacitor/Console( 6532): File:  - Line 349 - Msg: [object Object]
+12-24 15:14:54.118 I/Capacitor/Console( 6532): File: https://localhost/controlador.js - Line 648 - Msg: RVPLUGINS TextToSpeech,KeepAwake,Share,Filesystem,App
+12-24 15:14:54.118 I/Capacitor/Console( 6532): File:  - Line 349 - Msg: [object Object]
+12-24 15:14:54.201 V/Capacitor/Plugin( 6532): To native (Capacitor plugin): callbackId: 26019815, pluginId: RvTelefono, methodName: barras
+12-24 15:14:54.202 V/Capacitor( 6532): callback: 26019815, pluginId: RvTelefono, methodName: barras, methodData: {"color":"#e9edf1","claro":true}
+12-24 15:14:54.202 V/Capacitor/Plugin( 6532): To native (Capacitor plugin): callbackId: 26019816, pluginId: App, methodName: addListener
+12-24 15:14:54.209 V/Capacitor( 6532): callback: 26019816, pluginId: App, methodName: addListener, methodData: {"eventName":"backButton"}
+12-24 15:14:54.280 I/Capacitor/Console( 6532): File:  - Line 333 - Msg: undefined
+12-24 15:15:09.039 I/Capacitor/Console( 6532): File:  - Line 349 - Msg: [object Object]
+12-24 15:15:09.043 V/Capacitor/Plugin( 6532): To native (Capacitor plugin): callbackId: 26019817, pluginId: RvTelefono, methodName: barras
+12-24 15:15:09.043 V/Capacitor( 6532): callback: 26019817, pluginId: RvTelefono, methodName: barras, methodData: {"color":"#e9edf1","claro":true}
+12-24 15:15:09.240 I/Capacitor/Console( 6532): File:  - Line 333 - Msg: undefined
+12-24 15:15:21.361 E/aakf    ( 2851): yke: android.os.DeadObjectException: Transaction failed on small parcel; remote process probably died, but this could also be caused by running out of binder buffer space
+12-24 15:15:21.361 E/aakf    ( 2851): Caused by: android.os.DeadObjectException: Transaction failed on small parcel; remote process probably died, but this could also be caused by running out of binder buffer space
+12-24 15:15:21.534 I/binder  (    0): undelivered transaction 336047, process died.
+12-24 15:15:21.535 I/binder  (    0): undelivered transaction 347589, process died.
+12-24 15:15:21.538 I/binder  (    0): undelivered transaction 326234, process died.

@@ -1,0 +1,15 @@
+[   11.234318] loop0: detected capacity change from 0 to 8
+[   11.249344] NET: Registered PF_QIPCRTR protocol family
+[   11.446232] audit: type=1400 audit(1798124928.068:190): apparmor="STATUS" operation="profile_replace" info="same as current profile, skipping" profile="unconfined" name="/usr/lib/snapd/snap-confine" pid=1271 comm="apparmor_parser"
+[   11.858888] audit: type=1400 audit(1798124928.480:191): apparmor="STATUS" operation="profile_load" profile="unconfined" name="docker-default" pid=1453 comm="apparmor_parser"
+[   12.094184] Initializing XFRM netlink socket
+[   12.117402] bridge: filtering via arp/ip/ip6tables is no longer available by default. Update your scripts to load br_netfilter if you need this.
+[   12.185558] systemd-fstab-generator[1642]: 'ephemeral0' is not a device path, ignoring x-systemd.device-timeout= option.
+[   12.827805] systemd-fstab-generator[1863]: 'ephemeral0' is not a device path, ignoring x-systemd.device-timeout= option.
+[   13.060638] Adding 3145724k swap on /swapfile.  Priority:-1 extents:17 across:154894336k SS
+[   44.130865] audit: type=1400 audit(1798124960.752:192): apparmor="DENIED" operation="open" class="file" profile="who" name="/etc/nsswitch.conf" pid=2384 comm="who" requested_mask="r" denied_mask="r" fsuid=0 ouid=0
+[   44.130872] audit: type=1400 audit(1798124960.752:193): apparmor="DENIED" operation="open" class="file" profile="who" name="/etc/passwd" pid=2384 comm="who" requested_mask="r" denied_mask="r" fsuid=0 ouid=0
+[   44.244147] audit: type=1400 audit(1798124960.865:194): apparmor="DENIED" operation="open" class="file" profile="who" name="/etc/nsswitch.conf" pid=2389 comm="who" requested_mask="r" denied_mask="r" fsuid=0 ouid=0
+[   44.244155] audit: type=1400 audit(1798124960.865:195): apparmor="DENIED" operation="open" class="file" profile="who" name="/etc/passwd" pid=2389 comm="who" requested_mask="r" denied_mask="r" fsuid=0 ouid=0
+[   48.951944] hv_balloon: Max. dynamic memory size: 16384 MB
+[  105.566433] kvm: kvm [2651]: vcpu0, guest rIP: 0xffffffffa9a09cbd Unhandled WRMSR(0xc0010007) = 0xffff
