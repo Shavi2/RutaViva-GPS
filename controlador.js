@@ -16,8 +16,8 @@ const { toast, isLand } = ui;
 /* ---------- mapa ---------- */
 const PITCH = 58; // inclinación al navegar en 3D
 let curStyle = styleKey();
-/* colores de la interfaz y, en la app de Android, de las barras del teléfono (movil/RvBarras.java) */
-function ponTema(k) { const color = ui.setTheme(k === 'satelite' ? null : k === 'oscuro'), b = plugin('RvBarras'); if (b) b.poner({ color, claro: k === 'normal' }).catch(() => {}); }
+/* colores de la interfaz y, en la app de Android, de las barras del teléfono (movil/RvTelefono.java) */
+function ponTema(k) { const color = ui.setTheme(k === 'satelite' ? null : k === 'oscuro'), t = plugin('RvTelefono'); if (t) t.barras({ color, claro: k === 'normal' }).catch(() => {}); }
 function applyStyle() { const k = styleKey(); if (k === curStyle) return; ponTema(k); curStyle = k; map.m.setStyle(styleFor(k), { diff: false }); }
 ponTema(curStyle);
 dark.addEventListener('change', applyStyle);
@@ -589,8 +589,8 @@ function garaje() {
   });
 }
 function layers() {
-  sheet().renderLayers({ style: settings.style, d3: settings.d3, calidad: settings.calidad, nivel: escena.nivel }, {
-    onCalidad: v => { escena.calidad(v); saveSettings(); return escena.nivel; },
+  sheet().renderLayers({ style: settings.style, d3: settings.d3, calidad: settings.calidad, nivel: escena.nivel, sencillos: escena.sencillos }, {
+    onCalidad: v => { escena.calidad(v); saveSettings(); LS.set('avisoSencillos', 0); return escena.nivel; },
     onStyle: k => { settings.style = k; saveSettings(); applyStyle(); closeSheet(); },
     on3D: b => set3D(b)
   });
@@ -643,6 +643,7 @@ if (location.hash === '#demo2d') { settings.d3 = false; firstFix = false; map.m.
 if (/^#demo/.test(location.hash)) { settings.d3 = true; firstFix = false; map.m.jumpTo({ center: [-3.7038, 40.4168], zoom: 16.6, pitch: 58, bearing: 28 }); ui.set3DBtn(true); }
 startWatch();
 if (rec.on) toast('Grabación de recorrido activa');
+if (escena.sencillos && !LS.get('avisoSencillos', 0)) { LS.set('avisoSencillos', 1); toast('La app se cerró al arrancar los gráficos 3D, así que ahora usa unos más sencillos. Puedes volver a probarlos en Capas.', 9000); }
 if (isNative) {
   console.log('RVPLUGINS ' + ['TextToSpeech', 'KeepAwake', 'Share', 'Filesystem', 'App'].filter(n => plugin(n)).join(','));
   const app = plugin('App'); if (app && app.addListener) app.addListener('backButton', onBack);

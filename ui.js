@@ -339,7 +339,7 @@ export function renderLayers(vm, h) {
   <div class="card" style="margin-top:14px"><label class="chk">Edificios en 3D<input type="checkbox" id="s3d" ${vm.d3 ? 'checked' : ''}></label></div>
   <div class="sec" id="calT">Calidad gráfica</div>
   <div class="seg" role="group" aria-labelledby="calT">${CALIDAD.map(([k, n]) => `<button data-cal="${k}" class="${vm.calidad === k ? 'on' : ''}" aria-pressed="${vm.calidad === k}">${n}</button>`).join('')}</div>
-  <p class="sub" id="calP" style="margin:-4px 2px 0">${calTxt(vm.calidad, vm.nivel)}</p>`);
+  <p class="sub" id="calP" style="margin:-4px 2px 0">${vm.sencillos ? 'Ahora hay gráficos sencillos, porque la app se cerró al arrancar los 3D. Toca una calidad para volver a probarlos.' : calTxt(vm.calidad, vm.nivel)}</p>`);
   sheetC.querySelectorAll('[data-s]').forEach(b => b.onclick = () => { sheetC.querySelectorAll('[data-s]').forEach(x => { x.classList.toggle('on', x === b); x.setAttribute('aria-pressed', x === b); }); h.onStyle(b.dataset.s); });
   $('#s3d').onchange = e => h.on3D(e.target.checked);
   elegir('cal', v => { $('#calP').textContent = calTxt(v, h.onCalidad(v)); });

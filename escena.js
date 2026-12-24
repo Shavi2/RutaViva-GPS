@@ -38,6 +38,13 @@ export function crearEscena(map, { settings, auto }) {
   const m = map.m; let clave = 'normal', nivel = settings.calidad === 'auto' ? auto : settings.calidad, donde = null, hora = 0, navegando = false, ruta = false;
   const luz = () => { const c = donde || map.getCenter(); return ambiente(clave, sol(hora || Date.now(), c.lat, c.lng)); };
   const ciudad = new Ciudad({ luz: luz(), nivel }), coche = new CapaVehiculo({ op: settings.vehiculo, luz: luz() });
+  /* Seguro contra cierres (app de Android, movil/RvTelefono.java): antes de dibujar los gráficos propios por primera vez se deja una marca y se quita cuando llevan unos segundos bien.
+     Si la app se cierra de golpe en ese rato, la siguiente vez arranca con los sencillos: bloques lisos y flecha */
+  const seguro = window.RvSeguro || null; let sencillos = !!(seguro && seguro.mal()), estrenado = false; const apagar = e => { ciudad.fallo = coche.fallo = e; }; if (sencillos) apagar(new Error('gráficos sencillos'));
+  function estreno() {
+    if (!seguro || sencillos || estrenado) return; estrenado = true; seguro.probando(true); let n = 0;
+    const t = setInterval(() => { if (document.hidden || hay('rv-ciudad') && !ciudad.cuadros && !ciudad.fallo) return; if (++n >= 6) { clearInterval(t); seguro.probando(false); } }, 1000);
+  }
   const faros = { id: 'rv-faros', type: 'custom', renderingMode: '3d', render: (gl, M) => coche.faros(gl, M) };
   ciudad.antes = M => { ciudad.veh = coche.calcular(M); };
   /* dónde van las rutas: bajo los edificios, y su copia tenue justo debajo de los textos */
@@ -50,7 +57,7 @@ export function crearEscena(map, { settings, auto }) {
     if (!m.getStyle || !m.style || !m.style._loaded) return; const on = !!settings.d3, vect = !!m.getSource('openmaptiles');
     NOMBRES.forEach((ids, i) => ids.forEach(id => { if (hay(id)) m.setLayoutProperty(id, 'visibility', !!i === on ? 'visible' : 'none'); }));
     try {
-      if (on && vect && !ciudad.fallo) { if (!hay('rv-ciudad')) m.addLayer(ciudad, encima()); }
+      estreno(); if (on && vect && !ciudad.fallo) { if (!hay('rv-ciudad')) m.addLayer(ciudad, encima()); }
       else { if (hay('rv-ciudad')) m.removeLayer('rv-ciudad'); if (!on) ciudad.vaciar(); }
       const bloques = on && vect && !!ciudad.fallo;
       if (bloques && !hay('rv-3d')) m.addLayer({ id: 'rv-3d', type: 'fill-extrusion', source: 'openmaptiles', 'source-layer': 'building', minzoom: 14, filter: ['!=', ['get', 'hide_3d'], true], paint: { 'fill-extrusion-color': clave === 'oscuro' ? '#3a475c' : '#e4dccf', 'fill-extrusion-opacity': .9, 'fill-extrusion-height': ['interpolate', ['linear'], ['zoom'], 14, 0, 15.5, ['coalesce', ['get', 'render_height'], 8]], 'fill-extrusion-base': ['coalesce', ['get', 'render_min_height'], 0] } }, encima());
@@ -83,14 +90,16 @@ export function crearEscena(map, { settings, auto }) {
   }
   function cambiarNivel(v) { if (v === nivel) return; nivel = v; ciudad.nivel = v; ciudad.rehacer(); m.setPixelRatio(nitidez(v)); }
   /* Android puede retirarle la tarjeta gráfica a la app (con otra app delante, por ejemplo). Al recuperarla, MapLibre no repone las calles, los nombres ni la ruta: 'recargar' vuelve a poner el estilo entero */
-  m.on('webglcontextrestored', () => { ciudad.perder(); coche.p = null; coche.fallo = null; avisado = false; map.fire('recargar'); });
+  m.on('webglcontextrestored', () => { const e = sencillos ? ciudad.fallo : null; ciudad.perder(); coche.p = null; apagar(e); avisado = false; map.fire('recargar'); });
   setInterval(alumbrar, 180000); // el sol se mueve
   return {
     ciudad, coche, poner3D, alumbrar,
     get nivel() { return nivel; },
     /* antes de volver a dibujar las rutas, tras cargar un estilo */
     estilo(k) { clave = k; ponerIconos(m, k === 'oscuro'); alumbrar(); poner3D(); comercios(); },
-    calidad(v) { settings.calidad = v; cambiarNivel(v === 'auto' ? nivelAuto() : v); },
+    calidad(v) { settings.calidad = v; if (sencillos) { sencillos = false; seguro.olvidar(); apagar(null); avisado = false; map.fire('recargar'); } cambiarNivel(v === 'auto' ? nivelAuto() : v); },
+    /* ¿se está usando el dibujo sencillo porque la app se cerró al arrancar los gráficos 3D? */
+    get sencillos() { return sencillos; },
     /* modo: null | 'car' | 'bike' | 'foot'. En bici y a pie el vehículo cambia solo */
     vehiculo(op, modo) { navegando = !!modo; coche.nav = navegando; if (!modo) coche.freno = 0; coche.poner(Object.assign({}, op, modo === 'bike' ? { modelo: 'bici' } : modo === 'foot' ? { modelo: 'peaton' } : {})); },
     /* pts: tramo de la ruta que cubre el giro ([{ lat, lng }…]); null lo quita */

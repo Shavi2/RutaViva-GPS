@@ -68,6 +68,22 @@ test('si Android retira la tarjeta gráfica, al volver se ve todo como antes: ca
   assert.deepEqual(app.log.pageErrors, []); await app.close();
 });
 
+/* movil/RvTelefono.java: window.RvSeguro solo existe en la app de Android */
+const seguro = mal => `window.RvSeguro = { _mal: ${mal}, notas: [], mal() { return this._mal; }, probando(b) { this.notas.push(b); }, olvidar() { this._mal = false; this.notas.push('olvidar'); } };`;
+const notas = app => app.page.evaluate(() => window.RvSeguro.notas.join());
+
+test('seguro contra cierres: se deja la marca antes de estrenar los gráficos 3D y se quita cuando llevan unos segundos bien', async () => {
+  const app = await open({ init: seguro(false) + ajustes({ style: 'normal', calidad: 'baja' }) }); await app.fix(); await listo(app); assert.equal(await notas(app), 'true');
+  assert.ok(await lib.until(async () => await notas(app) === 'true,false', 14000), await notas(app)); await app.page.click('#layB'); await app.page.click('[data-cal=media]'); await listo(app); assert.equal(await notas(app), 'true,false', 'solo la primera vez'); assert.deepEqual(app.realErrors(), []); await app.close();
+});
+
+test('si los gráficos 3D cerraron la app, abre con los sencillos y lo dice; desde Capas se vuelven a probar', async () => {
+  const app = await open({ init: seguro(true) + ajustes({ style: 'normal', calidad: 'auto' }) }), p = app.page, capas = () => p.evaluate(() => ['rv-3d', 'rv-ciudad', 'rv-vehiculo'].map(id => !!window.__map.m.getLayer(id)).join()); await app.fix();
+  assert.ok(await lib.until(async () => await capas() === 'true,false,false', 8000), await capas()); assert.equal(await p.evaluate(() => document.body.classList.contains('v3d')), false, 'se ve la flecha'); assert.equal(await notas(app), ''); assert.match(await p.locator('#toast').innerText(), /más sencillos/);
+  await p.click('#layB'); assert.match(await p.locator('#calP').innerText(), /volver a probarlos/); await p.click('[data-cal=media]'); assert.ok(await lib.until(async () => await capas() === 'false,true,true', 8000), await capas()); assert.equal(await listo(app), true);
+  assert.equal(await notas(app), 'olvidar,true'); assert.equal(await p.evaluate(() => document.body.classList.contains('v3d')), true); assert.doesNotMatch(await p.locator('#calP').innerText(), /sencillos/); assert.deepEqual(app.realErrors(), []); await app.close();
+});
+
 test('tocar tu vehículo en el mapa abre el garaje; tocar en otro sitio, no', async () => {
   const app = await open(); await app.fix(); await listo(app); const c = await app.page.evaluate(() => { const a = window.__map.escena.coche.a, q = window.__map.m.project([a.lng, a.lat]); return { x: q.x, y: q.y }; });
   await app.page.mouse.click(c.x + 110, c.y + 90); await app.page.waitForTimeout(400); assert.equal(await app.page.locator('#gL').count(), 0);
